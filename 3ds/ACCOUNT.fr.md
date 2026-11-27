@@ -50,7 +50,7 @@ cd 3ds
 make
 ```
 
-Les ressources graphiques et musicales sont celles de ton projet complet. Le CIA complet de test est disponible dans `distribution/pokesurvivor3ds-compte-web-v0.1.1.cia`. Les anciennes éditions 3DSX du répertoire de distribution ne constituent pas cette nouvelle version de test.
+Les ressources graphiques et musicales sont celles de ton projet complet. Le CIA compilé est disponible dans les artefacts **3DS test CIA** (onglet Actions) et dans les segments versionnés du répertoire `distribution/`. Le script `python3 3ds/tools/download_test_cia.py` les réunit et vérifie le CIA sans compilation. Les anciennes éditions 3DSX du répertoire de distribution ne constituent pas cette nouvelle version de test.
 
 Tests hors ligne, avec un compilateur C++17 et ses analyseurs mémoire :
 

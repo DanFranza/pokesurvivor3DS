@@ -1,0 +1,31 @@
+name: 3DS test CIA
+on:
+  push:
+    branches: [3ds-test]
+    paths:
+      - '3ds/distribution/pokesurvivor3ds-compte-web-v0.1.1.tar.xz.part*'
+      - '3ds/tools/download_test_cia.py'
+      - '.github/workflows/3ds-test-cia.yml'
+permissions:
+  contents: read
+jobs:
+  test-cia:
+    if: github.ref == 'refs/heads/3ds-test'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Assemble and verify compiled CIA
+        run: |
+          mkdir -p test-cia
+          cd test-cia
+          python3 ../3ds/tools/download_test_cia.py
+          cp ../LICENSE ../LICENSE-NONCOMMERCIAL.fr.md ../CREDITS.md .
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pokesurvivor3ds-compte-web-v0.1.1-CIA
+          path: test-cia/
+          if-no-files-found: error
+          retention-days: 7
