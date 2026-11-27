@@ -1,5 +1,6 @@
 // Utilidades, sprites, tilesets, guardado y gacha.
 #include "game.h"
+#include "account_storage.h"
 #include <time.h>
 #include <initializer_list>
 #include <sys/stat.h>
@@ -255,6 +256,7 @@ static void saveMigrate(const SaveLegacy& old) {
 #undef COPY_ARRAY
 }
 void saveLoad() {
+    AccountStorage::recover<Save>(SAVE_PATH, SAVE_MAGIC);
     memset(&gSave, 0, sizeof gSave);
     FILE* f = fopen(SAVE_PATH, "rb");
     bool ok = false, migrated = false;
@@ -299,6 +301,13 @@ void saveWrite() {
     mkdir("sdmc:/3ds", 0777);
     FILE* f = fopen(SAVE_PATH, "wb");
     if (f) { fwrite(&gSave, sizeof gSave, 1, f); fclose(f); }
+}
+bool saveImport(const Save& candidate) {
+    mkdir("sdmc:/3ds", 0777);
+    char backup[128];
+    snprintf(backup, sizeof backup, "sdmc:/3ds/pokesurvivor3ds.pre-cloud-%llu.bak", (unsigned long long)osGetTime());
+    const char* pending = "sdmc:/3ds/pokesurvivor3ds.cloud-import.tmp";
+    return AccountStorage::publish(gSave, candidate, SAVE_PATH, backup, pending);
 }
 int permCost(int id, int lvl) { return (int)(floorf(PERM[id].base * powf(PERM[id].grow, (float)lvl) / 10.0f + 0.5f) * 10); }
 
@@ -401,3 +410,4 @@ bool hwCountdown(char* out, int n) {
     snprintf(out, n, on ? "%s %s" : "%s %s", T(on ? "¡Halloween! Termina en" : "Halloween empieza en"), d);
     return true;
 }
+

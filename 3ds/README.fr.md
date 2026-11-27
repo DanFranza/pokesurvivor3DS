@@ -1,5 +1,7 @@
 # PokéSurvivor 3DS
 
+**Branche expérimentale `3ds-test` :** [CIA complet v0.1.1 et instructions](TEST-BUILD.fr.md). Cette branche ne modifie pas la version proposée par l’updater automatique.
+
 [Español](README.md) · [English](README.en.md) · Français
 
 Portage natif pour Nintendo 3DS réalisé par **Dan Franza**, à partir du jeu original de JPTER78 et de ses contributeurs. Jouable en solo ou en coopération.
@@ -67,9 +69,13 @@ node server/server.js [port]
 
 Le port TCP par défaut est `25570`. Il faut le rendre accessible aux joueurs. Le serveur conserve les classements dans `server/ranking.json` et relaie les données de la partie. La coopération doit encore être vérifiée sur consoles réelles.
 
+## Compte du jeu web — expérimental
+
+Depuis **Options → Compte PokéSurvivor**, le pseudo et le mot de passe du jeu web permettent de télécharger puis d'importer manuellement la progression compatible. Un aperçu et une copie de secours sur la SD précèdent l'import. Les gains de la 3DS ne sont pas encore envoyés vers le web. La connexion Google n'est pas incluse. Voir [le fonctionnement, les limites et les tests](ACCOUNT.fr.md).
+
 ## Limitations et sauvegarde
 
-Le cloud, les amis, les titres et profils ainsi que les succès de groupe, d'objets et d'arènes ne sont pas inclus. Le combat contre Éthernatos se déroule sur la carte courante, sans arène séparée. Les onze objets équipables du jeu web et deux Méga-Gemmes sont présents, à raison d'un objet tenu par partie.
+La synchronisation vers le cloud, les amis, les titres et profils ainsi que les succès de groupe, d'objets et d'arènes ne sont pas inclus. L'import manuel depuis un compte web est disponible à titre expérimental. Le combat contre Éthernatos se déroule sur la carte courante, sans arène séparée. Les onze objets équipables du jeu web et deux Méga-Gemmes sont présents, à raison d'un objet tenu par partie.
 
 La sauvegarde se trouve dans `sdmc:/3ds/pokesurvivor3ds.sav`.
 
@@ -88,3 +94,4 @@ Gengar sorcière remplace Arceus en fin de partie. Kecleon vend trois costumes �
 ## Réclamations relatives aux droits d’auteur
 
 Pour toute réclamation DMCA concernant le port 3DS, contactez Dan Franza à [danfranza@proton.me](mailto:danfranza@proton.me).
+

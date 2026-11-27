@@ -6,6 +6,10 @@
  * Cada línea en español y en inglés.
  */
 G.CHANGELOG = [
+  { d: '2026-11-27', title: ["Cuenta web en el port 3DS (experimental)", "Web account in the 3DS port (experimental)"], new: [
+    ["Port 3DS: conexión con el usuario y la contraseña de PokéSurvivor e importación manual de la colección y de la progresión compatible. Muestra una vista previa y crea una copia de seguridad en la SD antes de importar. Los avances de 3DS todavía no se suben a la web.",
+     "3DS port: sign in with your PokéSurvivor username and password and manually import your collection and compatible progress. A preview and an SD backup precede import. 3DS progress is not uploaded to the web yet."]
+  ]},
   { d: '2026-10-28', title: ["Halloween, un día más", "Halloween, one more day"], chg: [
     ["El evento de Halloween dura un día más: del 30 de octubre al 2 de noviembre (hora de España).",
      "The Halloween event lasts one more day: from October 30 to November 2 (Spain time)."]
@@ -444,3 +448,4 @@ G.CHANGELOG = [
     ['Primera versión pública de PokéSurvivor.', 'First public version of PokéSurvivor.']
   ] }
 ];
+
