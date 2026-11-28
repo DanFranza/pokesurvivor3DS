@@ -1,0 +1,386 @@
+{
+  "name": "projects/pokesurvivor-free/databases/(default)/documents/saves/SYNTHETIC",
+  "fields": {
+    "save": {
+      "mapValue": {
+        "fields": {
+          "v": {
+            "integerValue": "3"
+          },
+          "name": {
+            "stringValue": "TestAccount"
+          },
+          "created": {
+            "integerValue": "1790000000000"
+          },
+          "coins": {
+            "integerValue": "1234"
+          },
+          "tickets": {
+            "mapValue": {
+              "fields": {
+                "t1": {
+                  "integerValue": "7"
+                },
+                "t10": {
+                  "integerValue": "2"
+                }
+              }
+            }
+          },
+          "owned": {
+            "mapValue": {
+              "fields": {
+                "25": {
+                  "mapValue": {
+                    "fields": {
+                      "at": {
+                        "integerValue": "12"
+                      },
+                      "from": {
+                        "stringValue": "gacha"
+                      }
+                    }
+                  }
+                },
+                "150": {
+                  "mapValue": {
+                    "fields": {
+                      "at": {
+                        "integerValue": "13"
+                      },
+                      "from": {
+                        "stringValue": "gacha"
+                      }
+                    }
+                  }
+                },
+                "99999": {
+                  "mapValue": {
+                    "fields": {
+                      "at": {
+                        "integerValue": "14"
+                      },
+                      "from": {
+                        "stringValue": "wild"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "shiny": {
+            "mapValue": {
+              "fields": {
+                "25": {
+                  "mapValue": {
+                    "fields": {
+                      "at": {
+                        "integerValue": "15"
+                      },
+                      "from": {
+                        "stringValue": "gacha"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "partner": {
+            "integerValue": "25"
+          },
+          "partnerShiny": {
+            "booleanValue": true
+          },
+          "stats": {
+            "mapValue": {
+              "fields": {
+                "runs": {
+                  "integerValue": "20"
+                },
+                "bestTime": {
+                  "doubleValue": 350.9
+                },
+                "bestLevel": {
+                  "integerValue": "44"
+                },
+                "totalKills": {
+                  "integerValue": "900"
+                },
+                "bossesTotal": {
+                  "integerValue": "6"
+                },
+                "evolutions": {
+                  "integerValue": "4"
+                },
+                "riftWins": {
+                  "integerValue": "2"
+                },
+                "pulls": {
+                  "integerValue": "3"
+                },
+                "missionsDone": {
+                  "integerValue": "1"
+                }
+              }
+            }
+          },
+          "pupg": {
+            "mapValue": {
+              "fields": {
+                "25": {
+                  "mapValue": {
+                    "fields": {
+                      "hp": {
+                        "integerValue": "4"
+                      },
+                      "start": {
+                        "integerValue": "1"
+                      },
+                      "start2": {
+                        "integerValue": "1"
+                      },
+                      "moves": {
+                        "integerValue": "1"
+                      },
+                      "atk": {
+                        "integerValue": "9999"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "pstart": {
+            "mapValue": {
+              "fields": {
+                "25": {
+                  "stringValue": "thunder-shock"
+                }
+              }
+            }
+          },
+          "pstart2": {
+            "mapValue": {
+              "fields": {
+                "25": {
+                  "stringValue": "quick-attack"
+                }
+              }
+            }
+          },
+          "pnat": {
+            "mapValue": {
+              "fields": {
+                "25": {
+                  "arrayValue": {
+                    "values": [
+                      {
+                        "stringValue": "modest"
+                      },
+                      {
+                        "integerValue": "12"
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "pabil": {
+            "mapValue": {
+              "fields": {
+                "25": {
+                  "arrayValue": {
+                    "values": [
+                      {
+                        "integerValue": "0"
+                      },
+                      {
+                        "integerValue": "12"
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "ptm": {
+            "mapValue": {
+              "fields": {
+                "150": {
+                  "arrayValue": {
+                    "values": [
+                      {
+                        "stringValue": "shadow-ball"
+                      },
+                      {
+                        "stringValue": "ice-punch"
+                      },
+                      {
+                        "stringValue": "surf"
+                      },
+                      {
+                        "stringValue": "missing-move"
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "tms": {
+            "mapValue": {
+              "fields": {
+                "shadow-ball": {
+                  "integerValue": "3"
+                },
+                "ice-punch": {
+                  "integerValue": "2"
+                },
+                "missing-move": {
+                  "integerValue": "7"
+                }
+              }
+            }
+          },
+          "bag": {
+            "mapValue": {
+              "fields": {
+                "mint": {
+                  "integerValue": "9"
+                },
+                "cap": {
+                  "integerValue": "2"
+                },
+                "caph": {
+                  "integerValue": "1"
+                },
+                "candy": {
+                  "integerValue": "40"
+                }
+              }
+            }
+          },
+          "pity": {
+            "mapValue": {
+              "fields": {
+                "1": {
+                  "integerValue": "13"
+                },
+                "2": {
+                  "integerValue": "14"
+                },
+                "9": {
+                  "integerValue": "29"
+                },
+                "10": {
+                  "integerValue": "30"
+                }
+              }
+            }
+          },
+          "legends": {
+            "mapValue": {
+              "fields": {
+                "150": {
+                  "integerValue": "45"
+                }
+              }
+            }
+          },
+          "dfav": {
+            "mapValue": {
+              "fields": {
+                "25": {
+                  "integerValue": "88"
+                }
+              }
+            }
+          },
+          "pban": {
+            "mapValue": {
+              "fields": {
+                "25": {
+                  "arrayValue": {
+                    "values": [
+                      {
+                        "stringValue": "tackle"
+                      },
+                      {
+                        "stringValue": "missing-move"
+                      },
+                      {
+                        "stringValue": "growl"
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "itemsFound": {
+            "mapValue": {
+              "fields": {
+                "leftovers": {
+                  "integerValue": "12"
+                },
+                "assaultvest": {
+                  "integerValue": "45"
+                }
+              }
+            }
+          },
+          "skins": {
+            "mapValue": {
+              "fields": {
+                "bruja-gengar": {
+                  "integerValue": "10"
+                },
+                "bruja-pikachu": {
+                  "integerValue": "11"
+                }
+              }
+            }
+          },
+          "pskin": {
+            "mapValue": {
+              "fields": {
+                "25": {
+                  "arrayValue": {
+                    "values": [
+                      {
+                        "stringValue": "bruja-pikachu"
+                      },
+                      {
+                        "integerValue": "10"
+                      }
+                    ]
+                  }
+                },
+                "94": {
+                  "arrayValue": {
+                    "values": [
+                      {
+                        "stringValue": ""
+                      },
+                      {
+                        "integerValue": "12"
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "rev": {
+      "integerValue": "12"
+    }
+  }
+}

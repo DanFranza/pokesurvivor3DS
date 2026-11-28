@@ -1,7 +1,8 @@
 // PokéSurvivor 3DS — bucle principal y pantallas (superior: mundo / información; táctil: controles y menús).
 #include "game.h"
+#include "account.h"
 
-enum State { ST_MENU, ST_DEX, ST_STARTMOVE, ST_LOADOUT, ST_PLAY, ST_PAUSE, ST_LEVELUP, ST_OVER, ST_SHOP, ST_GACHA, ST_BAN, ST_LOADING, ST_LANG, ST_MISSIONS, ST_BOND, ST_ACH, ST_ITEM, ST_COOP, ST_COOPWAIT, ST_KECLEON, ST_BLACK, ST_ONLINE, ST_COOPSEL, ST_OPTIONS, ST_QUIZ, ST_BAG, ST_MUSIC };
+enum State { ST_MENU, ST_DEX, ST_STARTMOVE, ST_LOADOUT, ST_PLAY, ST_PAUSE, ST_LEVELUP, ST_OVER, ST_SHOP, ST_GACHA, ST_BAN, ST_LOADING, ST_LANG, ST_MISSIONS, ST_BOND, ST_ACH, ST_ITEM, ST_COOP, ST_COOPWAIT, ST_KECLEON, ST_BLACK, ST_ONLINE, ST_COOPSEL, ST_OPTIONS, ST_QUIZ, ST_BAG, ST_MUSIC, ST_ACCOUNT };
 static State gState = ST_MENU;
 static const u32 BTN_KEYS[4] = {KEY_X, KEY_Y, KEY_B, KEY_A};
 static const char* BTN_NAMES[4] = {"X", "Y", "B", "A"};
@@ -677,6 +678,61 @@ static void drawOnlineTop() {
 }
 
 // ---------------------------------------------------------------- idioma
+// ---------------------------------------------------------------- compte PokéSurvivor web (séparé du serveur communautaire)
+static bool gAccountKeyboard, gAccountConfirm;
+static char gAccountInput[65];
+static void accountKeyboardRun() {
+    if (!gAccountKeyboard) return;
+    gAccountKeyboard = false;
+    SwkbdState kb;
+    swkbdInit(&kb, SWKBD_TYPE_WESTERN, 2, 16);
+    swkbdSetHintText(&kb, "Pseudo du jeu web");
+    swkbdSetInitialText(&kb, gAccountInput);
+    if (swkbdInputText(&kb, gAccountInput, sizeof gAccountInput) != SWKBD_BUTTON_CONFIRM) return;
+    if (AccountJson::email(gAccountInput).empty()) { msg("Pseudo web invalide (3 à 16 caractères)."); return; }
+    char pass[257] = {};
+    swkbdInit(&kb, SWKBD_TYPE_WESTERN, 2, 64);
+    swkbdSetHintText(&kb, "Mot de passe du jeu web");
+    swkbdSetPasswordMode(&kb, SWKBD_PASSWORD_HIDE);
+    if (swkbdInputText(&kb, pass, sizeof pass) == SWKBD_BUTTON_CONFIRM) accountLogin(gAccountInput, pass);
+    volatile char* wipe = pass;
+    for (size_t i = 0; i < sizeof pass; ++i) wipe[i] = 0;
+}
+static void drawAccountTop() {
+    topBg();
+    text("Compte PokéSurvivor", 200, 8, 0.7f, GOLD, true);
+    if (accountHasPreview()) {
+        AccountPreview p = accountPreview();
+        snprintf(gTmp, sizeof gTmp, "%d Pokémon · %d chromatiques", p.owned, p.shiny);
+        text(gTmp, 200, 62, 0.5f, WHITE, true);
+        snprintf(gTmp, sizeof gTmp, "%d pièces", p.coins); text(gTmp, 200, 91, 0.5f, GOLD, true);
+        snprintf(gTmp, sizeof gTmp, "Tickets : %d ×1 · %d ×10", p.t1, p.t10); text(gTmp, 200, 120, 0.45f, WHITE, true);
+        if (p.unsupported) { snprintf(gTmp, sizeof gTmp, "%d formes absentes du port : ignorées", p.unsupported); text(gTmp, 200, 155, 0.37f, WHITE, true); }
+    } else textWrap(accountMessage()[0] ? accountMessage() : "Retrouve ta progression du jeu web sur ta 3DS.", 25, 75, 350, 0.48f, WHITE);
+    text("Import web vers 3DS · Sauvegarde locale", 200, 207, 0.38f, COL(170, 200, 255, 255), true);
+}
+static void drawAccount() {
+    bgFill(); headerBar("Compte PokéSurvivor", IC_FRIENDS);
+    bool busy = accountState() == ACCOUNT_BUSY;
+    if (gAccountConfirm) {
+        textWrap("Importer les soldes du web ? Pièces, tickets, sac et CT remplaceront les soldes 3DS. Pokémon et améliorations seront réunis. Une copie de secours sera créée sur la SD.", 14, 35, 292, 0.42f, WHITE);
+        if (button(14, 166, 142, 34, "Confirmer l'import", COL(60, 170, 80, 255), 0.4f)) {
+            if (accountApply()) { gSel = gSave.lastChar; sprFreeAll(); }
+            gAccountConfirm = false;
+        }
+        if (button(164, 166, 142, 34, "Annuler", COL(180, 80, 80, 255), 0.45f)) gAccountConfirm = false;
+        return;
+    }
+    textWrap(busy ? "Connexion en cours..." : accountLoggedIn() ? accountName() : "Pseudo et mot de passe du jeu web", 14, 30, 292, 0.43f, GOLD);
+    if (button(14, 61, 292, 34, busy ? "Connexion..." : accountLoggedIn() ? "Changer de compte" : "Se connecter", EDGE, 0.48f) && !busy) gAccountKeyboard = true;
+    if (accountLoggedIn()) {
+        if (button(14, 101, 142, 32, "Actualiser", EDGE, 0.43f) && !busy) accountRefresh();
+        if (button(164, 101, 142, 32, "Se déconnecter", EDGE, 0.4f) && !busy) accountLogout();
+    }
+    if (accountHasPreview() && button(14, 141, 292, 34, "Importer la progression", COL(60, 170, 80, 255), 0.47f)) gAccountConfirm = true;
+    if (!busy) textWrap(accountMessage(), 14, 178, 292, 0.33f, WHITE);
+    if (button(214, 208, 94, 26, "Volver", COL(180, 80, 80, 255), 0.45f) && !busy) { gState = ST_MENU; gOptionsPage = 0; }
+}
 // ---------------------------------------------------------------- test de personalidad (primera partida)
 static int gQzIdx, gQzPhase, gQzRes, gQzPick, gQzPage, gQzTrait;
 static int gQzScore[NTRAITS];
@@ -787,6 +843,7 @@ static void drawOptions() {
             C2D_DrawRectSolid(x - 2, y - 2, 0.05f, 148, 40, cur ? WHITE : COL(10, 20, 50, 255));
             if (button(x, y, 144, 36, LANG_NAMES[i], cols[i], 0.5f) && !cur) { gSave.lang = (u8)i; textSetLang(); saveWrite(); sfxPlay(SFX_UI); }
         }
+        if (button(164, 138, 144, 36, "Compte PokéSurvivor", COL(40, 160, 170, 255), 0.35f, IC_FRIENDS)) { gAccountConfirm = false; gState = ST_ACCOUNT; sfxPlay(SFX_UI); }
     } else {
         text("Visualización", 160, 35, 0.5f, GOLD, true);
         for (int k = 0; k < 2; k++) {
@@ -834,19 +891,18 @@ static void drawMenu() {
     bgFill();
     panel(8, 4, 304, 26, EDGE, COL(20, 36, 84, 255));
     currencyBar(17);
-    if (button(20, 38, 184, 56, "¡Jugar!", GOLD_BTN, 0.95f, IC_BALL)) { gCoop = false; gCoopEnd = 0; startRun(); }
-    if (button(210, 38, 90, 56, "Coop", COL(40, 160, 170, 255), 0.6f, IC_FRIENDS)) { gState = ST_COOPSEL; sfxPlay(SFX_UI); }
-    if (button(20, 102, 136, 40, "Pokémon", EDGE, 0.55f, IC_BOOK)) { gState = ST_DEX; gDexSel = partner(); gDexGen = DEX[gDexSel].gen; gDexPage = 0; sprFreeAll(); sfxPlay(SFX_UI); }
-    if (button(164, 102, 136, 40, "Mejoras", EDGE, 0.55f, IC_UP)) { shopEnter(); gState = ST_SHOP; sfxPlay(SFX_UI); }
-    if (button(20, 150, 88, 40, "Gacha", COL(150, 80, 200, 255), 0.42f, IC_BALL4)) { gState = ST_GACHA; gNPulls = 0; slotStart(nullptr, 0); sfxPlay(SFX_UI); }
-    if (button(116, 150, 88, 40, "Trofeos", COL(200, 140, 40, 255), 0.38f, IC_TROPHY)) { missionsRefresh(); gMisPage = 0; gState = ST_MISSIONS; sfxPlay(SFX_UI); }
-    if (button(212, 150, 88, 40, "Kecleon", COL(110, 170, 70, 255), 0.4f, IC_COIN)) { gKecPage = 0; gState = ST_KECLEON; sfxPlay(SFX_UI); }
+    if (button(20, 38, 184, 48, "¡Jugar!", GOLD_BTN, 0.95f, IC_BALL)) { gCoop = false; gCoopEnd = 0; startRun(); }
+    if (button(210, 38, 90, 48, "Coop", COL(40, 160, 170, 255), 0.6f, IC_FRIENDS)) { gState = ST_COOPSEL; sfxPlay(SFX_UI); }
+    if (button(20, 90, 136, 40, "Pokémon", EDGE, 0.55f, IC_BOOK)) { gState = ST_DEX; gDexSel = partner(); gDexGen = DEX[gDexSel].gen; gDexPage = 0; sprFreeAll(); sfxPlay(SFX_UI); }
+    if (button(164, 90, 136, 40, "Mejoras", EDGE, 0.55f, IC_UP)) { shopEnter(); gState = ST_SHOP; sfxPlay(SFX_UI); }
+    if (button(20, 136, 88, 40, "Gacha", COL(150, 80, 200, 255), 0.42f, IC_BALL4)) { gState = ST_GACHA; gNPulls = 0; slotStart(nullptr, 0); sfxPlay(SFX_UI); }
+    if (button(116, 136, 88, 40, "Trofeos", COL(200, 140, 40, 255), 0.38f, IC_TROPHY)) { missionsRefresh(); gMisPage = 0; gState = ST_MISSIONS; sfxPlay(SFX_UI); }
+    if (button(212, 136, 88, 40, "Kecleon", COL(110, 170, 70, 255), 0.4f, IC_COIN)) { gKecPage = 0; gState = ST_KECLEON; sfxPlay(SFX_UI); }
     if (missionClaimable()) { C2D_DrawCircleSolid(194, 154, 0.5f, 8, COL(255, 255, 255, 255)); C2D_DrawCircleSolid(194, 154, 0.55f, 6, COL(230, 40, 40, 255)); text("!", 194, 145, 0.45f, WHITE, true); }
-    if (button(20, 198, 100, 24, "Mercado Negro", COL(90, 40, 120, 255), 0.33f)) { gBmRes = -1; gBmPage = 0; gState = ST_BLACK; sfxPlay(SFX_UI); }
-    if (button(124, 198, 70, 24, "Mochila", COL(130, 95, 65, 255), 0.4f)) { gBagTab = gBagPage = 0; sprFreeAll(); gState = ST_BAG; sfxPlay(SFX_UI); }
-    if (button(198, 198, 102, 24, "Opciones", COL(60, 80, 140, 255), 0.4f, IC_GEAR)) { gOptionsPage = 0; gState = ST_OPTIONS; sfxPlay(SFX_UI); }
-    snprintf(gTmp, sizeof gTmp, T("START: salir · Volumen %d%% (L/R)"), (int)(gSave.vol * 100 + 0.5f));
-    text(gTmp, 160, 224, 0.34f, COL(140, 165, 220, 255), true);
+    if (button(20, 182, 100, 24, "Mercado Negro", COL(90, 40, 120, 255), 0.33f)) { gBmRes = -1; gBmPage = 0; gState = ST_BLACK; sfxPlay(SFX_UI); }
+    if (button(124, 182, 70, 24, "Mochila", COL(130, 95, 65, 255), 0.4f)) { gBagTab = gBagPage = 0; sprFreeAll(); gState = ST_BAG; sfxPlay(SFX_UI); }
+    if (button(198, 182, 102, 24, "Opciones", COL(60, 80, 140, 255), 0.4f, IC_GEAR)) { gOptionsPage = 0; gState = ST_OPTIONS; sfxPlay(SFX_UI); }
+    if (button(20, 210, 280, 24, "Compte PokéSurvivor - TEST 0.1.2", COL(40, 160, 170, 255), 0.48f)) { gAccountConfirm = false; gState = ST_ACCOUNT; sfxPlay(SFX_UI); }
 }
 static void drawMenuTop(u64 ms) {
     topBg();
@@ -2014,6 +2070,8 @@ int main() {
         if (gState == ST_GACHA) slotUpdate(dt);
 
         kbdRun();
+        accountKeyboardRun();
+        accountPoll();
         onlinePoll();
         // The slider is the default control. Only an explicit opt-out disables 3D.
         bool stereo = gSave.musicPad[0] != 2 && osGet3DSliderState() > 0.01f && topRight;
@@ -2037,6 +2095,7 @@ int main() {
             case ST_KECLEON: drawKecleonTop(now); break;
             case ST_BLACK: drawBlackTop(now); break;
             case ST_ONLINE: drawOnlineTop(); break;
+            case ST_ACCOUNT: drawAccountTop(); break;
             case ST_GACHA: drawGachaTop(now); break;
             case ST_BAN: topBg(); text("Elige los movimientos que no quieres ver", 200, 100, 0.5f, WHITE, true); break;
             case ST_QUIZ: drawQuizTop(now); break;
@@ -2066,6 +2125,7 @@ int main() {
             case ST_KECLEON: drawKecleon(); break;
             case ST_BLACK: drawBlack(); break;
             case ST_ONLINE: drawOnline(); break;
+            case ST_ACCOUNT: drawAccount(); break;
             case ST_GACHA: drawGacha(); break;
             case ST_BAN: drawBan(); break;
             case ST_QUIZ: drawQuiz(); break;
@@ -2097,6 +2157,7 @@ int main() {
         if (gState == ST_COOP && gJoining && coopMode() == CN_OFF) { coopScanStep(); last = osGetTime(); }
     }
     coopClose();
+    accountExit();
     onlineExit();
     saveWrite();
     audioExit();
@@ -2108,3 +2169,4 @@ int main() {
     gfxExit();
     return 0;
 }
+
