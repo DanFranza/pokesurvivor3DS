@@ -731,7 +731,7 @@ static void drawAccount() {
     }
     if (accountHasPreview() && button(14, 141, 292, 34, "Importer la progression", COL(60, 170, 80, 255), 0.47f)) gAccountConfirm = true;
     if (!busy) textWrap(accountMessage(), 14, 178, 292, 0.33f, WHITE);
-    if (button(214, 208, 94, 26, "Volver", COL(180, 80, 80, 255), 0.45f) && !busy) { gState = ST_OPTIONS; gOptionsPage = 0; }
+    if (button(214, 208, 94, 26, "Volver", COL(180, 80, 80, 255), 0.45f) && !busy) { gState = ST_MENU; gOptionsPage = 0; }
 }
 // ---------------------------------------------------------------- test de personalidad (primera partida)
 static int gQzIdx, gQzPhase, gQzRes, gQzPick, gQzPage, gQzTrait;
@@ -891,19 +891,18 @@ static void drawMenu() {
     bgFill();
     panel(8, 4, 304, 26, EDGE, COL(20, 36, 84, 255));
     currencyBar(17);
-    if (button(20, 38, 184, 56, "¡Jugar!", GOLD_BTN, 0.95f, IC_BALL)) { gCoop = false; gCoopEnd = 0; startRun(); }
-    if (button(210, 38, 90, 56, "Coop", COL(40, 160, 170, 255), 0.6f, IC_FRIENDS)) { gState = ST_COOPSEL; sfxPlay(SFX_UI); }
-    if (button(20, 102, 136, 40, "Pokémon", EDGE, 0.55f, IC_BOOK)) { gState = ST_DEX; gDexSel = partner(); gDexGen = DEX[gDexSel].gen; gDexPage = 0; sprFreeAll(); sfxPlay(SFX_UI); }
-    if (button(164, 102, 136, 40, "Mejoras", EDGE, 0.55f, IC_UP)) { shopEnter(); gState = ST_SHOP; sfxPlay(SFX_UI); }
-    if (button(20, 150, 88, 40, "Gacha", COL(150, 80, 200, 255), 0.42f, IC_BALL4)) { gState = ST_GACHA; gNPulls = 0; slotStart(nullptr, 0); sfxPlay(SFX_UI); }
-    if (button(116, 150, 88, 40, "Trofeos", COL(200, 140, 40, 255), 0.38f, IC_TROPHY)) { missionsRefresh(); gMisPage = 0; gState = ST_MISSIONS; sfxPlay(SFX_UI); }
-    if (button(212, 150, 88, 40, "Kecleon", COL(110, 170, 70, 255), 0.4f, IC_COIN)) { gKecPage = 0; gState = ST_KECLEON; sfxPlay(SFX_UI); }
+    if (button(20, 38, 184, 48, "¡Jugar!", GOLD_BTN, 0.95f, IC_BALL)) { gCoop = false; gCoopEnd = 0; startRun(); }
+    if (button(210, 38, 90, 48, "Coop", COL(40, 160, 170, 255), 0.6f, IC_FRIENDS)) { gState = ST_COOPSEL; sfxPlay(SFX_UI); }
+    if (button(20, 90, 136, 40, "Pokémon", EDGE, 0.55f, IC_BOOK)) { gState = ST_DEX; gDexSel = partner(); gDexGen = DEX[gDexSel].gen; gDexPage = 0; sprFreeAll(); sfxPlay(SFX_UI); }
+    if (button(164, 90, 136, 40, "Mejoras", EDGE, 0.55f, IC_UP)) { shopEnter(); gState = ST_SHOP; sfxPlay(SFX_UI); }
+    if (button(20, 136, 88, 40, "Gacha", COL(150, 80, 200, 255), 0.42f, IC_BALL4)) { gState = ST_GACHA; gNPulls = 0; slotStart(nullptr, 0); sfxPlay(SFX_UI); }
+    if (button(116, 136, 88, 40, "Trofeos", COL(200, 140, 40, 255), 0.38f, IC_TROPHY)) { missionsRefresh(); gMisPage = 0; gState = ST_MISSIONS; sfxPlay(SFX_UI); }
+    if (button(212, 136, 88, 40, "Kecleon", COL(110, 170, 70, 255), 0.4f, IC_COIN)) { gKecPage = 0; gState = ST_KECLEON; sfxPlay(SFX_UI); }
     if (missionClaimable()) { C2D_DrawCircleSolid(194, 154, 0.5f, 8, COL(255, 255, 255, 255)); C2D_DrawCircleSolid(194, 154, 0.55f, 6, COL(230, 40, 40, 255)); text("!", 194, 145, 0.45f, WHITE, true); }
-    if (button(20, 198, 100, 24, "Mercado Negro", COL(90, 40, 120, 255), 0.33f)) { gBmRes = -1; gBmPage = 0; gState = ST_BLACK; sfxPlay(SFX_UI); }
-    if (button(124, 198, 70, 24, "Mochila", COL(130, 95, 65, 255), 0.4f)) { gBagTab = gBagPage = 0; sprFreeAll(); gState = ST_BAG; sfxPlay(SFX_UI); }
-    if (button(198, 198, 102, 24, "Opciones", COL(60, 80, 140, 255), 0.4f, IC_GEAR)) { gOptionsPage = 0; gState = ST_OPTIONS; sfxPlay(SFX_UI); }
-    snprintf(gTmp, sizeof gTmp, T("START: salir · Volumen %d%% (L/R)"), (int)(gSave.vol * 100 + 0.5f));
-    text(gTmp, 160, 224, 0.34f, COL(140, 165, 220, 255), true);
+    if (button(20, 182, 100, 24, "Mercado Negro", COL(90, 40, 120, 255), 0.33f)) { gBmRes = -1; gBmPage = 0; gState = ST_BLACK; sfxPlay(SFX_UI); }
+    if (button(124, 182, 70, 24, "Mochila", COL(130, 95, 65, 255), 0.4f)) { gBagTab = gBagPage = 0; sprFreeAll(); gState = ST_BAG; sfxPlay(SFX_UI); }
+    if (button(198, 182, 102, 24, "Opciones", COL(60, 80, 140, 255), 0.4f, IC_GEAR)) { gOptionsPage = 0; gState = ST_OPTIONS; sfxPlay(SFX_UI); }
+    if (button(20, 210, 280, 24, "Compte PokéSurvivor - TEST 0.1.2", COL(40, 160, 170, 255), 0.48f)) { gAccountConfirm = false; gState = ST_ACCOUNT; sfxPlay(SFX_UI); }
 }
 static void drawMenuTop(u64 ms) {
     topBg();
