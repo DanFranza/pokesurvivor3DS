@@ -1,0 +1,54 @@
+name: Publish validated account v0.1.2
+on:
+  push:
+    branches: [3ds-test]
+    paths:
+      - '.github/workflows/publish-account-v012.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: pokesurvivor-stable-publication
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/3ds-test'
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Check stable baseline and reconstruct tested CIA
+        run: |
+          set -euo pipefail
+          git fetch origin port-3ds-danfranza
+          test "$(git rev-parse origin/port-3ds-danfranza)" = f13d2c24f30efcb4c45758669aebe2abb5c7bd12
+          git show origin/port-3ds-danfranza:3ds/distribution/pokesurvivor3ds.3dsx > "$RUNNER_TEMP/old.3dsx"
+          cd "$RUNNER_TEMP"
+          python3 "$GITHUB_WORKSPACE/3ds/tools/download_test_cia.py"
+      - name: Compile 3DSX with devkitARM
+        run: |
+          set -euo pipefail
+          docker run --rm -v "$GITHUB_WORKSPACE:/work" -w /work/3ds devkitpro/devkitarm:latest bash -lc 'export DEVKITPRO=/opt/devkitpro DEVKITARM=/opt/devkitpro/devkitARM; export PATH="$DEVKITARM/bin:$DEVKITPRO/tools/bin:$PATH"; command -v python3 >/dev/null || (apt-get update && apt-get install -y python3); make -j2; chown -R --reference=/work/.git build pokesurvivor3ds.3dsx pokesurvivor3ds.elf pokesurvivor3ds.smdh'
+      - name: Verify exact CIA and package 3DSX with complete existing RomFS
+        run: |
+          set -euo pipefail
+          python3 3ds/tools/publish_account_v012.py "$RUNNER_TEMP/pokesurvivor3ds-compte-web-v0.1.1.cia" "$RUNNER_TEMP/old.3dsx" 3ds/pokesurvivor3ds.3dsx "$RUNNER_TEMP/dist"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pokesurvivor3ds-v0.1.2
+          path: ${{ runner.temp }}/dist/
+          if-no-files-found: error
+      - name: Publish both formats together
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c account-v012-promotion origin/port-3ds-danfranza
+          git checkout "$GITHUB_SHA" -- 3ds/source 3ds/include 3ds/Makefile 3ds/third_party 3ds/tests 3ds/tools/build_account_tls.py 3ds/tools/export_account_ids.py 3ds/ACCOUNT.fr.md
+          cp "$RUNNER_TEMP/dist/"* 3ds/distribution/
+          git add 3ds/distribution/pokesurvivor3ds.3dsx 3ds/distribution/pokesurvivor3ds.cia 3ds/distribution/pokesurvivor3ds.zip 3ds/distribution/pokesurvivor3ds-cia.zip
+          git diff --cached --stat
+          git commit -m "Publish validated account v0.1.2 for CIA and 3DSX"
+          git push origin HEAD:refs/heads/port-3ds-danfranza

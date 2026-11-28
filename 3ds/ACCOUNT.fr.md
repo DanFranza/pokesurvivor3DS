@@ -1,13 +1,13 @@
-# Compte PokéSurvivor sur 3DS — intégration expérimentale 0.1.0
+# Compte PokéSurvivor sur 3DS — version 0.1.2
 
-Cette intégration ajoute **Options → Compte PokéSurvivor** au port natif de Dan Franza. Elle utilise le pseudo et le mot de passe du jeu web, puis propose un aperçu et un import manuel de la progression compatible.
+Cette intégration ajoute **Compte PokéSurvivor (menu principal)** au port natif de Dan Franza. Elle utilise le pseudo et le mot de passe du jeu web, puis propose un aperçu et un import manuel de la progression compatible.
 
-La branche de référence est `port-3ds-danfranza`, commit `f13d2c24f30efcb4c45758669aebe2abb5c7bd12`. Cette version est isolée sur la branche `3ds-test`. La branche `port-3ds-danfranza`, utilisée par l'updater, reste inchangée.
+La branche de référence est `port-3ds-danfranza`, commit `f13d2c24f30efcb4c45758669aebe2abb5c7bd12`. La version 0.1.2 ajoute l'accès direct au compte depuis l'accueil. La publication des deux formats sur la branche de distribution est conditionnée à la réussite de la compilation et de la vérification du CIA.
 
 ## Utilisation
 
 1. Sur le jeu web, enregistrer la progression dans le cloud et fermer la partie en cours.
-2. Connecter la 3DS à Internet et ouvrir **Options → Compte PokéSurvivor**.
+2. Connecter la 3DS à Internet et ouvrir **Compte PokéSurvivor (menu principal)**.
 3. Choisir **Se connecter**, saisir le **pseudo du jeu web**, puis son mot de passe. Le clavier masque le mot de passe.
 4. Vérifier l'aperçu : collection, chromatiques, pièces et tickets.
 5. Choisir **Importer la progression**, lire l'effet de l'import et confirmer.
@@ -50,7 +50,7 @@ cd 3ds
 make
 ```
 
-Les ressources graphiques et musicales sont celles de ton projet complet. Le CIA compilé est disponible dans les artefacts **3DS test CIA** (onglet Actions) et dans les segments versionnés du répertoire `distribution/`. Le script `python3 3ds/tools/download_test_cia.py` les réunit et vérifie le CIA sans compilation. Les anciennes éditions 3DSX du répertoire de distribution ne constituent pas cette nouvelle version de test.
+Les ressources graphiques et musicales sont conservées. Les deux formats sont publiés ensemble dans `3ds/distribution/` après vérification.
 
 Tests hors ligne, avec un compilateur C++17 et ses analyseurs mémoire :
 
