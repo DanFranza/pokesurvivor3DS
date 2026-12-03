@@ -1959,8 +1959,8 @@ int main() {
     gfxInitDefault();
     gfxSet3D(true);              // allocate both upper-screen eye buffers
     romfsInit();
-    C3D_Init(C3D_DEFAULT_CMDBUF_SIZE);
-    C2D_Init(C2D_DEFAULT_MAX_OBJECTS);
+    C3D_Init(2 * C3D_DEFAULT_CMDBUF_SIZE);
+    C2D_Init(2 * C2D_DEFAULT_MAX_OBJECTS);
     C2D_Prepare();
     C3D_RenderTarget* top = C2D_CreateScreenTarget(GFX_TOP, GFX_LEFT);
     C3D_RenderTarget* topRight = C2D_CreateScreenTarget(GFX_TOP, GFX_RIGHT);
@@ -2074,7 +2074,8 @@ int main() {
         accountPoll();
         onlinePoll();
         // The slider is the default control. Only an explicit opt-out disables 3D.
-        bool stereo = gSave.musicPad[0] != 2 && osGet3DSliderState() > 0.01f && topRight;
+        const float stereoSlider = osGet3DSliderState();
+        bool stereo = gSave.musicPad[0] != 2 && stereoSlider > 0.01f && topRight;
         if (stereo != stereoActive) { gfxSet3D(stereo); stereoActive = stereo; }
         C3D_FrameBegin(C3D_FRAME_SYNCDRAW);
         textFrame();
@@ -2102,7 +2103,7 @@ int main() {
             case ST_LANG: case ST_OPTIONS: topBg(); tileBg(); logo(200, 70, 1.3f); break;
             case ST_LOADING: topBg(); text("Cargando…", 200, 100, 0.8f, WHITE, true); break;
             case ST_PLAY: case ST_LEVELUP: case ST_BOND: case ST_ITEM:
-                playDraw(now, stereo ? (eyeIndex ? 3.0f : -3.0f) * osGet3DSliderState() : 0);
+                playDraw(now, stereo ? (eyeIndex ? 3.0f : -3.0f) * stereoSlider : 0);
                 if (gCoop && gState == ST_PLAY && gStall > 0.4f) text("Esperando al compañero…", 200, 10, 0.5f, COL(255, 220, 90, 255), true);
                 else if (gCoop && gState == ST_PLAY && playCoopBond()) text("Vínculo: partida en pausa", 200, 10, 0.5f, COL(255, 160, 220, 255), true);
                 break;

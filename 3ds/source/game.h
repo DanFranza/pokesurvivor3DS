@@ -223,7 +223,7 @@ int playOrbBinding(int button);
 void playOrbAssign(int slot, int button);
 void playUpdate(float dt, u32 down, u32 held, int jx, int jy);
 void playDrawMap(int localPlayer);
-void playDraw(u64 ms, float eye = 0);           // pantalla superior; desplazamiento estereoscópico
+void playDraw(u64 ms, float eye = 0);           // pantalla superior; intensidad estereoscópica firmada
 void playPreloadSprites();
 PlayState playState();
 void playSetState(PlayState s);

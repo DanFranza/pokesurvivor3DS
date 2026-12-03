@@ -1,3 +1,4 @@
+#include "stereo.h"
 // Simulación y dibujo de la partida: mundo, enemigos, movimientos, efectos.
 #include "game.h"
 #include "vfxmeta.h"
@@ -3405,6 +3406,9 @@ static void drawFx(float cx, float cy, bool top) {
         float p = f.t / f.life, x = f.x - cx, y = f.y - cy;
         int al = (int)(255 * (1 - p));
         u32 hi = lighten(f.rgb, 0.7f);
+        const bool trajectory = f.kind == FX_BEAM || f.kind == FX_BOLT;
+        StereoLayer effect(y, f.kind == FX_RING || trajectory ? -1 : f.kind == FX_TEXT ? 24 + p * 16 : f.kind == FX_PART ? 6 + p * 18 : 12);
+        StereoLayer beam(StereoLayer::Ground, trajectory ? 12 : -1);
         switch (f.kind) {
             case FX_RING: {
                 float r = f.r0 + (f.r1 - f.r0) * p;
@@ -3431,7 +3435,9 @@ static void drawFx(float cx, float cy, bool top) {
                 break;
             }
             case FX_BOLT: {
-                float x2 = f.x2 - cx, y2 = f.y2 - cy, mx = (x + x2) / 2 + vfrange(-8, 8), my = (y + y2) / 2 + vfrange(-8, 8);
+                float x2 = f.x2 - cx, y2 = f.y2 - cy;
+                float mx = (x + x2) / 2 + StereoDepth::boltJitter(i, (u32)(gMs / 33), 0);
+                float my = (y + y2) / 2 + StereoDepth::boltJitter(i, (u32)(gMs / 33), 1);
                 quadLine(x, y, mx, my, 5, rgbA(f.rgb, al), 0.62f); quadLine(mx, my, x2, y2, 5, rgbA(f.rgb, al), 0.62f);
                 quadLine(x, y, mx, my, 2, rgbA(0xffffff, al), 0.64f); quadLine(mx, my, x2, y2, 2, rgbA(0xffffff, al), 0.64f);
                 break;
@@ -3464,12 +3470,14 @@ static void drawFieldsGround(float cx, float cy) {
                 if (f.t < 0) break;
                 ringDraw(x, y, f.r * (0.4f + 0.6f * p), 3, rgbA(0xffffff, 150), 0.3f);
                 ringDraw(x, y, f.r, 2, rgbA(rgb, 200), 0.3f);
+                StereoLayer meteor(y, (1 - p) * 150 + 8);
                 circle(x, y - (1 - p) * 150, 10 + p * 4, rgbA(lighten(rgb, 0.5f), 255), 0.7f);
                 circle(x, y - (1 - p) * 150, 6, rgbA(0xffffff, 255), 0.71f);
                 break;
             }
             case FD_TURRET: {
-                circle(x, y, 8, rgbA(darken(rgb, 0.4f), 255), 0.4f); circle(x, y - 4, 7, rgbA(rgb, 255), 0.41f); circle(x, y - 4, 3, rgbA(0xffffff, 255), 0.42f);
+                circle(x, y, 8, rgbA(darken(rgb, 0.4f), 255), 0.4f);
+                StereoLayer turret(y, 8); circle(x, y - 4, 7, rgbA(rgb, 255), 0.41f); circle(x, y - 4, 3, rgbA(0xffffff, 255), 0.42f);
                 break;
             }
             case FD_PATCH: {
@@ -3480,6 +3488,7 @@ static void drawFieldsGround(float cx, float cy) {
             }
             case FD_CHARGE: {
                 float p = f.t / f.life;
+                StereoLayer charge(y, 12);
                 circle(x, y - 8, 6 + p * 18, rgbA(lighten(rgb, 0.4f), 100 + (int)(120 * p)), 0.6f);
                 quadLine(x, y - 8, x + f.ca * f.v[K_RADIUS], y - 8 + f.sa * f.v[K_RADIUS], 3, rgbA(rgb, 120), 0.3f);
                 break;
@@ -3503,10 +3512,12 @@ static void drawFieldsGround(float cx, float cy) {
                 quadLine(x - f.r, y, x + f.r, y, f.a, rgbA(rgb, 90), 0.3f);
                 quadLine(x, y - f.r, x, y + f.r, f.a, rgbA(rgb, 90), 0.3f);
                 break;
-            case FD_DECOY:
+            case FD_DECOY: {
+                StereoLayer decoy(y, 12);
                 circle(x, y - 8, 9, COL(230, 250, 255, 130), 0.42f);
                 ringDraw(x, y, 13, 2, COL(180, 220, 255, 170), 0.43f);
                 break;
+            }
         }
     }
     for (int i = 0; i < MAXH; i++) {
@@ -3539,9 +3550,11 @@ static void drawShot(Shot& s, float cx, float cy) {
         int fr = (int)(gMs / 83);
         float ang = s.boom ? (gMs / 1000.0f) * 14 : vfxAng(shape, s.vx, s.vy, 9, s.x * 0.05f);
         circle(x, y + 6, 4 * sc, COL(0, 0, 0, 60), 0.55f);
+        StereoLayer projectile(y + 6, 12);
         vfxDraw(shape, pal, fr, x, y, 0.6f, ang, sc);
         return;
     }
+    StereoLayer projectile(y + 6, 12);
     u32 rgb = TYPE_RGB[s.type];
     float r = s.r < 5 ? 5.5f : s.r + 1.5f;
     circle(x, y, r + 2.5f, rgbA(darken(rgb, 0.35f), 255), 0.6f);
@@ -3551,15 +3564,16 @@ static void drawShot(Shot& s, float cx, float cy) {
 
 static void drawWorldTiles(float cx, float cy) {
     const TileSet& T = TILESETS[gSet];
-    int tx0 = (int)floorf(cx / TS) - 1, ty0 = (int)floorf(cy / TS) - 1;
-    int cols = (int)(gVW / TS) + 3, rows = (int)(gVH / TS) + 3;
+    int tx0 = (int)floorf(cx / TS) - 2, ty0 = (int)floorf(cy / TS) - 1;
+    int cols = (int)(gVW / TS) + 5, rows = (int)(gVH / TS) + 3;
+    const float margin = 6 / gZoom; // cover the ground parallax at both screen edges
     for (int j = 0; j < rows; j++) for (int i = 0; i < cols; i++) gLiqGrid[j][i] = liquidTile(tx0 + i, ty0 + j);
     int liqAnim = (int)(gMs / 500) & 1;
-    for (int j = 1; j < rows; j++) {
-        for (int i = 1; i < cols; i++) {
+    for (int j = 1; j < rows - 1; j++) {
+        for (int i = 1; i < cols - 1; i++) {
             int tx = tx0 + i, ty = ty0 + j;
             float sx = tx * TS - cx, sy = ty * TS - cy;
-            if (sx < -TS || sx > gVW || sy < -TS || sy > gVH) continue;
+            if (sx < -TS - margin || sx > gVW + margin || sy < -TS || sy > gVH) continue;
             u32 h = hash2(tx, ty, wseed());
             if (gLiqGrid[j][i]) {
                 tileDraw(T.liquid[((h >> 4) + liqAnim) & 1], sx, sy, 0.1f);
@@ -3603,9 +3617,14 @@ static void drawProp(int kind, int tx, int ty, float cx, float cy) {
     float px, py; propPos(tx, ty, &px, &py);
     float sx = px - cx, sy = py - cy;
     int var = 0; propAt(tx, ty, &var);
-    if (kind == PR_TREE) { C2D_DrawEllipseSolid(sx - 12, sy - 4, 0.38f, 24, 8, COL(0, 0, 0, 70)); tileDraw(T.tree[var], sx - T.tree[var].ax, sy - T.tree[var].ay, 0.5f); }
+    if (kind == PR_TREE) {
+        C2D_DrawEllipseSolid(sx - 12, sy - 4, 0.38f, 24, 8, COL(0, 0, 0, 70));
+        StereoLayer tree(sy, 0, true, 8);
+        tileDraw(T.tree[var], sx - T.tree[var].ax, sy - T.tree[var].ay, 0.5f);
+    }
     else if (kind == PR_PUMPKIN) {
         C2D_DrawEllipseSolid(sx - 11, sy - 4, 0.38f, 22, 8, COL(0, 0, 0, 70));
+        StereoLayer pumpkin(sy, 14);
         float gl = 0.6f + 0.4f * sinf(gTime * 5 + tx * 1.7f);
         C2D_DrawEllipseSolid(sx - 12, sy - 22, 0.41f, 24, 20, COL(230, 110, 20, 255));
         C2D_DrawEllipseSolid(sx - 8, sy - 22, 0.42f, 16, 20, COL(255, 140, 30, 255));
@@ -3617,6 +3636,7 @@ static void drawProp(int kind, int tx, int ty, float cx, float cy) {
     }
     else if (kind == PR_ROCK || kind == PR_AROCK) {
         C2D_DrawEllipseSolid(sx - 12, sy - 4, 0.38f, 24, 8, COL(0, 0, 0, 70));
+        StereoLayer rock(sy, 0, true, 4);
         tileDraw(T.rock[var], sx - T.rock[var].ax, sy - T.rock[var].ay, 0.5f);
     } else {
         bool big = kind == PR_BIG; float w = big ? 24 : 16, h = big ? 20 : 14;
@@ -3624,7 +3644,11 @@ static void drawProp(int kind, int tx, int ty, float cx, float cy) {
         if (big) { BigP* b = bigFind(tx, ty, false); if (b) { frac = b->t / CHEST_TIME; shk = frac > 0.05f ? sinf(gTime * 50) * 1.5f * frac : 0; } }
         ox = shk;
         C2D_DrawEllipseSolid(sx - w / 2 - 2, sy - 4, 0.38f, w + 4, 8, COL(0, 0, 0, 70));
-        icon(big ? (frac > 0.8f ? IC_BIGCHEST2 : IC_BIGCHEST) : IC_CHEST, sx - 16 + ox, sy - 16 - h / 2, 1.0f, 0xFFFFFFFF, 0.5f);
+        {
+            StereoLayer chest(sy, 0, true, 6);
+            icon(big ? (frac > 0.8f ? IC_BIGCHEST2 : IC_BIGCHEST) : IC_CHEST, sx - 16 + ox, sy - 16 - h / 2, 1.0f, 0xFFFFFFFF, 0.5f);
+        }
+        StereoLayer chestGlow(sy, h);
         if (big && frac > 0.02f) {
             float cx2 = sx, cy2 = sy - h / 2, rr = 26; int n = (int)(24 * frac) + 1; float px = cx2, py = cy2 - rr * 0.85f;
             for (int i = 1; i <= n; i++) {
@@ -3637,6 +3661,7 @@ static void drawProp(int kind, int tx, int ty, float cx, float cy) {
 }
 
 static void edgeArrow(float wx, float wy, float cx, float cy, u32 col) {
+    StereoLayer screen;
     float sx = wx - cx, sy = wy - cy;
     if (sx > 0 && sx < gVW && sy > 14 && sy < gVH) return;
     float dx = sx - gVW / 2, dy = sy - gVH / 2, l = sqrtf(dx * dx + dy * dy);
@@ -3649,16 +3674,21 @@ static void drawWeather() {
     float lv = wxLevel();
     if (!gWx || lv <= 0) return;
     static const u8 TINT[6][4] = {{0}, {255, 190, 70, 40}, {40, 80, 170, 62}, {210, 160, 80, 66}, {200, 225, 255, 50}, {185, 190, 205, 84}};
-    C2D_DrawRectSolid(0, 0, 0.7f, gVW, gVH, COL(TINT[gWx][0], TINT[gWx][1], TINT[gWx][2], (int)(TINT[gWx][3] * lv)));
+    {
+        StereoLayer screen;
+        C2D_DrawRectSolid(0, 0, 0.7f, gVW, gVH, COL(TINT[gWx][0], TINT[gWx][1], TINT[gWx][2], (int)(TINT[gWx][3] * lv)));
+    }
     int n = (int)((gWx == 2 ? 70 : gWx == 4 ? 60 : gWx == 3 ? 56 : gWx == 1 ? 22 : 0) * lv);
     float T0 = gMs * 0.001f;
     if (gWx == 5) {
         for (int i = 0; i < 5; i++) {
             float x = fmodf(i * 97 + T0 * (8 + i * 3), gVW + 200) - 100, y = 30 + i * 46 + sinf(T0 * 0.5f + i) * 10;
+            StereoLayer fog(y, 30 + i * 12);
             C2D_DrawEllipseSolid(x - 90, y - 18, 0.71f, 180, 36, COL(225, 230, 240, (int)(46 * lv)));
         }
     }
     if (gWx == 1) {
+        StereoLayer screen;
         C2D_DrawRectSolid(0, 0, 0.7f, gVW, 22, COL(255, 220, 120, (int)(36 * lv)));
         C2D_DrawRectSolid(0, gVH - 22, 0.7f, gVW, 22, COL(255, 150, 40, (int)(34 * lv)));
     }
@@ -3666,6 +3696,7 @@ static void drawWeather() {
         u32 h = hash2(i, 7, 99);
         float sx = (h & 1023) / 1023.0f * gVW, sy = ((h >> 10) & 1023) / 1023.0f * gVH, ph = ((h >> 20) & 255) / 255.0f;
         float x, y;
+        StereoLayer weather(sy, 24 + (i % 4) * 24);
         if (gWx == 2) { x = fmodf(sx - 150 * T0 + 4000, gVW); y = fmodf(sy + 600 * T0, gVH); C2D_DrawLine(x, y, COL(190, 215, 255, 230), x - 4, y - 12, COL(190, 215, 255, 40), 1.5f, 0.71f); }
         else if (gWx == 4) { x = fmodf(sx + sinf(T0 + ph * 6) * 16 + 4000, gVW); y = fmodf(sy + 60 * T0, gVH); C2D_DrawRectSolid(x, y, 0.71f, 3, 3, COL(255, 255, 255, 230)); }
         else if (gWx == 3) { x = fmodf(sx - 460 * T0 + 8000, gVW); y = fmodf(sy + 30 * T0, gVH); C2D_DrawRectSolid(x, y, 0.71f, 12, 2, COL(232, 200, 130, 190)); }
@@ -3689,10 +3720,12 @@ static void drawEvents(float cx, float cy) {
         ringDraw(mx, my, 24 + 4 * p, 2, COL(125, 255, 176, 255), 0.44f);
         float x = gLost.x - cx, y = gLost.y - cy;
         C2D_DrawEllipseSolid(x - gLost.r, y - gLost.r * 0.35f, 0.4f, gLost.r * 2, gLost.r * 0.7f, COL(0, 0, 0, 80));
+        StereoLayer companion(y, 18);
         C2D_ImageTint tint; bool tn = gLost.flash > 0;
         if (tn) C2D_PlainImageTint(&tint, COL(255, 255, 255, 255), 0.85f);
         sprDraw(DEX_NUM[gLost.di], gLost.dir, gMs, gLost.moving, x, y, tn ? &tint : nullptr, 1.0f);
         if (gLost.hp < 100) {
+            StereoLayer health(y, 40);
             C2D_DrawRectSolid(x - 14, y - 40, 0.7f, 28, 3, COL(0, 0, 0, 180));
             C2D_DrawRectSolid(x - 14, y - 40, 0.71f, 28 * gLost.hp / 100, 3, COL(95, 224, 138, 255));
         }
@@ -3702,12 +3735,12 @@ static void drawEvents(float cx, float cy) {
     if (!gArena) return;
     float aL = gArenaX - ARENA_H - cx, aR = gArenaX + ARENA_H - cx, aT = gArenaY - ARENA_H - cy, aB = gArenaY + ARENA_H - cy;
     u32 dark = COL(12, 0, 28, 235);
-    if (aT > 0) C2D_DrawRectSolid(0, 0, 0.75f, gVW, fminf(aT, gVH), dark);
-    if (aB < gVH) C2D_DrawRectSolid(0, fmaxf(aB, 0), 0.75f, gVW, gVH - fmaxf(aB, 0), dark);
+    if (aT > 0) C2D_DrawRectSolid(-12 / gZoom, 0, 0.75f, gVW + 24 / gZoom, fminf(aT, gVH), dark);
+    if (aB < gVH) C2D_DrawRectSolid(-12 / gZoom, fmaxf(aB, 0), 0.75f, gVW + 24 / gZoom, gVH - fmaxf(aB, 0), dark);
     float y0 = fmaxf(aT, 0), y1 = fminf(aB, gVH);
     if (y1 > y0) {
-        if (aL > 0) C2D_DrawRectSolid(0, y0, 0.75f, fminf(aL, gVW), y1 - y0, dark);
-        if (aR < gVW) C2D_DrawRectSolid(fmaxf(aR, 0), y0, 0.75f, gVW - fmaxf(aR, 0), y1 - y0, dark);
+        if (aL > 0) C2D_DrawRectSolid(-12 / gZoom, y0, 0.75f, fminf(aL, gVW) + 12 / gZoom, y1 - y0, dark);
+        if (aR < gVW) C2D_DrawRectSolid(fmaxf(aR, 0), y0, 0.75f, gVW - fmaxf(aR, 0) + 12 / gZoom, y1 - y0, dark);
     }
     u32 pc = gJ ? COL(255, 220, 90, 255) : COL(190, 90, 255, 255);
     C2D_DrawRectSolid(aL - 2, aT - 2, 0.76f, aR - aL + 4, 3, pc); C2D_DrawRectSolid(aL - 2, aB - 1, 0.76f, aR - aL + 4, 3, pc);
@@ -3716,22 +3749,29 @@ static void drawEvents(float cx, float cy) {
         float ax = gJX - cx, ay = gJY - cy - gJLift;
         circle(ax, gJY - cy + 4, 20, COL(0, 0, 0, 90), 0.4f);
         if (gJ == 1) C2D_DrawRectSolid(ax - 14, fmaxf(0, ay - 40), 0.5f, 28, fmaxf(0, gJY - cy - (ay - 40)), COL(255, 240, 160, 110));
+        StereoLayer arceus(gJY - cy, gJLift + 24);
         ringDraw(ax, ay - 12, 30 + 3 * sinf(gMs * 0.006f), 3, COL(255, 220, 90, 200), 0.49f);
         C2D_ImageTint at; C2D_PlainImageTint(&at, rgbA(TYPE_RGB[gJPlate], 255), gJ == 2 ? 0.3f : 0.0f);
         const Enemy* ae = nullptr; for (int q = 0; q < MAXE; q++) if (gE[q].on && gE[q].arceus) ae = &gE[q];
         bool fl = ae && ae->flash > 0;
         if (fl) C2D_PlainImageTint(&at, COL(255, 255, 255, 255), 0.7f);
-        if (gHwRun) sprDraw(sprHas(3900) ? 3900 : 94, gJDir, gMs, gJMoving, ax, ay, gJ == 2 ? &at : nullptr, 2.4f);
-        else sprDraw(493, gJDir, gMs, gJMoving, ax, ay, gJ == 2 ? &at : nullptr, 1.5f);
+        {
+            StereoLayer volume(gJY - cy, 0, true);
+            if (gHwRun) sprDraw(sprHas(3900) ? 3900 : 94, gJDir, gMs, gJMoving, ax, ay, gJ == 2 ? &at : nullptr, 2.4f);
+            else sprDraw(493, gJDir, gMs, gJMoving, ax, ay, gJ == 2 ? &at : nullptr, 1.5f);
+        }
         if (ae) {
+            StereoLayer health(gJY - cy, gJLift + 60);
             float yy = ay - 60;
             C2D_DrawRectSolid(ax - 26, yy, 0.8f, 52, 5, COL(0, 0, 0, 220));
             C2D_DrawRectSolid(ax - 25, yy + 1, 0.85f, 50 * clampf(ae->hp / ae->maxHp, 0, 1), 3, rgbA(TYPE_RGB[gJPlate], 255));
         }
         if (gJ == 1) {
+            StereoLayer screen;
             C2D_DrawRectSolid(0, 0, 0.77f, gVW, gVH, COL(0, 0, 0, (int)(160 * (1 - gJT / 3.2f))));
             text(gHwRun ? "LA NOCHE ESPECTRAL DE GENGAR" : "LA SENTENCIA DE ARCEUS", gVW / 2 - 78 - (gHwRun ? 30 : 0), gVH / 2 - 50, 0.7f, COL(255, 230, 120, 255));
         } else {
+            StereoLayer screen;
             edgeArrow(gJX, gJY, cx, cy, COL(255, 220, 90, 255));
             char jb[40]; snprintf(jb, sizeof jb, "Sentencia: %d legendarios", gJDowns);
             text(jb, gVW - 150, 12, 0.5f, COL(255, 230, 140, 255));
@@ -3740,6 +3780,7 @@ static void drawEvents(float cx, float cy) {
         }
         return;
     }
+    StereoLayer arenaHud;
     char b[24]; snprintf(b, sizeof b, "%d s", (int)fmaxf(0, 120 - gArenaT));
     if (gArenaEnd <= 0) text(b, gVW - 40, 12, 0.5f, COL(220, 170, 255, 255));
 }
@@ -3756,10 +3797,11 @@ void playDraw(u64 ms, float eye) {
     }
     int camI = gNP > 1 && gC[gLoc].dead ? (gLoc ^ 1) : gLoc;
     const Player& CP = gC[camI].p;
-    float cx = floorf(CP.x - gVW / 2 + shx + eye), cy = floorf(CP.y - 10 - gVH / 2 + shy);
+    float cx = floorf(CP.x - gVW / 2 + shx), cy = floorf(CP.y - 10 - gVH / 2 + shy);
     gCamX = cx; gCamY = cy;
     if (gZoom < 0.999f) C2D_ViewScale(gZoom, gZoom);
     C2D_DrawRectSolid(0, 0, 0, gVW, gVH, rgbA(TILESET_FLOOR_RGBA[gSet] >> 8, 255));
+    stereoBegin(eye, gZoom, gVH);
     drawWorldTiles(cx, cy);
     drawFieldsGround(cx, cy);
     int trapX0 = (int)floorf(cx / TS) - 1, trapX1 = (int)floorf((cx + gVW) / TS) + 1;
@@ -3792,6 +3834,7 @@ void playDraw(u64 ms, float eye) {
             if (e.arceus) continue;
             float x = e.x - cx, y = e.y - cy, sc = e.boss ? 2.0f : 1.0f;
             C2D_DrawEllipseSolid(x - e.r, y - e.r * 0.35f, 0.4f, e.r * 2, e.r * 0.7f, COL(0, 0, 0, 80));
+            StereoLayer enemyBody(y, 14 * sc);
             C2D_ImageTint tint;
             bool tinted = false;
             if (e.flash > 0) { C2D_PlainImageTint(&tint, COL(255, 255, 255, 255), 0.85f); tinted = true; }
@@ -3815,6 +3858,7 @@ void playDraw(u64 ms, float eye) {
             if (e.beh >= B_HEALER && e.beh <= B_SUMMONER && !e.boss) {}
             if (e.boss) {
                 const PokeSpr& s = POKE_SPR[e.eterna && sprHas(3800) ? 3800 : DEX_NUM[e.di]]; float yy = y - s.h * (e.eterna ? 0.85f : sc) - 10;
+                StereoLayer health(y, y - yy);
                 C2D_DrawRectSolid(x - 26, yy, 0.8f, 52, 5, COL(0, 0, 0, 220));
                 C2D_DrawRectSolid(x - 25, yy + 1, 0.85f, 50 * clampf(e.hp / e.maxHp, 0, 1), 3, e.fury ? COL(255, 130, 40, 255) : COL(230, 60, 60, 255));
                 char hb[24]; snprintf(hb, sizeof hb, "%d", (int)ceilf(fmaxf(e.hp, 0))); text(hb, x, yy - 9, 0.4f, COL(255, 255, 255, 255), true);
@@ -3827,6 +3871,7 @@ void playDraw(u64 ms, float eye) {
             const Ctx& pc = gC[di.idx]; const Player& PP = pc.p;
             float x = PP.x - cx, y = PP.y - cy;
             C2D_DrawEllipseSolid(x - 10, y - 4, 0.4f, 20, 8, COL(0, 0, 0, 90));
+            StereoLayer playerBody(y, 12);
             if (PP.invuln <= 0 || ((int)(gTime * 14) & 1)) {
                 C2D_ImageTint tint; bool t = false;
                 if (PP.flash > 0) { C2D_PlainImageTint(&tint, COL(255, 80, 80, 255), 0.7f); t = true; }
@@ -3849,6 +3894,7 @@ void playDraw(u64 ms, float eye) {
         for (int i = 0; i < cnt; i++) {
             float a = P.orbA[b] + (float)i / cnt * 6.283f;
             float ox = P.x - cx + cosf(a) * rad, oy = P.y - cy - 8 + sinf(a) * rad * 0.85f;
+            StereoLayer orbit(oy + 8, 14);
             int sh = VFX_MOVE[m.id].proj;
             if (sh >= 0 && vfxDraw(sh, VFX_MOVE[m.id].pal, (int)(gMs / 83), ox, oy, 0.6f, vfxAng(sh, -sinf(a), cosf(a), 8, a), sz >= 8 ? 1.5f : 1.0f)) continue;
             circle(ox, oy, sz + 3, rgbA(darken(rgb, 0.35f), 255), 0.6f); circle(ox, oy, sz, rgbA(lighten(rgb, 0.15f), 255), 0.61f); circle(ox, oy, sz * 0.5f, rgbA(0xffffff, 255), 0.62f);
@@ -3858,12 +3904,14 @@ void playDraw(u64 ms, float eye) {
     for (int i = 0; i < MAXS; i++) if (gS[i].on) drawShot(gS[i], cx, cy);
     for (int i = 0; i < MAXES; i++) if (gES[i].on) {
         float x = gES[i].x - cx, y = gES[i].y - cy;
+        StereoLayer enemyShot(y + 6, 12);
         circle(x, y, gES[i].r + 2.5f, COL(30, 0, 30, 255), 0.6f); circle(x, y, gES[i].r, rgbA(gES[i].col, 255), 0.61f); circle(x, y, gES[i].r * 0.45f, COL(255, 255, 255, 255), 0.62f);
     }
     for (int i = 0; i < MAXP; i++) {
         Pick& p = gP[i]; if (!p.on) continue;
         float x = p.x - cx, y = p.y - cy - 4 + sinf(p.t * 5) * 1.5f;
         if (x < -10 || x > gVW + 10 || y < -10 || y > gVH + 10) continue;
+        StereoLayer pickup(p.y - cy, p.y - cy - y + 6, true, 4);
         switch (p.kind) {
             case 0: circle(x, y, 4.5f, COL(20, 60, 120, 255), 0.45f); circle(x, y, 3.5f, COL(90, 200, 255, 255), 0.46f); circle(x - 1, y - 1, 1.2f, COL(255, 255, 255, 255), 0.47f); break;
             case 1: circle(x, y, 5, COL(120, 80, 0, 255), 0.45f); circle(x, y, 4, COL(255, 210, 50, 255), 0.46f); break;
@@ -3879,7 +3927,7 @@ void playDraw(u64 ms, float eye) {
     drawFx(cx, cy, true);
     drawEvents(cx, cy);
 
-    C2D_ViewReset();
+    stereoEnd();
     if (gHwRun) C2D_DrawRectSolid(0, 0, 0.72f, TOP_W, TOP_H, COL(14, 6, 40, 110));   // noche
     // HUD superior mínimo
     float bx = TOP_W / 2;

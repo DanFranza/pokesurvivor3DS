@@ -6,6 +6,11 @@
  * Cada línea en español y en inglés.
  */
 G.CHANGELOG = [
+{ d: '2026-12-04', title: ["3DS: más profundidad", "3DS: deeper stereoscopic rendering"], chg: [
+    ["Port 3DS: profundidad según la altura de Pokémon, árboles, rocas y cofres; ataques, objetos y clima en distintos planos. Intensidad controlada por el deslizador 3D.", "3DS port: height-based depth for Pokémon, trees, rocks and chests; separate planes for attacks, pickups and weather. Intensity follows the 3D slider."]
+  ], fix: [
+    ["3DS: los dos ojos muestran la misma forma de los rayos; se cubren los bordes del terreno y los haces siguen la profundidad del mundo.", "3DS: both eyes show the same lightning geometry; terrain edges remain covered and beams follow the world's depth."]
+  ]},
   { d: '2026-10-28', title: ["Halloween, un día más", "Halloween, one more day"], chg: [
     ["El evento de Halloween dura un día más: del 30 de octubre al 2 de noviembre (hora de España).",
      "The Halloween event lasts one more day: from October 30 to November 2 (Spain time)."]
