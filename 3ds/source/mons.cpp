@@ -66,34 +66,28 @@ void abilDesc(int a, int di, char* out, int n) {
 
 // ---------------------------------------------------------------- MT
 static bool moveNatural(int di, int m) {
-    const DexE& p = DEX[di];
-    if (m == p.start) return true;
-    int ts[3] = {0, p.t1, p.t2};
-    for (int k = 0; k < 3; k++) {
-        if (ts[k] == 255) continue;
-        const PoolRef& r = POOL_BY_TYPE[ts[k]];
-        for (int i = 0; i < r.n; i++) if (POOL_ALL[r.off + i] == m) return true;
-    }
+    if (m == DEX[di].start) return true;
+    const NaturalRef& r = NATURAL_REF[di];
+    for (int i = 0; i < r.n; i++) if (NATURAL_ALL[r.off + i] == m) return true;
     return false;
 }
 bool monCanLearn(int di, int tm) {
     if (di < 0 || di >= DEX_N || tm < 0 || tm >= NTM) return false;
     int word = tm / 64, bit = tm % 64;
     if (TM_MOVE[tm] < 0 || !(TM_MASK[di][word] >> bit & 1)
-        || ((word ? gSave.ptmHi[di] : gSave.ptm[di]) >> bit & 1)) return false;
+        || monTMKnown(di, tm)) return false;
     return !moveNatural(di, TM_MOVE[tm]);
 }
 bool monTeach(int di, int tm) {
     if (!gSave.tms[tm] || !monCanLearn(di, tm)) return false;
     gSave.tms[tm]--;
-    if (tm < 64) gSave.ptm[di] |= 1ull << tm;
-    else gSave.ptmHi[di] |= 1ull << (tm - 64);
+    monTMSet(di, tm);
     saveWrite();
     return true;
 }
 int monTaughtMoves(int di, int* out) {
     int n = 0;
-    for (int i = 0; i < NTM; i++) if (((i < 64 ? gSave.ptm[di] >> i : gSave.ptmHi[di] >> (i - 64)) & 1) && TM_MOVE[i] >= 0) out[n++] = TM_MOVE[i];
+    for (int i = 0; i < NTM; i++) if (monTMKnown(di, i) && TM_MOVE[i] >= 0) out[n++] = TM_MOVE[i];
     return n;
 }
 
@@ -119,10 +113,10 @@ struct Mul {
 int tmDaily(int* out) {
     char seed[40];
     int all[NTM];
-    for (int i = 0; i < NTM; i++) all[i] = i;
+    int available = 0; for (int i = 0; i < NTM; i++) if (TM_ACTIVE[i]) all[available++] = i;
     snprintf(seed, sizeof seed, "kecleon:%d", shopDate());
     Mul r(seed);
-    for (int i = NTM - 1; i > 0; i--) { int j = (int)floor(r.next() * (i + 1)); int t = all[i]; all[i] = all[j]; all[j] = t; }
+    for (int i = available - 1; i > 0; i--) { int j = (int)floor(r.next() * (i + 1)); int t = all[i]; all[i] = all[j]; all[j] = t; }
     const int N = 8;
     for (int i = 0; i < N; i++) out[i] = all[i];
     int d = gSave.lastChar;
@@ -131,7 +125,7 @@ int tmDaily(int* out) {
         for (int i = 0; i < N; i++) any |= monCanLearn(d, out[i]);
         if (!any) {
             int l[NTM], n = 0;
-            for (int i = 0; i < NTM; i++) if (monCanLearn(d, i)) l[n++] = i;
+            for (int i = 0; i < NTM; i++) if (TM_ACTIVE[i] && monCanLearn(d, i)) l[n++] = i;
             if (!n) return N;
             char s2[48];
             snprintf(s2, sizeof s2, "kecleon:%d:%d", shopDate(), (int)DEX_NUM[d]);
@@ -161,3 +155,5 @@ bool shopBuyTm(int tm) {
     saveWrite();
     return true;
 }
+
+#include "progression.inc"

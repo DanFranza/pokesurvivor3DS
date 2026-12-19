@@ -234,46 +234,27 @@ void icon(int ic, float x, float y, float sc, u32 tint, float z) {
 Save gSave;
 #define SAVE_MAGIC 0x50533344u
 static const char* SAVE_PATH = "sdmc:/3ds/pokesurvivor3ds.sav";
-static void saveMigrate(const SaveLegacy& old) {
-#define COPY_SCALAR(f) gSave.f = old.f
-#define COPY_ARRAY(f) memcpy(gSave.f, old.f, sizeof old.f)
-    COPY_SCALAR(magic); COPY_SCALAR(coins); COPY_SCALAR(t1); COPY_SCALAR(t10);
-    COPY_SCALAR(best); COPY_SCALAR(bestLevel); COPY_SCALAR(runs); COPY_SCALAR(kills);
-    COPY_ARRAY(perm); COPY_ARRAY(owned); COPY_ARRAY(bannedMove); COPY_ARRAY(pity);
-    COPY_SCALAR(lastChar); COPY_ARRAY(startMove); COPY_SCALAR(vol);
-    COPY_SCALAR(lang); COPY_SCALAR(langSet); COPY_ARRAY(shiny); COPY_ARRAY(shinyOn);
-    COPY_SCALAR(dayKey); COPY_SCALAR(weekKey); COPY_ARRAY(md); COPY_ARRAY(mw);
-    COPY_ARRAY(ach); COPY_ARRAY(legends); COPY_ARRAY(stat); COPY_ARRAY(items);
-    COPY_ARRAY(pupg); COPY_SCALAR(pupgMig); COPY_SCALAR(seed);
-    COPY_ARRAY(pstart2); COPY_ARRAY(startMove2); COPY_ARRAY(pnat); COPY_ARRAY(pabil);
-    COPY_ARRAY(ptm); COPY_ARRAY(bag); COPY_ARRAY(tms); COPY_ARRAY(nick); COPY_ARRAY(fav);
-    COPY_SCALAR(wins); COPY_ARRAY(pban); COPY_SCALAR(bigUI); COPY_SCALAR(quizPending);
-    COPY_SCALAR(candy); COPY_ARRAY(skin); COPY_ARRAY(skinOn); COPY_ARRAY(favoritePad);
-    COPY_ARRAY(favoriteMon); COPY_ARRAY(musicPad); COPY_SCALAR(musicChoice);
-    COPY_ARRAY(ptmHi);
-#undef COPY_SCALAR
-#undef COPY_ARRAY
-}
+#include "save_io.h"
+static bool gSaveRO, gSaveWriteOK = true, gSavePrimary;
+static const char* gSaveNotice = "";
+bool saveReadOnly() { return gSaveRO; }
+bool saveLastWriteOK() { return gSaveWriteOK; }
+const char* saveNotice() { return gSaveNotice; }
 void saveLoad() {
     memset(&gSave, 0, sizeof gSave);
-    FILE* f = fopen(SAVE_PATH, "rb");
-    bool ok = false, migrated = false;
-    if (f) {   // una partida guardada más corta (versión anterior) sigue valiendo: los campos nuevos quedan a 0
-        fseek(f, 0, SEEK_END); long size = ftell(f); rewind(f);
-        if (size >= (long)sizeof(Save)) {
-            size_t n = fread(&gSave, 1, sizeof gSave, f);
-            ok = n == sizeof gSave && gSave.magic == SAVE_MAGIC;
-        } else {
-            // The migration buffer is roughly 45 KiB. Keeping it on the stack
-            // exhausts the Old 3DS homebrew stack before the first save read.
-            static SaveLegacy old;
-            memset(&old, 0, sizeof old);
-            size_t n = fread(&old, 1, sizeof old, f);
-            ok = n >= offsetof(SaveLegacy, vol) + sizeof(float) && old.magic == SAVE_MAGIC;
-            if (ok) { saveMigrate(old); migrated = true; }
-        }
-        fclose(f);
+    SaveIO::Result result = SaveIO::read(SAVE_PATH, gSave);
+    bool ok = result == SaveIO::Loaded || result == SaveIO::Migrated;
+    bool migrated = result == SaveIO::Migrated;
+    gSavePrimary = ok;
+    gSaveRO = result == SaveIO::Future;
+    if (!ok && !gSaveRO) {
+        SaveIO::Result backup = SaveIO::read("sdmc:/3ds/pokesurvivor3ds.sav.bak", gSave);
+        ok = backup == SaveIO::Loaded || backup == SaveIO::Migrated;
+        migrated = ok;
+        if (ok) gSaveNotice = "Copia de seguridad recuperada";
+        else if (result != SaveIO::Missing || backup != SaveIO::Missing) gSaveRO = true;
     }
+    if (gSaveRO) gSaveNotice = "Guardado protegido: archivo incompatible o dañado";
     if (!ok) {
         memset(&gSave, 0, sizeof gSave);
         gSave.magic = SAVE_MAGIC;
@@ -288,18 +269,23 @@ void saveLoad() {
     }
     for (int d = 0; d < DEX_N; d++)
         for (int i = 0; i < NPERM; i++) if (permLvOf(d, i) > PERM[i].max) permSetLv(d, i, PERM[i].max);
+    if(gSave.unlockDifficulty>2)gSave.unlockDifficulty=2;
+    gSave.difficulty=difficultyClamp(gSave.difficulty,gSave.unlockDifficulty);
     if (gSave.lang >= LANG_N) { gSave.lang = LANG_EN; gSave.langSet = 0; }
     if (!gSave.seed) { gSave.seed = (u32)osGetTime() * 2654435761u + 0x9E3779B9u; if (!gSave.seed) gSave.seed = 1; saveWrite(); }
     else if (migrated) saveWrite();
 }
-int permLvOf(int di, int id) { return id < NPERM_OLD ? gSave.pupg[di][id] : gSave.pstart2[di]; }
-void permSetLv(int di, int id, int v) { if (id < NPERM_OLD) gSave.pupg[di][id] = (u8)v; else gSave.pstart2[di] = (u8)v; }
+int permLvOf(int di, int id) { return id < NPERM_OLD ? gSave.pupg[di][id] : id==PU_START2?gSave.pstart2[di]:gSave.extraUpg[di][id==PU_CRITPOWER?3:id-PU_ITEM2]; }
+void permSetLv(int di, int id, int v) { if (id < NPERM_OLD) gSave.pupg[di][id] = (u8)v; else if(id==PU_START2)gSave.pstart2[di]=(u8)v;else gSave.extraUpg[di][id==PU_CRITPOWER?3:id-PU_ITEM2]=(u8)v; }
 int permLv(int id) { int d = gSave.lastChar; return permLvOf((d >= 0 && d < DEX_N) ? d : 0, id); }
 void saveWrite() {
+    if (gSaveRO) { gSaveWriteOK = false; return; }
     mkdir("sdmc:/3ds", 0777);
-    FILE* f = fopen(SAVE_PATH, "wb");
-    if (f) { fwrite(&gSave, sizeof gSave, 1, f); fclose(f); }
+    gSaveWriteOK = SaveIO::write(SAVE_PATH, gSave, gSavePrimary);
+    if (gSaveWriteOK) gSavePrimary = true;
+    else gSaveNotice = "No se pudo guardar; la copia anterior está protegida";
 }
+
 int permCost(int id, int lvl) { return (int)(floorf(PERM[id].base * powf(PERM[id].grow, (float)lvl) / 10.0f + 0.5f) * 10); }
 
 // ---------------------------------------------------------------- gacha
@@ -368,6 +354,7 @@ int gachaPull(int gen, int n, PullResult* out, bool useT10) {
         } else if (!r.isNew) r.refund = REFUND[rar];
         gSave.coins += r.refund;
     }
+    if(n==10)eggOnGacha(gen);
     (void)g;
     gSave.stat[SB_PULLS] += n;
     achCheck();
@@ -401,3 +388,5 @@ bool hwCountdown(char* out, int n) {
     snprintf(out, n, on ? "%s %s" : "%s %s", T(on ? "¡Halloween! Termina en" : "Halloween empieza en"), d);
     return true;
 }
+
+#include "eggs.inc"

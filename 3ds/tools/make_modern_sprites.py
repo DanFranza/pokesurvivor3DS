@@ -26,8 +26,8 @@ def pot(n):
     return p
 
 
-def convert(dex, meta, shiny, temp, layout=None):
-    src = ROOT / "assets/modern_pokemon" / str(dex)
+def convert(dex, meta, shiny, temp, layout=None, asset_folder="modern_pokemon"):
+    src = ROOT / "assets" / asset_folder / str(dex)
     png = src / ("s/Walk.png" if shiny else "Walk.png")
     sheet = Image.open(png).convert("RGBA")
     fw, fh = meta["w"], meta["h"]

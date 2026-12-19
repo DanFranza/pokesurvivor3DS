@@ -1,0 +1,24 @@
+#include <cassert>
+#include <cstring>
+#include <string>
+#include <unistd.h>
+#define DEX_N 1082
+#define NTM 250
+#include "../source/save_io.h"
+static Save a,b;
+int main() {
+ char dir[]="/tmp/ps3-save-test-XXXXXX";assert(mkdtemp(dir));std::string path=std::string(dir)+"/save";
+ a.magic=SaveIO::MAGIC;a.coins=99123;a.startMove[0]=442;a.startMove2[1000]=399;a.tms[249]=17;a.ptmExtra[1081][1]=1ull<<57;a.mastery[1081]=54321;a.look[1081]=331;a.prestige[1081]=99;a.prestigeHave[1081][2]=15000;a.prestigeTarget[1081]=1081;
+ assert(SaveIO::write(path.c_str(),a,false));assert(SaveIO::read(path.c_str(),b)==SaveIO::Loaded);assert(!memcmp(&a,&b,sizeof a));
+ a.coins=12345;assert(SaveIO::write(path.c_str(),a,true));assert(SaveIO::read((path+".bak").c_str(),b)==SaveIO::Loaded&&b.coins==99123);
+ FILE*f=fopen(path.c_str(),"r+b");assert(f);fseek(f,sizeof(SaveIO::Header)+8,SEEK_SET);fputc(0xff,f);fclose(f);assert(SaveIO::read(path.c_str(),b)==SaveIO::Corrupt);
+ assert(SaveIO::read((path+".bak").c_str(),b)==SaveIO::Loaded&&b.startMove[0]==442);
+ static SavePublished old={};old.magic=SaveIO::MAGIC;old.coins=987;old.startMove[1081]=176;old.startMove2[7]=103;old.tms[91]=3;old.ptmHi[1081]=1ull<<27;old.owned[1081]=1;old.favoriteMon[1081]=1;
+ f=fopen(path.c_str(),"wb");assert(f);assert(fwrite(&old,1,sizeof old,f)==sizeof old);fclose(f);
+ assert(SaveIO::read(path.c_str(),b)==SaveIO::Migrated);assert(b.coins==987&&b.startMove[1081]==176&&b.startMove2[7]==103&&b.tms[91]==3&&b.ptmHi[1081]==(1ull<<27)&&b.favoriteMon[1081]==1&&b.mastery[1081]==0);
+ static SaveLegacy legacy={};legacy.magic=SaveIO::MAGIC;legacy.startMove[965]=99;legacy.owned[965]=1;legacy.tms[57]=8;
+ f=fopen(path.c_str(),"wb");assert(f);fwrite(&legacy,1,sizeof legacy,f);fclose(f);assert(SaveIO::read(path.c_str(),b)==SaveIO::Migrated&&b.startMove[965]==99&&b.owned[965]&&b.tms[57]==8&&!b.owned[1081]);
+ f=fopen(path.c_str(),"wb");assert(f);fwrite(&legacy,1,sizeof legacy-13,f);fclose(f);assert(SaveIO::read(path.c_str(),b)==SaveIO::Corrupt);
+ SaveIO::Header future={{'P','S','3','S','A','V','E','2'},999,1,0,1082,250,0};f=fopen(path.c_str(),"wb");assert(f);fwrite(&future,1,sizeof future,f);fclose(f);assert(SaveIO::read(path.c_str(),b)==SaveIO::Future);
+ remove(path.c_str());remove((path+".bak").c_str());rmdir(dir);return 0;
+}

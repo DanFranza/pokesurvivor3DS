@@ -1,10 +1,16 @@
 // Simulación y dibujo de la partida: mundo, enemigos, movimientos, efectos.
 #include "game.h"
 #include "vfxmeta.h"
+#include "species_evos.h"
+#include "species_progress.h"
+#include "boss_rules.h"
+#include "judgment_rules.h"
+#include "rift_moves.h"
 
 // ---------------------------------------------------------------- límites (todo estático)
 #define MAXE   84
-#define CAPE   64
+#define CAPE (DIFFICULTY[gDifficulty].cap)
+static int gDifficulty;
 #define MAXS   110
 #define MAXES  70
 #define MAXP   170
@@ -29,7 +35,7 @@ struct Enemy {
 };
 struct Shot {
     bool on, boom, back; u8 own;
-    float x, y, vx, vy, life, dmg, r, burn, poison, slow, knock, homing, boomT, bsp, px, py;
+    float x, y, vx, vy, life, dmg, r, burn, poison, slow, knock, homing, boomT, bsp, px, py, grow, r0;
     u8 type, pierce, bounce, cat, nh; short mid;
     int hits[8];
 };
@@ -44,7 +50,7 @@ struct Field {
     float v[NK_];
 };
 enum { FD_MINE, FD_METEOR, FD_TURRET, FD_PATCH, FD_CHARGE, FD_SPIN, FD_QUAKE, FD_VORTEX, FD_STUN,
-       FD_TREMOR, FD_WAVE, FD_CROSS, FD_PUNCH, FD_DECOY };
+       FD_TREMOR, FD_WAVE, FD_CROSS, FD_PUNCH, FD_DECOY, FD_MODERN };
 enum { FX_RING, FX_ARC, FX_BEAM, FX_PART, FX_TEXT, FX_FLASH, FX_BOLT, FX_BUFF };
 struct Fx {
     bool on; u8 kind, rimmed;
@@ -57,12 +63,17 @@ struct Player {
     float atkMul, spdMul, cdMul, dmgReduce, itemReduce, regen, magnet, xpMul, coinMul, crit;
     int level; float xp, xpNeed;
     int di;
+    int form,lookForm;bool formPicked,formBroken;float formTimer;
     float buffAtk, buffAtkT, buffSpd, buffSpdT, buffDef, buffDefT;
     float slowT, liqT;
     float restT, screenT[2], screenK[2];
     int rerolls;
     int mega; float megaT, megaCd, megaHp, megaRegen, megaAtk, megaSpd, megaCdScale, megaArmor;
-    int power; bool powerOn; float powerT, powerCd, powerHp, powerTick;
+    SpeciesProgress::State evolution;
+    float baseHp;
+    int power,powerForm,powerPreviousForm; bool powerOn; float powerT, powerCd, powerHp, powerTick;
+    float gainAmt[6], gainT[6];
+    unsigned castN[4];
     float orbA[4];
     int actK, actDir; float actS, actD;   // animación de ataque en curso (0 = ninguna)
 };
@@ -93,18 +104,19 @@ static Fx gFx[MAXFX];
 struct Ctx {
     Player p;
     MoveInst moves[4];
-    int active, bonds, bondAskN;
+    float damage[NMOVES], arceusDamage[NMOVES];
+    int active, bonds, bondAskN, startDi;
     u8 grpN;
-    int item, itemNew;
+    int item, itemNew,extraItems[2],itemCapacity;float critPower;
     float itemRegen, sashT, bell, bellT;
     int rerollsLeft, target;
     float aimX, aimY;
     u32 manualDown;
     int statTaken[10];
     int pend;                       // niveles por elegir (cooperativo: la partida no se pausa)
-    bool powerOffer;
+    bool powerOffer, evoOffer, formOffer;
     bool dead, shiny;
-    MonStat ms; int abil;           // estadísticas con naturaleza · habilidad
+    MonStat ms; DexE formDex; int abil, nature;           // estadísticas con naturaleza · habilidad
     bool bondWait, adead;           // vínculo por decidir (pausa) · caído dentro de la grieta
 };
 static int gTickN;
@@ -137,6 +149,9 @@ struct Sc {
     explicit Sc(int i) { o = gCur; oi = gCi; gCur = &gC[i]; gCi = i; }
     ~Sc() { gCur = o; gCi = oi; }
 };
+static int& heldSlot(int slot){return slot==0?gItem:gCur->extraItems[slot-1];}
+static bool hasItem(int id){return gItem==id||gCur->extraItems[0]==id||gCur->extraItems[1]==id;}
+static int megaStone(){return hasItem(11)?11:hasItem(12)?12:-1;}
 static u32 gVrs = 2463534242u;      // RNG sólo visual: no puede alterar la simulación
 static float vfrand() { gVrs ^= gVrs << 13; gVrs ^= gVrs >> 17; gVrs ^= gVrs << 5; return (gVrs & 0xFFFFFF) / 16777216.0f; }
 static float vfrange(float a, float b) { return a + (b - a) * vfrand(); }
@@ -145,8 +160,10 @@ static PlayState gPS = PS_RUN;
 static float gTime, gSpawnAcc, gSurgeT, gShake, gBannerT, gPreT;
 static char gBanner[80];
 static int gKills, gBossesDown, gCoins, gT1, gT10, gNextId, gChar, gSet, gNextBoss;
+static EternaState gEt;
 static bool gEternaSpawned;
 static float gEternaFightT;
+static int gRunShinies;
 static int gKillsType[18], gChests, gEvolves, gRifts;
 static float gCamX, gCamY;
 // Orbes: cuatro tipos distintos, hasta tres unidades por tipo.
@@ -255,7 +272,7 @@ void moveRecompute(MoveInst& m) {
         }
     }
     if (m.evo) {
-        const EvoMod& e = EVO_MODS[d.kind];
+        const EvoMod& e = EVO_MOVE_MODS[m.id];
         for (int i = 0; i < e.n; i++) {
             int k = e.m[i].key; float v = e.m[i].v;
             if (e.m[i].op == 1) m.v[k] += v;
@@ -335,7 +352,9 @@ static int propAt(int tx, int ty, int* var);
 static int propRaw(int tx, int ty, int* var) {
     if (tx * tx + ty * ty < 30) return PR_NONE;
     if (gArena && fabsf(tx * TS + 16 - gArenaX) < ARENA_H + TS && fabsf(ty * TS + 16 - gArenaY) < ARENA_H + TS) {
-        if (gJ) return PR_NONE;
+        if (gJ || gEt.active) return PR_NONE;
+        float cdx=tx*TS+16-gArenaX,cdy=ty*TS+27-gArenaY;
+        if(fabsf(fabsf(cdx)-112)<18&&fabsf(fabsf(cdy)-112)<18)return PR_AROCK;
         float dx = tx * TS + 16 - gArenaX, dy = ty * TS + 27 - gArenaY;
         if (fabsf(dx) > ARENA_H - 60 || fabsf(dy) > ARENA_H - 60) return PR_NONE;
         if (dx * dx + dy * dy < 100 * 100 || dx * dx + (dy - 160) * (dy - 160) < 80 * 80 || dx * dx + (dy + 120) * (dy + 120) < 80 * 80) return PR_NONE;
@@ -412,7 +431,7 @@ static void pushOut(float& x, float& y, float r) {
 static int liquidKind() { return TILESET_LIQUID[gSet]; }
 
 // ---------------------------------------------------------------- jugador y estadísticas
-static const DexE& pdex() { return DEX[P.di]; }
+static const DexE& pdex() { return P.form>=0 ? gCur->formDex : DEX[P.di]; }
 static float atkBase(const MoveDef& d) {
     const DexE& p = pdex();
     const MonStat& m = gCur->ms;
@@ -426,6 +445,9 @@ static float atkBase(const MoveDef& d) {
     }
     if (d.cat != 2 && t2 == 255 && d.type == t1) fit *= 1.2f;
     if (P.powerOn && P.power == 3 && (d.type == t1 || d.type == t2)) fit *= 1.8f;
+    a *= 1 + P.gainAmt[0];
+    if (d.cat == 0) a *= 1 + P.gainAmt[1];
+    if (d.cat == 1) a *= 1 + P.gainAmt[2];
     return a * fit;
 }
 static float xpFor(int lv) { return floorf((8 + lv * 6 + powf((float)lv, 1.75f) * 1.6f) * 4); }
@@ -572,9 +594,9 @@ static int itemRoll() {
     int dex = DEX_NUM[P.di];
     if (megaIndex(dex, 0) >= 0 && frand() < 0.10f) {
         int slot = megaIndex(dex, 1) >= 0 && (rnd() & 1) ? 1 : 0;
-        if (gItem != 11 + slot) return 11 + slot;
+        if (!hasItem(11+slot)) return 11 + slot;
     }
-    int i; do i = rnd() % 11; while (i == gItem); return i;
+    int i; do i = rnd() % 11; while (hasItem(i)); return i;
 }
 static void dropPick(u8 kind, float x, float y, float val);
 static void orbDrop(float x, float y, float chance);
@@ -600,8 +622,8 @@ static int spawnEnemy(const Def& d, float x, float y, bool boss, bool elite, flo
     float hpK, dmgK, spdK;
     if (boss) { hpK = 1 + t / 600; dmgK = 1 + t / 600; spdK = 1; }
     else { hpK = (1 + t / 95) * (3.3f + fminf(1.7f, t / 210)); dmgK = (1 + t / 420) * 2.4f; spdK = 1 + fminf(0.35f, t / 1400); }
-    e.maxHp = e.hp = d.hp * hpK; e.spd = d.spd * spdK; e.dmg = d.dmg * dmgK; e.xp = boss ? d.xp : roundf(d.xp * 5.6f);
-    e.shotDmg = d.shotDmg * dmgK * (boss ? 1 : 2.4f); e.shotCd = d.shotCd; e.range = d.range; e.minion = d.minion; e.fanN = d.fanN; e.zones = d.zones;
+    e.maxHp = e.hp = d.hp * hpK*(boss?DIFFICULTY[gDifficulty].boss:DIFFICULTY[gDifficulty].hp); e.spd = d.spd * spdK; e.dmg = d.dmg * dmgK*DIFFICULTY[gDifficulty].damage; e.xp = boss ? d.xp : roundf(d.xp * 5.6f);
+    e.shotDmg = DIFFICULTY[gDifficulty].damage*d.shotDmg * dmgK * (boss ? 1 : 2.4f); e.shotCd = d.shotCd; e.range = d.range; e.minion = d.minion; e.fanN = d.fanN; e.zones = d.zones;
     if (elite) { e.maxHp = e.hp = e.hp * 1.6f; e.dmg *= 1.25f; e.xp = roundf(e.xp * 1.6f); }
     const PokeSpr& s = POKE_SPR[DEX_NUM[d.di]];
     float sz = fminf((float)s.w, (float)s.h);
@@ -618,6 +640,7 @@ static int spawnEnemy(const Def& d, float x, float y, bool boss, bool elite, flo
 static void thiefLoot(Enemy& e);
 static void riftWin(Enemy& e);
 static void shinyCaught(Enemy& e) {
+    gRunShinies++;
     char b[64];
     if (!gSave.shiny[e.di]) {
         gSave.shiny[e.di] = 1; gSave.owned[e.di] = 1;
@@ -637,7 +660,7 @@ static void killEnemy(Enemy& e) {
         sfxPlay(SFX_BOSS);
         return;
     }
-    gKills++;
+    gKills++;eggOnKill();
     {
         const DexE& dp = DEX[e.di];
         if (dp.t1 < 18) gKillsType[dp.t1]++;
@@ -659,7 +682,7 @@ static void killEnemy(Enemy& e) {
     if (e.boss) {
         gBossesDown++;
         if (e.eterna) {
-            gCoins += 600; gT10++;
+            gCoins += 600; gT10++;gEt.won=true;gEt.exitT=3.5f;
             banner(T("¡Victoria ante Eternatus Eternamax!"), 4.0f);
             for (int i = 0; i < gNP; i++) if (!gC[i].dead) gC[i].powerOffer = true;
             if (gNP == 1) gPS = PS_LEVELUP;
@@ -683,18 +706,10 @@ static void killEnemy(Enemy& e) {
 
 static void damageEnemyRaw(Enemy& e, float dmg) {
     if (e.eterna) {
-        if (e.ephase == 2 || e.ephase == 4) {
-            for (int i = 0; i < MAXE; i++) if (gE[i].on && gE[i].ecore) {
-                e.flash = 0.08f;
-                return;
-            }
-        }
-        if (e.ephase == 1) dmg = fminf(dmg, fmaxf(0, e.hp - e.maxHp * (2.0f / 3)));
-        if (e.ephase == 2) dmg = fminf(dmg, fmaxf(0, e.hp - e.maxHp / 3));
-        if (e.ephase == 3) dmg = fminf(dmg, fmaxf(0, e.hp - e.maxHp * 0.1f));
-        if (e.ephase == 4) dmg = 0;
-        if (e.ephase == 5) dmg *= 1.5f;
+        bool cores=false;for(const Enemy& core:gE)if(core.on&&core.ecore)cores=true;
+        dmg=BossRules::phaseDamage(e.ephase,e.hp,e.maxHp,dmg,cores);
     }
+    if(e.legend){if(e.bst==3||e.bst==4)return;float floor=e.ephase<=1?e.maxHp*2/3:e.ephase==2?e.maxHp/3:0;dmg=fminf(dmg,fmaxf(0,e.hp-floor));}
     if (e.arceus) {   // invencible: sólo una parte mínima del daño, cada vez menos
         e.hp = fmaxf(1, e.hp - dmg * 0.06f / (1 + gJT / 45));
         e.flash = 0.08f;
@@ -703,7 +718,7 @@ static void damageEnemyRaw(Enemy& e, float dmg) {
     if (e.shield > 0) { float a = fminf(e.shield, dmg); e.shield -= a; dmg -= a; }
     e.hp -= dmg;
     e.took += dmg;
-    if (gItem == 4) gBell = fminf(4, gBell + dmg * 0.04f);
+    if (hasItem(4)) gBell = fminf(4, gBell + dmg * 0.04f);
     e.flash = 0.12f;
     if (e.hp <= 0) killEnemy(e);
 }
@@ -740,8 +755,13 @@ static void hitEnemy(Enemy& e, float dmg, int type, int cat, float burn, float p
     float g = cat == 2 ? 1 : guardMul(cat == 1 ? p.sd : p.df);
     float critUp = mid >= 0 && mid < NMOVES ? MOVES[mid].v[K_CRITUP] : 0;
     bool crit = frand() < fminf(0.6f, P.crit + critUp + (gOrbFocusT > 0 ? 0.6f : 0));
-    float d = dmg * tm * g * (crit ? 1.5f : 1) * wxMult(type) * abilOut(e, type, cat) * (e.shredT > 0 ? 1.25f : 1);
-    for (int b = 0; b < 4; b++) if (gMoves[b].id == mid) gMoves[b].dealt += d;
+    float finish=1;
+    if(mid>=0&&mid<NMOVES&&e.hp<e.maxHp*.5f) {
+        finish=MOVES[mid].v[K_FINISH];
+        for(int b=0;b<4;b++)if(gMoves[b].id==mid)finish=gMoves[b].v[K_FINISH];
+        if(finish<=0)finish=1;
+    }
+    float d = dmg * finish * tm * g * (crit ? 1.5f+gCur->critPower : 1) * wxMult(type) * abilOut(e, type, cat) * (e.shredT > 0 ? 1.25f : 1);
     knock *= e.boss ? 0.25f : 1;
     float L = sqrtf(dx * dx + dy * dy);
     if (L > 0.01f && knock > 0) { e.kx += dx / L * knock; e.ky += dy / L * knock; }
@@ -757,7 +777,15 @@ static void hitEnemy(Enemy& e, float dmg, int type, int cat, float burn, float p
         if (lab[0] && frand() < 0.7f) fxText(e.x, e.y - 34, b, col, 0.5f);
     }
     fxBurst(e.x, e.y - 8, typeColor(type) & 0xFFFFFF ? (u32)(TYPE_RGB[type]) : 0xffffff, 2, 70);
+    float before = e.hp;
+    bool arceus = e.arceus;
     damageEnemyRaw(e, d);
+    float actual = fmaxf(0, before - fmaxf(0, e.hp));
+    if (mid >= 0 && mid < NMOVES) {
+        gCur->damage[mid] += actual;
+        if (arceus) gCur->arceusDamage[mid] += actual;
+        for (int b = 0; b < 4; b++) if (gMoves[b].id == mid) gMoves[b].dealt += actual;
+    }
 }
 
 // ---------------------------------------------------------------- disparos del jugador
@@ -770,7 +798,7 @@ static void fillShot(Shot* s, const MoveInst& m, float x, float y, float a, floa
     s->x = x; s->y = y; s->px = x; s->py = y; s->vx = cosf(a) * sp; s->vy = sinf(a) * sp; s->life = life; s->dmg = dmg; s->r = m.v[K_SIZE] > 0 ? m.v[K_SIZE] : 6;
     s->pierce = (u8)m.v[K_PIERCE]; s->bounce = (u8)m.v[K_BOUNCE]; s->homing = m.v[K_HOMING]; s->mid = m.id;
     s->burn = m.v[K_BURN]; s->poison = m.v[K_POISON]; s->slow = m.v[K_SLOW]; s->knock = m.v[K_KNOCK];
-    s->type = d.type; s->cat = d.cat;
+    s->type = d.type; s->cat = d.cat; s->grow=m.v[K_GROW];s->r0=s->r;
 }
 static float reachOf(const MoveInst& m) {
     const MoveDef& d = MOVES[m.id]; const float* v = m.v;
@@ -883,14 +911,22 @@ static int actKindOf(int k) {
         default: return 1;
     }
 }
+#include "play_moves.inc"
+
 static bool castMove(int b) {
     MoveInst& m = gMoves[b];
     const MoveDef& d = MOVES[m.id]; const float* v = m.v;
     float dmg = v[K_DMG] * atkBase(d);
+    if (v[K_LOWHP] > 0) dmg *= 1 + (v[K_LOWHP] - 1) * (1 - P.hp / fmaxf(1, P.maxHp));
+    if (v[K_FULLHP] > 0) dmg *= v[K_FULLHP] + (1 - v[K_FULLHP]) * P.hp / fmaxf(1, P.maxHp);
+    if (v[K_COMBO] > 0 && (P.castN[b] + 1) % (int)v[K_COMBO] == 0) dmg *= fmaxf(1, v[K_COMBOK]);
     float ca = cosf(P.aim), sa = sinf(P.aim);
     u32 rgb = TYPE_RGB[d.type];
     float cx = P.x, cy = P.y - 8;
     switch (d.kind) {
+        case MK_COUNTER: case MK_DIVE: case MK_FIELD: case MK_GEYSER:
+        case MK_HAMMER: case MK_HITRUN: case MK_MARK: case MK_TERRAIN:
+            return modernCast(b);
         case MK_PROJECTILE: case MK_HOMING: case MK_BOUNCE: {
             int n = (int)fmaxf(1, v[K_COUNT]); float spread = v[K_SPREAD];
             for (int i = 0; i < n; i++) {
@@ -926,6 +962,12 @@ static bool castMove(int b) {
             break;
         }
         case MK_MELEE: {
+            if(v[K_WAKE]>0) {
+                Shot* shot=newShot();if(shot) {
+                    fillShot(shot,m,P.x+ca*v[K_RADIUS]*.5f,P.y+sa*v[K_RADIUS]*.5f,P.aim,v[K_SPEED],dmg*v[K_WAKE],v[K_LIFE]);
+                    shot->pierce=99;shot->knock=0;
+                }
+            }
             float half = fminf(v[K_ARC], 6.283f) / 2;
             fxArc(cx, cy, v[K_RADIUS], P.aim, half * 2, rgb, 0.22f);
             for (int i = 0; i < MAXE; i++) {
@@ -1186,7 +1228,7 @@ static bool castMove(int b) {
             if (gTarget < 0) return false;
             float ox = P.x, oy = P.y; P.x = gE[gTarget].x; P.y = gE[gTarget].y; pushOut(P.x, P.y, 7);
             P.invuln = fmaxf(P.invuln, 0.45f);
-            float power = gItem < 0 && v[K_NOITEM] > 0 ? v[K_NOITEM] : 1;
+            float power = playHeldCount()==0 && v[K_NOITEM] > 0 ? v[K_NOITEM] : 1;
             fxBeam(ox, oy - 8, P.x, P.y - 8, 12, rgb, 0.25f);
             fxRing(P.x, P.y, 6, v[K_RADIUS], rgb, 0.35f, 4);
             for (int i = 0; i < MAXE; i++) if (gE[i].on && distf(P.x, P.y, gE[i].x, gE[i].y) <= v[K_RADIUS] + gE[i].r)
@@ -1223,8 +1265,8 @@ static bool castMove(int b) {
                 hitMove(gE[i], dmg, d.type, d.cat, v, gE[i].x - P.x, gE[i].y - P.y, m.id);
             breakProps(P.x, P.y, v[K_RADIUS], dmg); shake(1); sfxPlay(SFX_BOOM); break;
         case MK_WEATHER: {
-            int k = (int)v[K_WX] + 1;
-            if (k < 1 || k > 3) break;
+            int k = (int)v[K_WX];
+            if (k < 1 || k > 5) break;
             gWx = k; gWxT = 0; gWxDur = v[K_DUR];
             fxRing(P.x, P.y - 8, 8, 70, rgb, 0.5f, 3); sfxPlay(SFX_PICK); break;
         }
@@ -1296,6 +1338,9 @@ static void eshot(float x, float y, float a, float sp, float dmg, u32 col, float
 
 static void hurtPlayer(float dmg, int cat, int srcDi, bool tru = false) {
     if (P.invuln > 0 || P.hp <= 0) return;
+    int species=DEX_NUM[P.di];
+    if(!P.formBroken&&!P.powerOn&&(species==778||species==875)) {P.formBroken=true;P.invuln=.6f;fxRing(P.x,P.y-8,6,50,0xe8f4ff,.4f,4);return;}
+
     float g = srcDi >= 0 && !tru ? guardMul(cat == 1 ? gCur->ms.sd : gCur->ms.df) : 1;
     if (!tru && gCur->abil >= 0) {
         const AbilE& A = ABIL[gCur->abil];
@@ -1304,19 +1349,20 @@ static void hurtPlayer(float dmg, int cat, int srcDi, bool tru = false) {
             if (t.op == AO_IN_ALL || (t.op == AO_IN_CAT && cat == t.a) || (t.op == AO_IN_FULL && P.hp >= P.maxHp * 0.95f)) g *= t.k;
         }
     }
-    float red = tru ? 0 : clampf(P.dmgReduce + P.itemReduce + (P.buffDefT > 0 ? P.buffDef : 0)
+    float red = tru ? 0 : clampf(P.dmgReduce + P.itemReduce + P.gainAmt[4] + (P.buffDefT > 0 ? P.buffDef : 0)
                                    + (cat >= 0 && cat < 2 && P.screenT[cat] > 0 ? P.screenK[cat] : 0), 0, 0.8f);
     if (P.mega >= 0 && srcDi >= 0 && !tru) {
         const MegaDef& mega = MEGAS[P.mega]; const DexE& base = DEX[P.di];
         g *= cat == 1 ? guardMul(mega.sd) / guardMul(base.sd) : guardMul(mega.df) / guardMul(base.df);
     }
-    float d = dmg * g * (1 - red);
+    float d = dmg * g * (1 - red)*(tru?DIFFICULTY[gDifficulty].damage:1);
+    for (int i = 0; i < MAXF; i++) if (gF[i].on && gF[i].own == gCi && gF[i].kind == FD_MODERN && MOVES[gF[i].mid].kind == MK_COUNTER) gF[i].a += fminf(d, P.hp);
     P.hp -= d; P.invuln = 0.55f; P.flash = 0.2f;
     char b[12]; snprintf(b, sizeof b, "-%d", (int)(d + 0.5f));
     fxText(P.x, P.y - 28, b, 0xff6060, 0.55f);
     shake(0.2f);
     sfxPlay(SFX_HURT);
-    if (P.hp <= 0 && gItem == 3 && gTime - gSashT > 60) {
+    if (P.hp <= 0 && hasItem(3) && gTime - gSashT > 60) {
         gSashT = gTime; P.hp = 1; P.invuln = 1.2f;
         fxText(P.x, P.y - 40, "¡Banda Focus!", 0xff9a3d, 0.7f);
         fxRing(P.x, P.y - 8, 6, 70, 0xff9a3d, 0.5f, 4);
@@ -1411,76 +1457,18 @@ static void spawnMinions(Enemy& e) {
     fxRing(e.x, e.y - 8, 6, 36, 0xd8d060, 0.4f, 3);
 }
 
+static void quadLine(float,float,float,float,float,u32,float);
+static void ringDraw(float,float,float,float,u32,float);
+static void circle(float,float,float,u32,float);
+#include "play_eterna.inc"
+
+#include "play_rift.inc"
+
 static void bossAI(Enemy& e, float dt, float dx, float dy, float dist, float ux, float uy) {
     if (e.eterna) {
-        gEternaFightT += dt;
-        if (e.ephase == 1 && e.hp <= e.maxHp * (2.0f / 3) + 1) {
-            e.ephase = 2;
-            banner(T("¡Escudo Dinamax! Destruye los cuatro núcleos"), 4.0f);
-            for (int k = 0; k < 4; k++) {
-                Def d = {}; d.di = e.di; d.beh = B_CHASE; d.hp = 650; d.spd = 0; d.dmg = e.dmg * 0.4f;
-                int q = spawnEnemy(d, e.x, e.y, false, false, 0);
-                if (q >= 0) { gE[q].ecore = true; gE[q].coreSlot = k; gE[q].r = 16; gE[q].maxHp = gE[q].hp = e.maxHp * 0.055f; gE[q].xp = 0; }
-            }
-            e.ecast = 0;
-        }
-        if (e.ephase == 2) {
-            bool cores = false;
-            for (int i = 0; i < MAXE; i++) if (gE[i].on && gE[i].ecore) cores = true;
-            if (!cores && e.hp <= e.maxHp / 3 + 1) {
-                e.ephase = 3; e.ecast = 0;
-                banner(T("¡Eternatus Eternamax entra en furia!"), 4.0f);
-                shake(0.8f);
-            }
-        }
-        if (e.ephase == 3 && e.hp <= e.maxHp * 0.1f + 1) {
-            e.ephase = 4; e.ecast = 8.0f;
-            banner(T("¡Rayo Eternamax! Rompe el Núcleo Eterno"), 4.0f);
-            Def d = {}; d.di = e.di; d.beh = B_CHASE; d.hp = 800; d.spd = 0;
-            int q = spawnEnemy(d, e.x, e.y - 70, false, false, 0);
-            if (q >= 0) { gE[q].ecore = true; gE[q].coreSlot = 4; gE[q].r = 18; gE[q].maxHp = gE[q].hp = e.maxHp * 0.025f; gE[q].xp = 0; }
-        }
-        if (e.ephase == 4) {
-            bool core = false;
-            for (int i = 0; i < MAXE; i++) if (gE[i].on && gE[i].ecore && gE[i].coreSlot == 4) core = true;
-            if (!core) {
-                e.ephase = 5; e.stun = 6;
-                banner(T("¡Núcleo roto! Eternatus está aturdido"), 3.0f);
-                return;
-            }
-            e.ecast -= dt;
-            if (e.ecast <= 0) {
-                for (int i = 0; i < MAXE; i++) if (gE[i].on && gE[i].ecore && gE[i].coreSlot == 4) gE[i].on = false;
-                hazCircle(P.x, P.y, 150, 1.2f, e.shotDmg * 2.5f, 0xff5279);
-                e.ephase = 6; e.ecast = 2;
-            }
-            return;
-        }
-        if (e.ephase == 5) e.ephase = 6;
-        e.t += dt;
-        e.moving = false;
-        e.ecast -= dt;
-        if (e.ecast <= 0) {
-            float ang = atan2f(dy, dx);
-            u32 col = 0xff5279;
-            int cast = rnd() % (e.ephase == 1 ? 3 : e.ephase == 2 ? 4 : 6);
-            if (cast == 0) { // Rayo Infinito : barrido de líneas annoncées
-                for (int i = -2; i <= 2; i++) hazLine(e.x, e.y - 20, ang + i * 0.26f, 500, 26, 0.9f + (i + 2) * 0.1f, e.shotDmg * 1.3f, col);
-            } else if (cast == 1) { // Bomba Lodo
-                for (int i = 0; i < 5; i++) hazCircle(P.x + frange(-90, 90), P.y + frange(-75, 75), 42, 0.85f + i * 0.09f, e.shotDmg, 0xb04fe0);
-            } else if (cast == 2) { // Energie Dinamax
-                for (int i = 0; i < 14; i++) eshot(e.x, e.y - 24, i * 6.283185f / 14, 125, e.shotDmg, col, 7);
-            } else if (cast == 3) { // Canon Dynamax
-                hazLine(e.x, e.y - 20, ang, 620, 62, 1.4f, e.shotDmg * 1.7f, col);
-            } else if (cast == 4) { // Spirale Infinie
-                for (int i = 0; i < 24; i++) eshot(e.x, e.y - 24, i * 6.283185f / 24 + gEternaFightT, 145, e.shotDmg, col, 7);
-            } else { // Nuit Obscure : zones d'impact avec préavis
-                for (int i = 0; i < 7; i++) hazCircle(P.x + frange(-130, 130), P.y + frange(-110, 110), 52, 1.3f + i * 0.1f, e.shotDmg * 1.2f, col);
-            }
-            e.ecast = (e.ephase == 3 ? 2.5f : 3.4f) * (gEternaFightT > 300 ? 0.7f : 1);
-        }
-        return;
+        eternaAI(e,dt,dx,dy);return;
     }
+    if(e.legend){riftBossAI(e,dt,dx,dy,dist,ux,uy);return;}
     const DexE& dp = DEX[e.di];
     u32 col = TYPE_RGB[dp.t1];
     if (!e.binit) { e.binit = true; e.bmodeT = frange(3, 6); e.bcd = 1.0f; e.bside = rnd() & 1; }
@@ -1555,9 +1543,9 @@ static void enemyAI(Enemy& e, float dt) {
         Enemy* boss = nullptr;
         for (int i = 0; i < MAXE; i++) if (gE[i].on && gE[i].eterna) { boss = &gE[i]; break; }
         if (!boss) { e.on = false; return; }
-        float a = gEternaFightT * 0.34f + e.coreSlot * PI_F * 0.5f + PI_F * 0.25f;
-        e.x = boss->x + (e.coreSlot == 4 ? 0 : cosf(a) * 110);
-        e.y = boss->y + (e.coreSlot == 4 ? -70 : sinf(a) * 70);
+        float a = fmaxf(0,gEt.wallT) * (6.283185f/26) + e.coreSlot * PI_F * 0.5f + PI_F * 0.25f;
+        e.x = boss->x + (e.coreSlot == 4 ? 0 : cosf(a) * 240);
+        e.y = boss->y + (e.coreSlot == 4 ? -70 : sinf(a) * 192);
         e.kx = e.ky = 0; e.moving = false;
         return;
     }
@@ -1708,6 +1696,7 @@ static void spawnWave(float dt) {
             if (s >= 0) {
                 gEternaSpawned = true; gEternaFightT = 0;
                 gE[s].r = 46; gE[s].eterna = true; gE[s].shiny = false; gE[s].ephase = 1; gE[s].ecast = 3.0f;
+                eternaBegin(s);
                 banner(T("¡Apareció Eternatus Eternamax!"), 4.0f); shake(1.0f);
                 musicPlay(MUS_BOSS); sfxPlay(SFX_BOSS);
             }
@@ -1756,6 +1745,7 @@ static void updateFields(float dt) {
         u32 rgb = TYPE_RGB[f.type];
         const MoveDef& d = MOVES[f.mid];
         switch (f.kind) {
+            case FD_MODERN: modernFieldStep(f, dt); break;
             case FD_MINE: {
                 bool trig = false;
                 if (f.t >= f.next) for (int k = 0; k < MAXE; k++) if (gE[k].on && distf(gE[k].x, gE[k].y, f.x, f.y) < 14 + gE[k].r) { trig = true; break; }
@@ -1933,6 +1923,7 @@ static void updateShots(float dt) {
         Sc sc(s.own);
         s.life -= dt;
         if (s.life <= 0) { s.on = false; continue; }
+        if(s.grow>0)s.r+=s.grow*dt;
         s.px = s.x; s.py = s.y;
         if (s.boom) {
             s.boomT -= dt;
@@ -1958,7 +1949,7 @@ static void updateShots(float dt) {
             if (distf(s.x, s.y, e.x, e.y - 6) > s.r + e.r) continue;
             bool seen = false; for (int h = 0; h < s.nh; h++) if (s.hits[h] == e.id) seen = true;
             if (seen) continue;
-            hitEnemy(e, s.dmg, s.type, s.cat, s.burn, s.poison, s.slow, s.knock, s.vx, s.vy, s.mid);
+            hitEnemy(e, s.dmg*(s.grow>0?.6f+fmaxf(0,s.r-s.r0)/fmaxf(1,s.r0)*.5f:1), s.type, s.cat, s.burn, s.poison, s.slow, s.knock, s.vx, s.vy, s.mid);
             const float* payload = MOVES[s.mid].v;
             for (int b = 0; b < 4; b++) if (gMoves[b].id == s.mid) { payload = gMoves[b].v; break; }
             impactExtras(e, payload, s.mid, s.dmg);
@@ -2045,7 +2036,7 @@ static void updateEnemies(float dt) {
         if (e.hitCd <= 0 && distf(e.x, e.y, P.x, P.y) < e.r + 9 && e.beh != B_BOMBER && e.beh != B_THIEF) {
             e.hitCd = 0.8f;
             hurtPlayer(e.dmg * wxMult(DEX[e.di].t1), enemyCat(e), e.di);
-            if (gItem == 9 && !e.judge) damageEnemyRaw(e, 15 + P.level * 4.0f);
+            if (hasItem(9) && !e.judge) damageEnemyRaw(e, 15 + P.level * 4.0f);
         }
         // lejos de todo: reaparece por delante
         if (distf(e.x, e.y, P.x, P.y) > 520 && !e.boss && e.beh != B_THIEF) {
@@ -2094,7 +2085,7 @@ static void levelUpCheck() {
         return;
     }
     if (P.xp >= P.xpNeed && gPS == PS_RUN) {
-        P.xp -= P.xpNeed; P.level++; P.xpNeed = xpFor(P.level);
+        P.xp -= P.xpNeed; P.level++; P.xpNeed = xpFor(P.level);gCur->pend++;
         gPS = PS_LEVELUP; sfxPlay(SFX_LEVEL);
         fxRing(P.x, P.y - 8, 10, 60, 0xffee80, 0.5f, 4);
     }
@@ -2115,6 +2106,8 @@ static void itemApply(int id, bool on) {
         default: break;
     }
 }
+#include "play_forms.inc"
+
 static void megaEnd() {
     if (P.mega < 0) return;
     P.atkMul /= P.megaAtk;
@@ -2133,8 +2126,8 @@ static void megaStart() {
     if (P.mega >= 0 || P.megaCd > 0 || P.hp <= 0) return;
     bool fromPower = P.power == 0;
     if (fromPower && P.powerCd > 0) return;
-    if (!fromPower && (gItem < 11 || gItem > 12)) return;
-    int k = megaIndex(DEX_NUM[P.di], fromPower ? 0 : gItem - 11);
+    if(!fromPower&&megaStone()<0)return;
+    int k = megaIndex(DEX_NUM[P.di], fromPower ? 0 : megaStone()-11);
     if (k < 0) return;
     const MegaDef& m = MEGAS[k];
     const DexE& b = DEX[P.di];
@@ -2178,12 +2171,18 @@ static void powerEnd() {
         P.hp = fminf(P.hp, P.maxHp);
         P.powerHp = 0;
     } else if (P.power == 2) powerWave(420, 3.2f, 0xffd23f);
+    if(P.power==5)formWear(P.powerPreviousForm);
     P.powerOn = false; P.powerT = 0;
-    P.powerCd = P.power == 1 ? 80 : P.power == 2 ? 60 : 75;
+    P.powerCd = P.power==5?90:P.power == 1 ? 80 : P.power == 2 ? 60 : 75;
 }
 static void powerStart() {
     if (P.hp <= 0 || P.power < 0 || P.powerCd > 0 || P.powerOn) return;
     if (P.power == 0) { megaStart(); return; }
+    if(P.mega>=0)return;
+    if(P.power==5){
+        if(P.powerForm<0||P.powerForm>=NFORMS||FORMS[P.powerForm].species!=DEX_NUM[P.di])return;
+        P.powerPreviousForm=P.form;formWear(P.powerForm);P.powerOn=true;P.powerT=40;P.invuln=fmaxf(P.invuln,1.2f);sfxPlay(SFX_RARE);return;
+    }
     P.powerOn = true;
     P.powerT = P.power == 1 ? 12 : P.power == 2 ? 15 : 30;
     P.powerTick = 0;
@@ -2221,12 +2220,8 @@ static void itemOffer(int id) {
     if (id >= 11 && megaIndex(DEX_NUM[P.di], id - 11) < 0) id = rnd() % 11;
     gSave.items[id] = 1;
     char b[64];
-    if (gItem == id) { snprintf(b, sizeof b, "Ya llevas %s", itemName(id)); banner(b, 2); return; }
-    if (gItem < 0) {
-        gItem = id; itemApply(id, true);
-        snprintf(b, sizeof b, "¡Llevas %s!", itemName(id)); banner(b, 2.6f);
-        return;
-    }
+    if(hasItem(id)){snprintf(b,sizeof b,"Ya llevas %s",itemName(id));banner(b,2);return;}
+    for(int slot=0;slot<gCur->itemCapacity;slot++)if(heldSlot(slot)<0){heldSlot(slot)=id;itemApply(id,true);snprintf(b,sizeof b,"¡Llevas %s!",itemName(id));banner(b,2.6f);return;}
     gItemNew = id; if (gNP == 1) gPS = PS_ITEM;
 }
 int itemCount() { return 13; }
@@ -2240,14 +2235,15 @@ const char* itemName(int i) {
 const char* itemDesc(int i) { return T(ITEMS[i].desc); }
 int playItem() { return gItem; }
 int playItemNew() { return gItemNew; }
-void playItemChoose(bool takeNew) {
-    if (takeNew && gItemNew >= 0) {
-        if (P.mega >= 0) megaEnd();
-        itemApply(gItem, false); gItem = gItemNew; itemApply(gItem, true);
-        char b[64]; snprintf(b, sizeof b, "¡Llevas %s!", itemName(gItem)); banner(b, 2.6f);
-    }
-    gItemNew = -1; if (gNP == 1) gPS = PS_RUN;
+int playHeldItem(int slot){return slot>=0&&slot<3?heldSlot(slot):-1;}
+int playHeldCount(){int n=0;for(int i=0;i<3;i++)if(heldSlot(i)>=0)n++;return n;}
+void playItemChooseSlot(int slot){
+ if(slot>=0&&slot<gCur->itemCapacity&&gItemNew>=0){
+  if(P.mega>=0)megaEnd();itemApply(heldSlot(slot),false);heldSlot(slot)=gItemNew;itemApply(gItemNew,true);
+ }
+ gItemNew=-1;if(gNP==1)gPS=PS_RUN;
 }
+void playItemChoose(bool takeNew){playItemChooseSlot(takeNew?0:-1);}
 
 int playOrbType(int slot) { return slot >= 0 && slot < 4 ? gOrbT[slot] : -1; }
 int playOrbCount(int slot) { return slot >= 0 && slot < 4 ? gOrbN[slot] : 0; }
@@ -2343,9 +2339,10 @@ static void updatePlayer(float dt, float jx, float jy) {
     if (P.megaCd > 0) P.megaCd = fmaxf(0, P.megaCd - dt);
     if (P.megaT > 0 && (P.megaT -= dt) <= 0) megaEnd();
     powerStep(dt);
+    for (int i = 0; i < 6; i++) if (P.gainT[i] > 0 && (P.gainT[i] -= dt) <= 0) P.gainAmt[i] = 0;
     for (int c = 0; c < 2; c++) if (P.screenT[c] > 0) P.screenT[c] = fmaxf(0, P.screenT[c] - dt);
     if (P.restT > 0) { P.restT = fmaxf(0, P.restT - dt); jx = jy = 0; }
-    float spd = P.spd * P.spdMul * (P.buffSpdT > 0 ? 1 + P.buffSpd : 1) * wxSpeed(pdex().t1, pdex().t2);
+    float spd = P.spd * P.spdMul * (1 + P.gainAmt[3]) * (P.buffSpdT > 0 ? 1 + P.buffSpd : 1) * wxSpeed(pdex().t1, pdex().t2);
     if (P.slowT > 0) { spd *= 0.5f; P.slowT = fmaxf(0, P.slowT - dt); }
     if (gJ && spd > 130) spd = 130 + (spd - 130) * 0.25f;
     if (P.buffSpdT > 0) P.buffSpdT -= dt;
@@ -2378,7 +2375,8 @@ static void updatePlayer(float dt, float jx, float jy) {
     }
     if (P.invuln > 0) P.invuln -= dt;
     if (P.flash > 0) P.flash -= dt;
-    healPlayer(P.regen * dt);
+    formStep(dt);
+    healPlayer((P.regen + P.gainAmt[5]) * dt);
     gBellT -= dt;
     if (gBellT <= 0) { gBellT = 0.5f; if (gBell > 0) { healPlayer(gBell); gBell = 0; } }
 }
@@ -2432,7 +2430,7 @@ static void updateMoves(float dt, u32 down) {
     for (int b = 0; b < 4; b++) {
         if (!((down & keys[b]) || (gManualDown & (1u << b))) || gMoves[b].id < 0) continue;
         if (!inActive(b)) {
-            if (gItem == 1 && gActive >= 0 && gMoves[gActive].id >= 0) continue;
+            if (hasItem(1) && gActive >= 0 && gMoves[gActive].id >= 0) continue;
             gActive = b;
             for (int k = 0; k < 4; k++) if (inActive(k)) gMoves[k].cd = fminf(gMoves[k].cd, fmaxf(0.05f, gMoves[k].v[K_CD] * P.cdMul) * 0.35f);
             fxRing(P.x, P.y - 8, 6, 34, TYPE_RGB[MOVES[gMoves[b].id].type], 0.3f, 3);
@@ -2456,6 +2454,16 @@ static void updateMoves(float dt, u32 down) {
             if (k == MK_BUFF && (gTarget < 0 || distf(P.x, P.y, gE[gTarget].x, gE[gTarget].y) > 300)) { m.cd = 0.2f; continue; }
         }
         if (castMove(b)) {
+            if(DEX_NUM[P.di]==648&&m.id==MOVE_RELIC_SONG){int f=formFind(648,"pirouette");formWear(P.form==f?-1:f);}
+
+            P.castN[b]++;
+            const float* v = m.v;
+            if (v[K_GAINAMOUNT] > 0) {
+                int stat = (int)v[K_GAINSTAT];
+                if (stat >= 0 && stat < 6) { P.gainAmt[stat] = fminf(v[K_GAINAMOUNT] * fmaxf(1, v[K_GAINSTACKS]), P.gainAmt[stat] + v[K_GAINAMOUNT]); P.gainT[stat] = fmaxf(1, v[K_GAINDUR]); }
+            }
+            if (v[K_RECOIL] > 0) P.hp = fmaxf(1, P.hp - P.maxHp * v[K_RECOIL]);
+            if (v[K_TIRED] > 0) P.restT = v[K_TIRED];
             m.cd = fmaxf(fmaxf(0.05f, m.v[K_MINCD]), m.v[K_CD] * P.cdMul);
             if (m.v[K_BOOST] > 0 && frand() < m.v[K_BOOST]) {
                 P.buffAtk = fmaxf(P.buffAtk, 0.08f); P.buffSpd = fmaxf(P.buffSpd, 0.08f);
@@ -2465,7 +2473,7 @@ static void updateMoves(float dt, u32 down) {
             { int ak = actKindOf(MOVES[m.id].kind);
               if (ak >= 0) { P.actK = ak + 1; P.actS = gTime; P.actD = clampf(m.cd * 0.9f, 0.25f, 0.55f);
                   float ax = cosf(P.aim), ay = sinf(P.aim); P.actDir = fabsf(ax) > fabsf(ay) ? (ax > 0 ? 1 : 3) : (ay > 0 ? 0 : 2); } }
-            if (gItem == 7 && MOVES[m.id].kind != MK_ORBIT && MOVES[m.id].kind != MK_TRAIL) P.hp = fmaxf(1, P.hp - fmaxf(1, P.maxHp * 0.01f));
+            if (hasItem(7) && MOVES[m.id].kind != MK_ORBIT && MOVES[m.id].kind != MK_TRAIL) P.hp = fmaxf(1, P.hp - fmaxf(1, P.maxHp * 0.01f));
         }
         else m.cd = 0.1f;
     }
@@ -2647,8 +2655,8 @@ static void riftEnter() {
     int s = spawnEnemy(d, gArenaX, gArenaY - 120, true, false, 0);
     if (s >= 0) {
         Enemy& e = gE[s];
-        e.legend = true; e.hp = e.maxHp = (5000 + 6 * gTime) * (gNP > 1 ? 1.8f : 1.0f);
-        e.spd = 58; e.dmg = 45 + gTime * 0.05f; e.shotDmg = e.dmg * 0.55f; e.xp = 0; e.shotCd = 1.1f; e.range = 260;
+        e.legend = true; e.hp = e.maxHp = DIFFICULTY[gDifficulty].boss*(5000 + 6 * gTime) * (gNP > 1 ? 1.8f : 1.0f);
+        e.spd = 58; e.dmg = (45 + gTime * 0.05f)*DIFFICULTY[gDifficulty].damage; e.shotDmg = e.dmg * 0.55f; e.xp = 0; e.shotCd = 1.1f; e.range = 260;
     }
     char b[48]; snprintf(b, sizeof b, "¡%s te desafía!", pname(di)); banner(b, 3.4f);
     musicPlay(MUS_BOSS); sfxPlay(SFX_BOSS); gShake = fmaxf(gShake, 0.6f);
@@ -2667,6 +2675,7 @@ static void riftExit(bool won, bool dead) {
     }
     if (won) {
         gRifts++;
+        for(int ci=0;ci<gNP;ci++){Sc sc(ci);if(formEligible()){gCur->formOffer=true;if(gNP==1)gPS=PS_LEVELUP;}}
         banner("¡Grieta superada! ¡Vínculo!", 2.8f);
         fxRing(P.x, P.y - 8, 8, 90, 0xff8ad8, 0.7f, 5);
     }
@@ -2675,6 +2684,7 @@ static void riftExit(bool won, bool dead) {
     musicPlay(MUS_BATTLE);
 }
 static void riftWin(Enemy& e) {
+    eggOnRift(DEX[e.di].gen);
     gSave.legends[e.di] = 1;
     for (int i = 0; i < MAXE; i++) gE[i].on = false;
     fxBurst(e.x, e.y - 10, 0xe0a0ff, 30, 190);
@@ -2687,6 +2697,7 @@ static void riftWin(Enemy& e) {
     banner("¡Legendario derrotado!", 3.2f);
 }
 // ---------------------------------------------------------------- Sentencia de Arceus
+#include "play_judgment.inc"
 static bool judgeStart() {
     gJArDi = -1;
     for (int i = 0; i < DEX_N; i++) if (DEX_NUM[i] == (gHwRun ? 94 : 493) && sprHas(DEX_NUM[i])) gJArDi = i;
@@ -2702,7 +2713,7 @@ static bool judgeStart() {
     best = m ? sum / m : 0;
     gJBase = fmaxf(2000, best * 3);
     gWx = 0; gPortal = false; gLost.on = false;
-    gArena = true; gArenaDead = false; gArenaT = 0; gArenaEnd = 0; ARENA_H = 560;
+    gArena = true; gArenaDead = false; gArenaT = 0; gArenaEnd = 0; ARENA_H = 768;
     gArenaX = P.x; gArenaY = P.y;
     for (int i = 0; i < gNP; i++) {
         Ctx& c = gC[i];
@@ -2710,6 +2721,7 @@ static bool judgeStart() {
         if (gNP > 1) { c.p.x = gArenaX + (i ? 30 : -30); c.p.y = gArenaY; c.p.vx = c.p.vy = 0; }
         c.p.invuln = 5; c.p.hp = c.p.maxHp;
     }
+    memset(&gJA,0,sizeof gJA);gJA.last=-1;
     gJ = 1; gJT = 0; gJN = 0; gJDowns = 0; gJBossT = 5; gJCast = 3; gJTouch = 0; gJLift = 700;
     gJX = gArenaX; gJY = gArenaY - 140; gJDir = 0; gJMoving = false;
     gSave.stat[SB_JUDGE]++;
@@ -2737,8 +2749,8 @@ static void judgeSpawnLegend() {
     float ang = frand() * 6.2832f;
     e.x = clampf(gArenaX + cosf(ang) * (ARENA_H - 30), gArenaX - ARENA_H + 30, gArenaX + ARENA_H - 30);
     e.y = clampf(gArenaY + sinf(ang) * (ARENA_H - 30), gArenaY - ARENA_H + 30, gArenaY + ARENA_H - 30);
-    e.judge = true; e.hp = e.maxHp = gJBase * k;
-    e.dmg = (30 + gTime / 20) * k; e.shotDmg = (16 + gTime / 40) * k; e.xp = 500 + gTime * 1.2f;
+    e.judge = true; e.hp = e.maxHp = gJBase * k*DIFFICULTY[gDifficulty].boss;
+    e.dmg = (30 + gTime / 20) * k*DIFFICULTY[gDifficulty].damage; e.shotDmg = (16 + gTime / 40) * k*DIFFICULTY[gDifficulty].damage; e.xp = 500 + gTime * 1.2f;
     e.shotCd = 1.3f; e.range = 260;
     e.spd = fmaxf(clampf(48 + (baseSpd(DEX[di]) - 78) * 0.6f, 48, 105), P.spd * P.spdMul * 0.8f);
     gJN++;
@@ -2764,7 +2776,8 @@ static void judgeUpdate(float dt) {
     int tgt = nearPlayer(gJX, gJY); if (tgt < 0) tgt = 0;
     Ctx& tc = gC[tgt];
     float dx = tc.p.x - gJX, dy = tc.p.y - gJY, dl = sqrtf(dx * dx + dy * dy) + 0.001f;
-    float sp = 52 + gJT * 0.15f + (gJT > 300 ? (gJT - 300) * 0.5f : 0);
+    float sp = fmaxf(70,tc.p.spd*tc.p.spdMul*(fminf(1.22f,.74f+gJT*.013f)+fmaxf(0,gJT-300)*.0015f));
+    if(gJA.dashes>0)sp=0;
     gJMoving = dl > 6;
     if (gJMoving) { gJX += dx / dl * sp * dt; gJY += dy / dl * sp * dt; gJDir = (u8)(fabsf(dx) > fabsf(dy) ? (dx > 0 ? 2 : 1) : (dy > 0 ? 0 : 3)); }
     float lo = ARENA_H - 20;
@@ -2780,25 +2793,10 @@ static void judgeUpdate(float dt) {
             fxRing(P.x, P.y - 8, 6, 60, 0xffe070, 0.4f, 4);
         }
     }
-    gJCast -= dt;
-    if (gJCast <= 0) {
-        gJCast = fmaxf(1.4f, 3.2f - gJT * 0.025f);
-        float mh = 0; for (int i = 0; i < gNP; i++) if (!gC[i].dead) mh = fmaxf(mh, gC[i].p.maxHp);
-        float dmg = mh * 0.25f; u32 gold = 0xffd860;
-        gHazTru = true;
-        switch (rnd() % 3) {
-            case 0: {
-                int c = 3 + (int)(gJT / 120); if (c > 8) c = 8;
-                for (int pi = 0; pi < gNP; pi++) {
-                    if (gC[pi].dead) continue;
-                    for (int i = 0; i < c; i++) hazCircle(gC[pi].p.x + (i ? frange(-130, 130) : 0), gC[pi].p.y + (i ? frange(-100, 100) : 0), 42, 0.9f, dmg, gold);
-                }
-                break;
-            }
-            case 1: { float a = frand() * 6.2832f; for (int i = 0; i < 4; i++) hazLine(gJX, gJY - 8, a + i * 1.5708f, 700, 34, 0.9f, dmg, gold); break; }
-            default: hazCircle(gJX, gJY, 130, 0.9f, dmg, gold); break;
-        }
-        gHazTru = false;
+    judgeAdvancedStep(dt);
+    gJCast-=dt;
+    if(gJCast<=0&&gJA.wind<=0&&gJA.dashes<=0) {
+        judgeAdvancedCast(tc);gJCast=fmaxf(1.4f,3.2f-gJT*.025f)+gJA.wind;
     }
     gJBossT -= dt;
     if (gJBossT <= 0) { gJBossT = gNP > 1 ? 4 : 5; judgeSpawnLegend(); }
@@ -2894,6 +2892,7 @@ static void eventsUpdate(float dt) {
         for (int i = 0; i < MAXE; i++) if (gE[i].on) {
             gE[i].x = clampf(gE[i].x, gArenaX - lo, gArenaX + lo); gE[i].y = clampf(gE[i].y, gArenaY - lo, gArenaY + lo);
         }
+        if (gEt.active) {eternaZones(dt);return;}
         if (gJ) { judgeUpdate(dt); return; }
         if (gArenaDead) riftExit(false, true);
         else if (gArenaEnd > 0) { gArenaEnd -= dt; if (gArenaEnd <= 0) riftExit(true, false); }
@@ -3018,7 +3017,7 @@ void playUpdate(float dt, u32 down, u32 held, int jx, int jy) {
 
     biomeStep();
     if (gNP == 1) {
-        if (down & KEY_SELECT) { if (P.power >= 0 && P.power <= 3) powerStart(); else megaStart(); }
+        if (down & KEY_SELECT) { if (P.power >= 0 && P.power != 4) powerStart(); else megaStart(); }
         if (down & KEY_R) orbUse(gOrbBind[1]);
         if (down & KEY_L) orbUse(gOrbBind[0]);
         if (gOrbFocusT > 0) gOrbFocusT -= dt;
@@ -3049,10 +3048,10 @@ void playCoopTick(float dt, const CoopIn* in) {
         Sc sc(i);
         u16 cmd = in[i].cmd;
         if (cmd & 0x8000) {
-            Card c; memset(&c, 0, sizeof c); c.kind = (cmd >> 8) & 3; c.arg = cmd & 0xff;
-            if (gCur->pend > 0 || gCur->powerOffer) playApplyCard(c);
+            Card c; memset(&c, 0, sizeof c); c.kind = (cmd >> 8) & 3; c.arg = coopCardArg(cmd);
+            if (gCur->pend > 0 || gCur->powerOffer || gCur->evoOffer || gCur->formOffer) playApplyCard(c);
         } else if (cmd & 0x4000) {
-            if (gItemNew >= 0) playItemChoose(cmd & 1);
+            if (gItemNew >= 0) playItemChooseSlot((cmd&7)-1);
         } else if ((cmd & 0x2000) && gCur->bondWait) {
             int b[4], n = 0;
             for (int k = 0; k < 4; k++) if (cmd >> k & 1) b[n++] = k;
@@ -3084,7 +3083,7 @@ void playCoopTick(float dt, const CoopIn* in) {
     for (int i = 0; i < 2; i++) {
         Sc sc(i);
         if (gCur->dead) continue;
-        if (in[i].btn & 16) { if (P.power >= 0 && P.power <= 3) powerStart(); else megaStart(); }
+        if (in[i].btn & 16) { if (P.power >= 0 && P.power != 4) powerStart(); else megaStart(); }
         if (gCur->pend > 0 || gItemNew >= 0) P.invuln = fmaxf(P.invuln, 0.3f);
         gManualDown |= in[i].btn & 15;
         updatePlayer(dt, in[i].jx / 100.0f, in[i].jy / 100.0f);
@@ -3121,8 +3120,9 @@ u32 playCoopChecksum() {
     mix(n); mix(gKills); mix(gArena); mix(gJ); mix(gC[0].bondWait | gC[1].bondWait << 1);
     return h;
 }
-int playCoopPending() { return gC[gLoc].pend + (gC[gLoc].powerOffer ? 1 : 0); }
-bool playPowerOffer() { return gC[gLoc].powerOffer; }
+int playCoopPending() { return gC[gLoc].pend + (gC[gLoc].powerOffer || gC[gLoc].evoOffer || gC[gLoc].formOffer ? 1 : 0); }
+const char* playChoiceTitle() { return T(gC[gLoc].formOffer ? "Elige una forma" : gC[gLoc].evoOffer ? "Elige una evolución" : gC[gLoc].powerOffer ? "¡Elige un poder de Eternatus!" : "¡Nivel! Elige una mejora"); }
+bool playPowerOffer() { return gC[gLoc].powerOffer || gC[gLoc].evoOffer || gC[gLoc].formOffer; }
 bool playCoopDead() { return gC[gLoc].dead; }
 void playCoopPartner(float* x, float* y, float* hpFrac, bool* dead) {
     const Ctx& o = gC[gLoc ^ 1];
@@ -3136,7 +3136,8 @@ static void resetWorld(int charIdx) {
     memset(gE, 0, sizeof gE); memset(gS, 0, sizeof gS); memset(gES, 0, sizeof gES); memset(gH, 0, sizeof gH);
     memset(gP, 0, sizeof gP); memset(gF, 0, sizeof gF); memset(gFx, 0, sizeof gFx);
     memset(gBigP, 0, sizeof gBigP); gNBroken = 0; gNTrapBroken = 0; pcInvalidate(); gTime = 0; gSpawnAcc = 0; gSurgeT = 32; gKills = 0; gBossesDown = 0; gCoins = 0; gT1 = gT10 = 0;
-    memset(gKillsType, 0, sizeof gKillsType); gChests = gEvolves = gRifts = 0;
+    gRunShinies=0;memset(gKillsType, 0, sizeof gKillsType); gChests = gEvolves = gRifts = 0;
+    memset(&gEt,0,sizeof gEt);
     gNextBoss = 0; gEternaSpawned = false; gEternaFightT = 0; gNextId = 0; gPS = PS_RUN; gShake = 0; gBannerT = 0; gTickN = 0;
     gArena = gArenaDead = gPortal = false; gThiefN = 0; gThiefT = frange(120, 240); gLost.on = false; gLostT = frange(150, 210); gRiftChk = 30; gRiftMiss = 0;
     gJ = 0; ARENA_H = 320; gJNs = 0; gJSecT = 0; gHazTru = false;
@@ -3144,13 +3145,15 @@ static void resetWorld(int charIdx) {
     gHwRun = gNP <= 1 && hwOn(); gCandy = gCandyDrop = 0;
     gChar = charIdx; gSet = gHwRun ? 21 : 0;
 }
+#include "play_species.inc"
+
 // jugador nuevo: estadísticas de su Pokémon + sus mejoras permanentes
-static void ctxInit(int ci, int di, const u8* perm, const int* startMoves, int nStart, bool shiny, int nat, int abil) {
+static void ctxInit(int ci, int di, const u8* perm, const int* startMoves, int nStart, bool shiny, int nat, int abil, int look=0,int prestige=0) {
     Sc sc(ci);
     memset(gCur, 0, sizeof(Ctx));
-    gActive = -1; gBondAskN = -1; gItem = gItemNew = -1; gSashT = -999;
+    gActive = -1; gBondAskN = -1; gItem = gItemNew = -1;gCur->extraItems[0]=gCur->extraItems[1]=-1;gCur->itemCapacity=1+!!perm[PU_ITEM2]+!!perm[PU_ITEM3];gCur->critPower=perm[PU_CRITPOWER]*.05f; gSashT = -999;
     gCur->shiny = shiny;
-    P.di = di;
+    P.di = di;gCur->startDi=di;P.form=P.lookForm=-1;
     const DexE& p = DEX[di];
     int lv[NPERM]; for (int i = 0; i < NPERM; i++) lv[i] = perm[i];
     P.maxHp = p.hp + lv[PU_HP] * 8; P.hp = P.maxHp; P.spd = p.spd * 0.9f;
@@ -3159,7 +3162,8 @@ static void ctxInit(int ci, int di, const u8* perm, const int* startMoves, int n
     P.xpMul = 1 + lv[PU_XP] * 0.05f; P.coinMul = 1 + lv[PU_COINS] * 0.08f; P.crit = lv[PU_CRIT] * 0.03f;
     P.level = 1; P.xpNeed = xpFor(1); P.rerolls = 0; P.dir = 0; P.actK = 0; P.mega = -1; P.power = -1;
     gRerollsLeft = 1 + lv[PU_REROLL];
-    gCur->ms = monStats(di, nat); gCur->abil = abil;
+    gCur->ms = monStats(di, nat); gCur->abil = abil; gCur->nature=nat;
+    P.baseHp=p.hp;speciesBegin();
     P.spd = gCur->ms.spd * 0.9f;
     if (abil >= 0) {
         const AbilE& A = ABIL[abil];
@@ -3176,8 +3180,12 @@ static void ctxInit(int ci, int di, const u8* perm, const int* startMoves, int n
             }
         }
     }
+    float bonus=1+.002f*clampf(prestige,0,100);
+    P.maxHp*=bonus;P.hp=P.maxHp;P.atkMul*=bonus;P.spdMul*=bonus;P.cdMul/=bonus;P.magnet*=bonus;P.xpMul*=bonus;P.coinMul*=bonus;
     for (int b = 0; b < 4; b++) { gMoves[b].id = -1; gMoves[b].cd = 0; gMoves[b].grp = 0; }
     for (int i = 0; i < nStart && i < 4; i++) slotPlace(startMoves[i]);
+    if(look>0&&look<=NFORMS&&FORMS[look-1].species==DEX_NUM[di]&&FORMS[look-1].kind==0) {P.lookForm=look-1;formWear(look-1);}
+    if(DEX_NUM[di]==1024)formWear(formFind(1024,"terastal"));
     gAimX = 0; gAimY = 1; gTarget = -1;
 }
 static void finishReset() {
@@ -3187,23 +3195,25 @@ static void finishReset() {
     banner(T(TILESET_NAMES[gSet]), 3.0f);
 }
 void playReset(int charIdx, const int* startMoves, int nStart) {
+    gDifficulty=difficultyClamp(gSave.difficulty,gSave.unlockDifficulty);
     for (int i = 0; i < 4; i++) { gOrbT[i] = -1; gOrbN[i] = 0; } gOrbBind[0] = gOrbBind[1] = -1; gOrbFocusT = gOrbLightT = 0; gZoom = 1; gVW = TOP_W; gVH = TOP_H;
     gNP = 1; gLoc = 0; gCur = &gC[0]; gCi = 0; gMovesL = gC[0].moves;
     memset(gC, 0, sizeof gC);
     resetWorld(charIdx);
     u8 perm[NPERM]; for (int i = 0; i < NPERM; i++) perm[i] = (u8)permLvOf(charIdx, i);
-    ctxInit(0, charIdx, perm, startMoves, nStart, gSave.shinyOn[charIdx] && gSave.shiny[charIdx], monNature(charIdx), monAbil(charIdx));
+    ctxInit(0, charIdx, perm, startMoves, nStart, gSave.shinyOn[charIdx] && gSave.shiny[charIdx], monNature(charIdx), monAbil(charIdx),gSave.look[charIdx],gSave.prestige[charIdx]);
     finishReset();
 }
 // cooperativo: el anfitrión (0) define personaje/mundo; todo se genera con la misma semilla en las dos consolas
 void playResetCoop(int me, const CoopHello* h, u32 seed) {
+    gDifficulty=h[0].difficulty<3?h[0].difficulty:0;
     gNP = 2; gLoc = me; gCur = &gC[me]; gCi = me; gMovesL = gC[me].moves;
     memset(gC, 0, sizeof gC);
     rngSet(seed);
     resetWorld(h[0].di);
     for (int i = 0; i < 2; i++) {
         int sm[2] = {h[i].start[0], h[i].start[1]};
-        ctxInit(i, h[i].di, h[i].perm, sm, h[i].nStart, h[i].shiny != 0, h[i].nat < NNAT ? h[i].nat : 0, h[i].abil < NABIL ? h[i].abil : -1);
+        ctxInit(i, h[i].di, h[i].perm, sm, h[i].nStart, h[i].shiny != 0, h[i].nat < NNAT ? h[i].nat : 0, h[i].abil < NABIL ? h[i].abil : -1,h[i].look,h[i].prestige);
     }
     { Sc sc(0); finishReset(); }
     gC[1].p.x = gC[0].p.x + 26; gC[1].p.y = gC[0].p.y;
@@ -3214,9 +3224,10 @@ PlayState playState() { return gPS; }
 void playSetState(PlayState s) { gPS = s; }
 RunStats playStats() {
     RunStats r;
-    r.time = gTime; r.kills = gKills; r.level = P.level; r.bosses = gBossesDown; r.t1 = gT1 + (int)(gTime / 300); r.t10 = gT10; r.won = gPS == PS_WIN || gJ > 0; r.jdowns = gJDowns; r.candy = gCandy;
+    r.time = gTime; r.kills = gKills; r.level = P.level; r.bosses = gBossesDown; r.t1 = gT1 + (int)(gTime / 300); r.t10 = gT10; r.won = gPS == PS_WIN || gJ > 0; r.jdowns = gJDowns; r.candy = gCandy;r.eterna=gEt.won;r.died=gPS==PS_OVER;r.shinies=gRunShinies;
     float base = floorf(gTime / 5) + floorf(gKills * 0.25f) + gBossesDown * 80 + gCoins;
-    r.coins = (int)roundf(base * P.coinMul);
+    r.coins = (int)roundf(base * P.coinMul*DIFFICULTY[gDifficulty].reward);
+    r.t1=(int)roundf(r.t1*DIFFICULTY[gDifficulty].reward);r.t10=(int)roundf(r.t10*DIFFICULTY[gDifficulty].reward);
     return r;
 }
 float playHpFrac() { return clampf(P.hp / P.maxHp, 0, 1); }
@@ -3234,7 +3245,7 @@ int playLevel() { return P.level; }
 float playTime() { return gTime; }
 int playKills() { return gKills; }
 int playCoins() { return gCoins; }
-int playCharIdx() { return gChar; }
+int playCharIdx() { return gC[gLoc].startDi; }
 int playRerolls() { return gRerollsLeft; }
 
 // ---------------------------------------------------------------- cartas de nivel
@@ -3245,6 +3256,8 @@ static const char* STAT_DESC[10] = {"+20 de vida máxima (y la recupera).", "+10
 static u32 gUiRng = 88172645u;      // las cartas se sortean con su propio RNG para no desincronizar el cooperativo
 void playBuildCards(CardSet& cs) {
     Sc local(gLoc);
+    if (!gCur->powerOffer && speciesChoice(cs)) return;
+    if(!gCur->powerOffer&&formChoice(cs))return;
     if (gCur->powerOffer) {
         cs.n = 0;
         auto add = [&](int kind, const char* name, const char* desc, u32 col) {
@@ -3254,10 +3267,12 @@ void playBuildCards(CardSet& cs) {
             snprintf(cd.desc, sizeof cd.desc, "%s", T(desc)); cd.col = col;
         };
         int dex = DEX_NUM[P.di];
-        if (gItem >= 11 && gItem <= 12 && megaIndex(dex, gItem - 11) >= 0)
+        if(megaStone()>=0&&megaIndex(dex,megaStone()-11)>=0)
             add(8, "Megaevolución +", "Mega +10 s, -5 s de recarga y +10% de daño.", 0xff8ad8);
         else if (megaIndex(dex, 0) >= 0)
             add(4, "Megaevolución", "Mega durante 40 s sin piedra. Recarga: 90 s.", 0xff8ad8);
+        for(int f=0;f<NFORMS;f++)if(FORMS[f].species==dex&&(FORMS[f].kind==3||FORMS[f].kind==4))
+            add(128+f,FORMS[f].name,"40 s en esta forma. Recarga: 90 s.",TYPE_RGB[FORMS[f].t1]);
         add(5, "Dinamax", "12 s: doble vida, +40% daño y pisotón. Recarga: 80 s.", 0xff526e);
         add(6, "Pulsera Z", "15 s de ondas Z; gran explosión final. Recarga: 60 s.", 0xffd23f);
         add(7, "Teracristal", "30 s: +80% a ataques del mismo tipo. Recarga: 75 s.", 0x7fe8ff);
@@ -3266,36 +3281,37 @@ void playBuildCards(CardSet& cs) {
     u32 svR = rngGet();
     if (gNP > 1) rngSet(gUiRng);
     struct Cand { int kind, arg, w; };
-    Cand c[160]; int n = 0;
+    Cand c[NMOVES + 32]; int n = 0;
     if (nMoves() < 4) {
         const DexE& p = pdex();
         static bool seen[NMOVES]; memset(seen, 0, sizeof seen);
-        auto addPool = [&](int t) {
-            const PoolRef& r = POOL_BY_TYPE[t];
-            for (int i = 0; i < r.n; i++) { int mid = POOL_ALL[r.off + i]; if (seen[mid] || ownsMove(mid) || moveBanned(P.di, mid)) continue; seen[mid] = true; if (n < 150) c[n++] = {0, mid, 6}; }
-        };
-        addPool(0); addPool(p.t1); if (p.t2 != 255) addPool(p.t2);
+        const NaturalRef& natural = NATURAL_REF[P.di];
+        for (int i = 0; i < natural.n; i++) {
+            int mid = NATURAL_ALL[natural.off + i];
+            if (seen[mid] || ownsMove(mid) || moveBanned(P.di, mid) || MOVE_ONLY[mid][0]) continue;
+            seen[mid] = true; c[n++] = {0, mid, 6};
+        }
         if (P.level >= 10) {
             int dex = DEX_NUM[P.di];
             for (int mid = 0; mid < NMOVES; mid++) {
                 if (!MOVE_ONLY[mid][0] || seen[mid] || ownsMove(mid) || moveBanned(P.di, mid)) continue;
                 for (int k = 0; k < 3; k++) if (MOVE_ONLY[mid][k] == dex) {
                     seen[mid] = true;
-                    if (n < 150) c[n++] = {0, mid, 30};
+                    if (n < NMOVES) c[n++] = {0, mid, 30};
                     break;
                 }
             }
         }
         if (gNP == 1) {     // MT enseñadas (en cooperativo no: las dos consolas deben ver las mismas cartas)
             int tg[NTM], nt = monTaughtMoves(P.di, tg);
-            for (int i = 0; i < nt; i++) { int mid = tg[i]; if (seen[mid] || ownsMove(mid) || moveBanned(P.di, mid)) continue; seen[mid] = true; if (n < 150) c[n++] = {0, mid, 6}; }
+            for (int i = 0; i < nt; i++) { int mid = tg[i]; if (seen[mid] || ownsMove(mid) || moveBanned(P.di, mid)) continue; seen[mid] = true; if (n < NMOVES) c[n++] = {0, mid, 6}; }
         }
     }
     int waitStat[10] = {}; int forced[4], nf = 0;
     for (int b = 0; b < 4; b++) if (gMoves[b].id >= 0 && gMoves[b].lvl < 5) c[n++] = {1, b, 9};
     for (int b = 0; b < 4; b++) {
         const MoveInst& m = gMoves[b];
-        if (m.id < 0 || m.evo || m.lvl < 5 || EVO_NEED[m.id] < 0 || !EVO_MODS[MOVES[m.id].kind].n) continue;
+        if (m.id < 0 || m.evo || m.lvl < 5 || EVO_NEED[m.id] < 0 || !EVO_MOVE_MODS[m.id].n) continue;
         if (gStatTaken[EVO_NEED[m.id]] > 0) forced[nf++] = b; else waitStat[EVO_NEED[m.id]] = b + 1;
     }
     for (int s = 0; s < 10; s++) {
@@ -3310,7 +3326,7 @@ void playBuildCards(CardSet& cs) {
             const MoveInst& m = gMoves[forced[pick]];
             cd.kind = 3; cd.arg = forced[pick];
             snprintf(cd.title, sizeof cd.title, "%s -> %s", T(MOVES[m.id].name), T(EVO_NAME[m.id]));
-            snprintf(cd.desc, sizeof cd.desc, "%s", T(EVO_MODS[MOVES[m.id].kind].text)); cd.col = 0xffd23f;
+            snprintf(cd.desc, sizeof cd.desc, "%s", T(EVO_MOVE_MODS[m.id].text)); cd.col = 0xffd23f;
             continue;
         }
         int tot = 0; for (int i = 0; i < n; i++) tot += c[i].w;
@@ -3338,10 +3354,23 @@ bool playReroll(CardSet& cs) {
     gRerollsLeft--; playBuildCards(cs); return true;
 }
 void playApplyCard(const Card& c) {
-    bool powerCard = c.kind == 3 && c.arg >= 4;
+    bool powerCard = c.kind == 3 && c.arg >= 4 && c.arg <= 8;
+    if(c.kind==3&&c.arg>=127){
+        int f=c.arg-128;
+        if(gCur->powerOffer&&f>=0&&f<NFORMS&&(FORMS[f].kind==3||FORMS[f].kind==4)&&FORMS[f].species==DEX_NUM[P.di]){
+            P.power=5;P.powerForm=f;gCur->powerOffer=false;if(gNP==1)gPS=gCur->pend>0?PS_LEVELUP:PS_RUN;return;
+        }
+        if(!gCur->formOffer)return;
+        if(c.arg!=127&&(f<0||f>=NFORMS||FORMS[f].species!=DEX_NUM[P.di]||FORMS[f].kind!=1))return;
+        if(f>=0)formWear(f);P.formPicked=true;gCur->formOffer=false;
+        if(gNP==1)gPS=gCur->pend>0?PS_LEVELUP:PS_RUN;return;
+    }
+    if (c.kind == 3 && c.arg >= 64) {
+        speciesChoose(c.arg);return;
+    }
     if (c.kind == 0) slotPlace(c.arg);
     else if (c.kind == 1) { MoveInst& m = gMoves[c.arg]; if (m.lvl < 5) { m.lvl++; moveRecompute(m); } }
-    else if (c.kind == 3 && c.arg >= 4) {
+    else if (powerCard) {
         if (!gCur->powerOffer) return;
         P.power = c.arg == 8 ? 4 : c.arg - 4;
         gCur->powerOffer = false;
@@ -3366,8 +3395,8 @@ void playApplyCard(const Card& c) {
             case 9: P.xpMul *= 1.15f; break;
         }
     }
-    if (gNP == 1) gPS = PS_RUN;
-    else if (!powerCard && gCur->pend > 0) gCur->pend--;
+    if (!powerCard && gCur->pend > 0) gCur->pend--;
+    if(gNP==1)gPS=gCur->pend>0?PS_LEVELUP:PS_RUN;
     P.invuln = fmaxf(P.invuln, 0.8f);
     levelUpCheck();
 }
@@ -3453,6 +3482,22 @@ static void drawFieldsGround(float cx, float cy) {
         Field& f = gF[i]; if (!f.on) continue;
         float x = f.x - cx, y = f.y - cy; u32 rgb = TYPE_RGB[f.type];
         switch (f.kind) {
+            case FD_MODERN: {
+                int mk = MOVES[f.mid].kind;
+                float pulse = 0.6f + 0.4f * sinf(gTime * 5);
+                if (mk == MK_COUNTER || mk == MK_DIVE) {
+                    ringDraw(x, y, f.r * 0.6f, 3, rgbA(rgb, 200), 0.31f);
+                } else if (mk == MK_HAMMER || mk == MK_MARK) {
+                    ringDraw(x, y, f.r, 2, rgbA(rgb, 200), 0.31f);
+                    quadLine(x - 9, y, x + 9, y, 2, rgbA(rgb, 230), 0.32f);
+                    quadLine(x, y - 9, x, y + 9, 2, rgbA(rgb, 230), 0.32f);
+                } else {
+                    circle(x, y, f.r, rgbA(rgb, 40 + (int)(pulse * 35)), 0.28f);
+                    ringDraw(x, y, f.r, 2, rgbA(rgb, 150), 0.29f);
+                    if (mk == MK_GEYSER) quadLine(x, y, x, y - 32 * pulse, 9, rgbA(rgb, 180), 0.35f);
+                }
+                break;
+            }
             case FD_MINE: {
                 bool armed = f.t >= f.next; float pulse = 0.5f + 0.5f * sinf(f.t * 9);
                 circle(x, y, 7, rgbA(darken(rgb, 0.4f), 255), 0.3f); circle(x, y, 5, rgbA(armed ? lighten(rgb, 0.5f * pulse) : rgb, 255), 0.31f);
@@ -3740,7 +3785,7 @@ static void drawEvents(float cx, float cy) {
         }
         return;
     }
-    char b[24]; snprintf(b, sizeof b, "%d s", (int)fmaxf(0, 120 - gArenaT));
+    char b[24]; if(gEt.active)snprintf(b,sizeof b,"%02d:%02d",(int)gEternaFightT/60,(int)gEternaFightT%60);else snprintf(b, sizeof b, "%d s", (int)fmaxf(0, 120 - gArenaT));
     if (gArenaEnd <= 0) text(b, gVW - 40, 12, 0.5f, COL(220, 170, 255, 255));
 }
 
@@ -3761,7 +3806,7 @@ void playDraw(u64 ms, float eye) {
     if (gZoom < 0.999f) C2D_ViewScale(gZoom, gZoom);
     C2D_DrawRectSolid(0, 0, 0, gVW, gVH, rgbA(TILESET_FLOOR_RGBA[gSet] >> 8, 255));
     drawWorldTiles(cx, cy);
-    drawFieldsGround(cx, cy);
+    drawFieldsGround(cx, cy);eternaDraw(cx,cy);judgeAdvancedDraw(cx,cy);
     int trapX0 = (int)floorf(cx / TS) - 1, trapX1 = (int)floorf((cx + gVW) / TS) + 1;
     int trapY0 = (int)floorf(cy / TS) - 1, trapY1 = (int)floorf((cy + gVH) / TS) + 1;
     for (int ty = trapY0; ty <= trapY1; ty++) for (int tx = trapX0; tx <= trapX1; tx++) {
@@ -3827,13 +3872,14 @@ void playDraw(u64 ms, float eye) {
             const Ctx& pc = gC[di.idx]; const Player& PP = pc.p;
             float x = PP.x - cx, y = PP.y - cy;
             C2D_DrawEllipseSolid(x - 10, y - 4, 0.4f, 20, 8, COL(0, 0, 0, 90));
+            if(gSave.mastery[pc.startDi]>=100000&&di.idx==gLoc)ringDraw(x,y-8,20+2*sinf(gTime*3),2,rgbA(0xffd23f,180),.45f);
             if (PP.invuln <= 0 || ((int)(gTime * 14) & 1)) {
                 C2D_ImageTint tint; bool t = false;
                 if (PP.flash > 0) { C2D_PlainImageTint(&tint, COL(255, 80, 80, 255), 0.7f); t = true; }
                 float at = PP.actK ? (gTime - PP.actS) / PP.actD : 2;
-                if (!(PP.mega < 0 && at >= 0 && at < 1 && (di.idx != gLoc || skinNum(PP.di) == DEX_NUM[PP.di]) && actDraw(DEX_NUM[PP.di], PP.actK - 1, PP.actDir, at, x, y, t ? &tint : nullptr, PP.powerOn && PP.power == 1 ? 1.8f : 1.0f, pc.shiny))) {
-                    int sn = PP.mega >= 0 && MEGAS[PP.mega].own ? MEGAS[PP.mega].sprite : di.idx == gLoc ? skinNum(PP.di) : DEX_NUM[PP.di];
-                    sprDraw(sn, PP.dir, gMs, PP.moving, x, y, t ? &tint : nullptr, PP.powerOn && PP.power == 1 ? 1.8f : 1.0f, sn == DEX_NUM[PP.di] && pc.shiny);
+                if (!(PP.form<0 && PP.mega < 0 && at >= 0 && at < 1 && (di.idx != gLoc || skinNum(PP.di) == DEX_NUM[PP.di]) && actDraw(DEX_NUM[PP.di], PP.actK - 1, PP.actDir, at, x, y, t ? &tint : nullptr, PP.powerOn && PP.power == 1 ? 1.8f : 1.0f, pc.shiny))) {
+                    int sn = PP.mega >= 0 && MEGAS[PP.mega].own ? MEGAS[PP.mega].sprite : PP.form>=0 ? FORMS[PP.form].sprite : di.idx == gLoc ? skinNum(PP.di) : DEX_NUM[PP.di];
+                    sprDraw(sn, PP.dir, gMs, PP.moving, x, y, t ? &tint : nullptr, PP.powerOn && PP.power == 1 ? 1.8f : 1.0f, pc.shiny);
                 }
             }
             C2D_DrawRectSolid(x - 15, y - 4, 0.8f, 30, 4, COL(0, 0, 0, 200));
@@ -3897,12 +3943,12 @@ void playDraw(u64 ms, float eye) {
     snprintf(b, sizeof b, "KO %d", gKills); text(b, TOP_W - 52, -2, 0.45f, COL(255, 230, 120, 255));
     const Player& localPower = gC[gLoc].p;
     if (localPower.power >= 0) {
-        static const char* const names[5] = {"Megaevolución", "Dinamax", "Pulsera Z", "Teracristal", "Megaevolución +"};
+        static const char* const names[6] = {"Megaevolución", "Dinamax", "Pulsera Z", "Teracristal", "Megaevolución +","Forma de poder"};
         char status[96];
-        if (localPower.power == 4) snprintf(status, sizeof status, "%s · %s", T(names[localPower.power]), T("SELECT"));
-        else if (localPower.powerOn) snprintf(status, sizeof status, "%s · %ds", T(names[localPower.power]), (int)ceilf(localPower.power == 0 ? localPower.megaT : localPower.powerT));
-        else if (localPower.powerCd > 0) snprintf(status, sizeof status, "%s · %ds", T(names[localPower.power]), (int)ceilf(localPower.powerCd));
-        else snprintf(status, sizeof status, "%s · %s", T(names[localPower.power]), T("SELECT"));
+        if (localPower.power == 4) snprintf(status, sizeof status, "%s · %s", T(localPower.power==5?FORMS[localPower.powerForm].name:names[localPower.power]), T("SELECT"));
+        else if (localPower.powerOn) snprintf(status, sizeof status, "%s · %ds", T(localPower.power==5?FORMS[localPower.powerForm].name:names[localPower.power]), (int)ceilf(localPower.power == 0 ? localPower.megaT : localPower.powerT));
+        else if (localPower.powerCd > 0) snprintf(status, sizeof status, "%s · %ds", T(localPower.power==5?FORMS[localPower.powerForm].name:names[localPower.power]), (int)ceilf(localPower.powerCd));
+        else snprintf(status, sizeof status, "%s · %s", T(localPower.power==5?FORMS[localPower.powerForm].name:names[localPower.power]), T("SELECT"));
         text(status, 5, TOP_H - 18, 0.38f, COL(245, 200, 255, 255));
     }
     if (gHwRun) { snprintf(b, sizeof b, "%s %d", T("Caramelos"), gCandy); text(b, TOP_W - 96, TOP_H - 16, 0.42f, COL(255, 150, 50, 255)); }
@@ -3921,3 +3967,13 @@ void playDraw(u64 ms, float eye) {
         text(label, x + 23, 17, scale, rgbA(weatherColor(gWx), 255));
     }
 }
+
+int playDamageList(int* out) {
+    const Ctx& c = gC[gLoc]; int n = 0;
+    for (int i = 0; i < NMOVES; i++) if (c.damage[i] > 0) out[n++] = i;
+    for (int i = 1; i < n; i++) { int v = out[i], j = i; while (j > 0 && c.damage[out[j - 1]] < c.damage[v]) { out[j] = out[j - 1]; j--; } out[j] = v; }
+    return n;
+}
+float playDamage(int mid, bool arceus) { return mid >= 0 && mid < NMOVES ? (arceus ? gC[gLoc].arceusDamage[mid] : gC[gLoc].damage[mid]) : 0; }
+
+int playDifficulty(){return gDifficulty;}

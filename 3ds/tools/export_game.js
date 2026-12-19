@@ -63,17 +63,35 @@ for (const tm of modernTms) {
   if (!G.TM_PRICE[tm.id]) G.TM_PRICE[tm.id] = tm.price;
 }
 
+const publishedTmIds = [...oldTmIds, ...Object.keys(G.TM_MOVES).filter(id => !oldTmIds.includes(id)).sort()];
+const current = JSON.parse(fs.readFileSync(path.join(__dirname, 'current_web.json'), 'utf8'));
+for (const row of current.moves) {
+  const m = {...row, self: row.self || null};
+  m.wx = {sun:1,rain:2,sand:3,snow:4,fog:5}[m.wx] || 0;
+  m.shield = m.shield === 'special' ? 1 : 0;
+  if (m.gain) { m.gainstat = ['atk','patk','satk','spd','def','regen'].indexOf(m.gain.stat); m.gainamount = m.gain.amount; m.gaindur = m.gain.dur; m.gainstacks = m.gain.stacks; delete m.gain; }
+  if (m.self) { m.selfstat = ['atk','patk','satk','spd','def','regen'].indexOf(m.self.stat); m.selfamount = m.self.amount; }
+  if (!G.Moves.BY_ID[m.id]) G.Moves.ALL.push(m);
+  else Object.assign(G.Moves.BY_ID[m.id], m);
+  G.Moves.BY_ID[m.id] = G.Moves.ALL.find(x => x.id === m.id);
+  modernOnly[m.id] = m.only || [];
+}
+G.Moves.EVO = current.evo;
+G.Moves.POOL = {};
+for (const m of G.Moves.ALL) if (!(m.only || []).length) (G.Moves.POOL[m.type] ||= []).push(m.id);
+for (const [id, species] of Object.entries(current.tmSpecies)) { G.TM_MOVES[id] = species; G.TM_PRICE[id] = current.tmPrices[id]; }
+
 const TYPES = Object.keys(G.Types.CHART);
 const T = Object.fromEntries(TYPES.map((t, i) => [t, i]));
 const SOFT = { 2: 1.6, 0.5: 0.6, 0: 0.3 };
 const KEYS = ['cd', 'dmg', 'speed', 'count', 'spread', 'pierce', 'life', 'size', 'radius', 'arc', 'knock', 'width', 'dur', 'rate', 'range',
               'amount', 'stacks', 'charge', 'pull', 'bounce', 'slow', 'stun', 'homing', 'burn', 'poison',
-              'hex', 'drain', 'zap', 'shred', 'noItem', 'puddle', 'pr', 'splash', 'boost', 'critUp', 'minCd', 'cost', 'wx', 'shield'];
+              'hex', 'drain', 'zap', 'shred', 'noItem', 'puddle', 'pr', 'splash', 'boost', 'critUp', 'minCd', 'cost', 'wx', 'shield', 'combo', 'comboK', 'finish', 'fullHp', 'gain', 'grow', 'lowHp', 'max', 'mud', 'ramp', 'rampMax', 'recoil', 'tired', 'wake', 'selfstat', 'selfamount', 'gainstat', 'gainamount', 'gaindur', 'gainstacks'];
 const MULT = ['dmg','cd','speed','radius','dur','amount','arc','width','spread','life','size','rate','pull','knock','stun','charge','range'];
 const ADD = ['count', 'pierce', 'stacks', 'bounce'];
 const KINDS = ['projectile', 'melee', 'beam', 'orbit', 'nova', 'aura', 'buff', 'boomerang', 'chain', 'mine', 'meteor', 'turret', 'dash', 'trail',
                'cone', 'homing', 'bounce', 'charge', 'spin', 'quake', 'vortex', 'shove', 'stun',
-               'tremor', 'wave', 'cross', 'storm', 'punch', 'scissor', 'blitz', 'leap', 'guard', 'rest', 'screen', 'decoy', 'boom', 'weather'];
+               'tremor', 'wave', 'cross', 'storm', 'punch', 'scissor', 'blitz', 'leap', 'guard', 'rest', 'screen', 'decoy', 'boom', 'weather', 'counter', 'dive', 'field', 'geyser', 'hammer', 'hitrun', 'mark', 'terrain'];
 const STATS = ['atk', 'patk', 'satk', 'spd', 'def', 'regen'];
 const BEH = ['chase', 'charger', 'ranged', 'tank', 'healer', 'shielder', 'summoner', 'bomber', 'beamer', 'zoner', 'fan', 'jumper', 'runner'];
 const S = s => JSON.stringify(String(s == null ? '' : s));
@@ -99,7 +117,7 @@ out.push('enum { ' + KEYS.map((k, i) => 'K_' + k.toUpperCase() + '=' + i).join('
 out.push('enum { ' + KINDS.map((k, i) => 'MK_' + k.toUpperCase() + '=' + i).join(',') + ' };');
 out.push('enum { ' + STATS.map((k, i) => 'ST_' + k.toUpperCase() + '=' + i).join(',') + ' };');
 out.push('struct UpMod { unsigned char key, op; float v; };   // op 0 ×, 1 +, 2 =',
-         'struct MoveUp { UpMod m[4]; unsigned char n; const char* text; };',
+         'struct MoveUp { UpMod m[8]; unsigned char n; const char* text; };',
          'struct MoveDef { const char* name; const char* desc; unsigned char type, kind, cat, stat; float v[NK_]; MoveUp ups[4]; };',
          `#define NMOVES ${ids.length}`, 'static const MoveDef MOVES[NMOVES] = {');
 const catOf = m => (m.cat === 'special' ? 1 : m.cat === 'physical' ? 0 : 2);
@@ -109,7 +127,7 @@ for (const id of ids) {
   const ups = [0, 1, 2, 3].map(i => {
     const u = (m.ups || [])[i];
     if (!u) return '{{},0,""}';
-    const mods = Object.entries(u.m).filter(([k]) => KEYS.includes(k)).slice(0, 4);
+    const mods = Object.entries(u.m).filter(([k]) => KEYS.includes(k)).slice(0, 8);
     const ms = mods.map(([k, val]) => `{${KEYS.indexOf(k)},${ADD.includes(k) ? 1 : (MULT.includes(k) ? 0 : 2)},${f(val)}}`);
     return `{{${ms.join(',')}},${ms.length},${S(u.t)}}`;
   });
@@ -126,8 +144,8 @@ if (unknownKinds.length) console.warn('tipos de movimiento desconocidos', unknow
   const EVO = G.Moves.EVO;
   out.push('static const short EVO_NEED[NMOVES] = {' + ids.map(id => EVO[id] ? NEED.indexOf(EVO[id]) : -1).join(',') + '};');
   out.push('static const char* EVO_NAME[NMOVES] = {' + ids.map(id => S(EVO[id] ? G.Moves.BY_ID[id].name + ' +' : '')).join(',') + '};');
-  const EM = {...G.__evoMods, ...modernEvoMods};
-  out.push('struct EvoMod { UpMod m[6]; unsigned char n; const char* text; };');
+  const EM = current.evoMods;
+  out.push('struct EvoMod { UpMod m[8]; unsigned char n; const char* text; };');
   out.push('static const EvoMod EVO_MODS[' + KINDS.length + '] = {');
   for (const k of KINDS) {
     const e = EM[k];
@@ -136,6 +154,15 @@ if (unknownKinds.length) console.warn('tipos de movimiento desconocidos', unknow
     out.push(`  {{${ms.join(',')}},${ms.length},${S(e.t)}},  // ${k}`);
   }
   out.push('};', '');
+  out.push('static const EvoMod EVO_MOVE_MODS[NMOVES] = {');
+  for (const id of ids) {
+    const m = G.Moves.BY_ID[id], e = current.evoSpecific[id] || EM[m.kind];
+    const mods = e ? {...e.m} : {};
+    if (mods.dmg) mods.dmg *= (current.evoKindScale[m.kind] || 1) * (current.evoMoveScale[id] || 1);
+    const ms = Object.entries(mods).filter(([k]) => KEYS.includes(k)).map(([k,v]) => `{${KEYS.indexOf(k)},${ADD.includes(k)?1:MULT.includes(k)?0:2},${f(v)}}`);
+    out.push(`  {{${ms.join(',')}},${ms.length},${S(e?.t || '')}},`);
+  }
+  out.push('};');
 }
 
 // ---- pools de movimientos por tipo
@@ -191,7 +218,10 @@ out.push('static const QuizQ QUIZ[NQUIZ] = {' + G.PERSONALITY_TEST.map(q => `{${
 // ---- objetos y mejoras permanentes
 out.push(`#define NITEMS ${G.Items.LIST.length}`, 'static const char* ITEM_NAMES[NITEMS] = {' + G.Items.LIST.map(i => S(i.name)).join(',') + '};');
 out.push('static const char* ITEM_DESCS[NITEMS] = {' + G.Items.LIST.map(i => S(i.desc)).join(',') + '};');
-const UPG = G.Upgrades.LIST;
+const UPG = G.Upgrades.LIST.concat([
+{id:'item2',name:'Segundo objeto',unit:'Puedes llevar 2 objetos a la vez',max:1,base:1500,grow:1},
+{id:'item3',name:'Tercer objeto',unit:'Puedes llevar 3 objetos a la vez',max:1,base:3000,grow:1},
+{id:'critdmg',name:'Crítico Potente',unit:'+5% de daño de los críticos',max:10,base:90,grow:1.4}]);
 out.push('struct PermUp { const char* name; const char* unit; unsigned char max; float base, grow; };');
 out.push(`#define NPERM ${UPG.length}`, 'static const PermUp PERM[NPERM] = {' +
   UPG.map(u => `{${S(u.name)},${S(u.unit)},${u.max},${u.base},${u.grow}}`).join(',') + '};');
@@ -273,21 +303,42 @@ out.push('static const char* PERM_IDS[NPERM] = {' + UPG.map(u => S(u.id)).join('
 
 // ---- MT de la Tienda Kecleon
 {
-  const tms = [...oldTmIds, ...Object.keys(G.TM_MOVES).filter(id => !oldTmIds.includes(id)).sort()];
-  if (tms.length > 128) throw new Error('More than two TM mask words');
+  const tms = [...publishedTmIds, ...Object.keys(G.TM_MOVES).filter(id => !publishedTmIds.includes(id)).sort()];
+  if (tms.length > 256) throw new Error('TM capacity exceeded');
   out.push('', `#define NTM ${tms.length}`, 'static const short TM_MOVE[NTM] = {' + tms.map(id => (MI[id] == null ? -1 : MI[id])).join(',') + '};   // índice en MOVES (-1 = no está en la 3DS)');
   out.push('static const short TM_PRICE[NTM] = {' + tms.map(id => G.TM_PRICE[id] || 400).join(',') + '};');
   out.push('static const char* TM_ID[NTM] = {' + tms.map(S).join(',') + '};');
   const set = {};
   for (const id of tms) for (const d of G.TM_MOVES[id]) (set[d] = set[d] || []).push(tms.indexOf(id));
   out.push('// bit i = el Pokémon aprende la MT i (dos palabras de 64 bits)',
-    'static const unsigned long long TM_MASK[DEX_N][2] = {' + dexList.map(p => {
-      const bits = (set[p.dex] || []).reduce((a, i) => a | (1n << BigInt(i)), 0n);
+    'static const unsigned long long TM_MASK[DEX_N][4] = {' + dexList.map(p => {
+      const bits = (set[current.formWeb[p.dex] || p.dex] || []).reduce((a, i) => a | (1n << BigInt(i)), 0n);
       const mask = (1n << 64n) - 1n;
-      return `{${bits & mask}ull,${bits >> 64n}ull}`;
+      return `{${[0n,64n,128n,192n].map(n => ((bits >> n) & mask) + "ull").join(",")}}`;
     }).join(',') + '};');
+  out.push('static const unsigned char TM_ACTIVE[NTM] = {' + tms.map(id => current.tmPrices[id] ? 1 : 0).join(',') + '};');
   const miss = tms.filter(id => MI[id] == null); if (miss.length) console.warn('MT sin movimiento en la 3DS:', miss.join(' '));
 }
 
+
+const naturalFlat = [], naturalRefs = [];
+for (const p of dexList) {
+ const key = current.formWeb[p.dex] || p.dex, encoded = current.natural[key] || '';
+ const list = []; for (let i=0;i<encoded.length;i+=2) { const mid=MI[current.naturalIds[parseInt(encoded.slice(i,i+2),36)]]; if(mid!=null)list.push(mid); }
+ naturalRefs.push(`{${naturalFlat.length},${list.length}}`);naturalFlat.push(...list);
+}
+out.push('static const unsigned short NATURAL_ALL[] = {'+naturalFlat.join(',')+'};');
+out.push('struct NaturalRef { unsigned int off; unsigned short n; };');
+out.push('static const NaturalRef NATURAL_REF[DEX_N] = {'+naturalRefs.join(',')+'};');
+out.push('static const unsigned short MOVE_RELIC_SONG = '+MI['relic-song']+';');
 fs.writeFileSync(path.join(ROOT, '3ds/include/gamedata.h'), out.join('\n') + '\n');
 console.log(`OK: ${ids.length} movimientos, ${dexList.length} Pokémon, ${TYPES.length} tipos`);
+
+// Species evolution graph, including regional additions/removals from the served data.
+const stableWeb = Object.fromEntries(Object.entries(current.formWeb).map(([k,v])=>[v,+k]));
+const stableDex = n => stableWeb[n] || +n;
+const presentDex = new Set(dexList.map(p=>p.dex));
+const edges = Object.entries(current.speciesEvos).flatMap(([from,tos])=>tos.map(to=>[stableDex(from),stableDex(to)]))
+ .filter(([a,b])=>presentDex.has(a)&&presentDex.has(b));
+fs.writeFileSync(path.join(ROOT,'3ds/include/species_evos.h'),
+ '#pragma once\nstruct SpeciesEvo { short from, to; };\nstatic const SpeciesEvo SPECIES_EVOS[] = {'+edges.map(e=>'{'+e.join(',')+'}').join(',')+'};\n');

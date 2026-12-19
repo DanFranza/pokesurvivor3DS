@@ -206,3 +206,7 @@ Las megas sin sprite en SpriteCollab usan el de la web (más abajo) o el de su f
 Vienen de PokéSurvivor (JPTER78), con su permiso: las formas regionales (Vulpix de Alola, Meowth de Galar, Growlithe de Hisui…) son de SpriteCollab (CC BY-NC 4.0, sus artistas en la tabla de arriba y en los créditos de pokesurvivor.com).
 
 Los 59 Pokémon que faltaban (Simisear, Zarude, Miraidon, Pecharunt…) y las megaevoluciones que SpriteCollab no tiene son material de Pokémon Edición Reloaded, de F3R y de los dibujantes que han participado en él, como Jhony_Ryu (pokemon-reloaded.blogspot.com), que la web usa con crédito.
+
+## Formes supplémentaires (décembre 2026)
+
+Les sprites des formes alternatives, de combat et d’apparence proviennent des ressources servies par [PokéSurvivor](https://pokesurvivor.com/). Les crédits existants de SpriteCollab (CC BY-NC 4.0) et de Pokémon Edición Reloaded, F3R et ses artistes, notamment Jhony_Ryu, s’appliquent aux ressources correspondantes. Le jeu original crédite également SrYena pour Butterfree et Venusaur Gigamax et les formes de Calyrex. Les noms français, anglais et italiens des formes sont complétés par les données publiques de [PokéAPI](https://github.com/PokeAPI/pokeapi/tree/master/data/v2/csv).
