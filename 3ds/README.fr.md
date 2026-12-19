@@ -88,3 +88,7 @@ Gengar sorcière remplace Arceus en fin de partie. Kecleon vend trois costumes �
 ## Réclamations relatives aux droits d’auteur
 
 Pour toute réclamation DMCA concernant le port 3DS, contactez Dan Franza à [danfranza@proton.me](mailto:danfranza@proton.me).
+
+### Relief 3D — 4 décembre 2026
+
+Profondeur renforcée des Pokémon, décors, attaques, objets et météo, réglable avec le curseur 3D. [Détails et validation](STEREO.fr.md). Compilation et tests automatiques réussis ; fluidité et confort à confirmer sur console.

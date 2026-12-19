@@ -1,5 +1,7 @@
+#include "stereo.h"
 // Utilidades, sprites, tilesets, guardado y gacha.
 #include "game.h"
+#include "account_storage.h"
 #include <time.h>
 #include <initializer_list>
 #include <sys/stat.h>
@@ -133,7 +135,7 @@ bool actDraw(int d, int k, int dir, float t01, float x, float y, const C2D_Image
     st.left = (float)(f * s.w) / s.tw; st.right = (float)(f * s.w + s.w) / s.tw;
     st.top = 1.0f - (float)(dir * s.h) / s.th; st.bottom = 1.0f - (float)(dir * s.h + s.h) / s.th;
     img.subtex = &st;
-    C2D_DrawImageAt(img, floorf(x - s.ax * sc), floorf(y - s.ay * sc), 0.5f, tint, sc, sc);
+    stereoActorImage(img, floorf(x - s.ax * sc), floorf(y - s.ay * sc), y, 0.5f, tint, sc);
     return true;
 }
 void sprFreeAll() {
@@ -162,7 +164,7 @@ void sprDraw(int d, int dir, u64 ms, bool moving, float x, float y, const C2D_Im
     st.top = 1.0f - (float)(dir * s.h) / s.th;
     st.bottom = 1.0f - (float)(dir * s.h + s.h) / s.th;
     img.subtex = &st;
-    C2D_DrawImageAt(img, floorf(x - s.ax * sc), floorf(y - s.ay * sc), 0.5f, tint, sc, sc);
+    stereoActorImage(img, floorf(x - s.ax * sc), floorf(y - s.ay * sc), y, 0.5f, tint, sc);
 }
 
 // ---------------------------------------------------------------- tilesets
@@ -181,7 +183,7 @@ void tileDraw(const TCell& c, float x, float y, float z, const C2D_ImageTint* ti
     st.left = c.x / 256.0f; st.right = (c.x + c.w) / 256.0f;
     st.top = 1.0f - c.y / 256.0f; st.bottom = 1.0f - (c.y + c.h) / 256.0f;
     img.subtex = &st;
-    C2D_DrawImageAt(img, floorf(x), floorf(y), z, tint, sc, sc);
+    stereoWorldImage(img, floorf(x), floorf(y), z, tint, sc);
 }
 
 
@@ -227,7 +229,7 @@ void icon(int ic, float x, float y, float sc, u32 tint, float z) {
     img.subtex = &st;
     C2D_ImageTint t;
     C2D_PlainImageTint(&t, tint, 1.0f);
-    C2D_DrawImageAt(img, floorf(x), floorf(y), z, tint == 0xFFFFFFFF ? nullptr : &t, sc, sc);
+    stereoWorldImage(img, floorf(x), floorf(y), z, tint == 0xFFFFFFFF ? nullptr : &t, sc);
 }
 
 // ---------------------------------------------------------------- guardado
@@ -241,6 +243,7 @@ bool saveReadOnly() { return gSaveRO; }
 bool saveLastWriteOK() { return gSaveWriteOK; }
 const char* saveNotice() { return gSaveNotice; }
 void saveLoad() {
+
     memset(&gSave, 0, sizeof gSave);
     SaveIO::Result result = SaveIO::read(SAVE_PATH, gSave);
     bool ok = result == SaveIO::Loaded || result == SaveIO::Migrated;
@@ -390,3 +393,11 @@ bool hwCountdown(char* out, int n) {
 }
 
 #include "eggs.inc"
+
+bool saveImport(const Save& candidate){
+ if(saveReadOnly())return false;
+ char backup[160];snprintf(backup,sizeof backup,"sdmc:/3ds/pokesurvivor3ds.pre-cloud-%llu.bak",(unsigned long long)osGetTime());
+ if(!SaveIO::write(backup,gSave,false))return false;
+ if(!SaveIO::write(SAVE_PATH,candidate,gSavePrimary))return false;
+ gSave=candidate;gSavePrimary=true;gSaveWriteOK=true;return true;
+}

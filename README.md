@@ -112,3 +112,7 @@ python tools/fetch_credits.py    # CREDITS.md
 ## Crédits et licence
 
 Sprites de [SpriteCollab](https://github.com/PMDCollab/SpriteCollab), sous **CC BY-NC 4.0** : usage **non commercial** avec attribution. La liste des artistes figure dans [CREDITS.md](CREDITS.md). Pokémon appartient à Nintendo, Creatures Inc. et GAME FREAK. Ce projet de fan est sans but lucratif.
+
+### Relief 3D — 4 décembre 2026
+
+Profondeur renforcée des Pokémon, décors, attaques, objets et météo, réglable avec le curseur 3D. [Détails et validation](3ds/STEREO.fr.md). Compilation et tests automatiques réussis ; fluidité et confort à confirmer sur console.

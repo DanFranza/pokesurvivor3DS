@@ -91,6 +91,7 @@ inline void monTMSet(int di, int tm, bool known = true) {
     u64& bits = tm < 64 ? gSave.ptm[di] : tm < 128 ? gSave.ptmHi[di] : gSave.ptmExtra[di][(tm - 128) / 64];
     u64 bit = 1ull << (tm % 64); if (known) bits |= bit; else bits &= ~bit;
 }
+bool saveImport(const Save& candidate);           // backup + checked SD write before publishing in RAM
 int permCost(int id, int lvl);
 float permFloat(int id);                        // helper de lectura de niveles
 int permLv(int id);                             // nivel de una mejora del compañero actual (lastChar)
@@ -240,7 +241,7 @@ int playOrbBinding(int button);
 void playOrbAssign(int slot, int button);
 void playUpdate(float dt, u32 down, u32 held, int jx, int jy);
 void playDrawMap(int localPlayer);
-void playDraw(u64 ms, float eye = 0);           // pantalla superior; desplazamiento estereoscópico
+void playDraw(u64 ms, float eye = 0);           // pantalla superior; intensidad estereoscópica firmada
 void playPreloadSprites();
 PlayState playState();
 void playSetState(PlayState s);
