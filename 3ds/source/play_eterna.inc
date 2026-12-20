@@ -49,7 +49,7 @@ static void eternaZones(float dt) {
         gEt.safeT-=dt;
         if(gEt.safeT<=0) {
             for(int i=0;i<gNP;i++)if(!gC[i].dead&&!gC[i].adead) {
-                Sc sc(i);if(!BossRules::safe(P.x,P.y,gEt.sx,gEt.sy,gEt.ns,58))hurtPlayer(P.maxHp*gEt.safePct*(enrage?1.3f:1),1,-1,true);
+                Sc sc(i);if(!BossRules::safe(P.x,P.y,gEt.sx,gEt.sy,gEt.ns,58))hurtPlayer(P.maxHp*gEt.safePct*(enrage?1.3f:1)*(hasItem(18)?.7f:1),1,-1,true);
             }
             fxRing(gArenaX,gArenaY,4,480,0xff5279,.5f,6);gEt.ns=0;
         }

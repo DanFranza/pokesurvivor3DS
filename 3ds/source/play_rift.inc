@@ -27,6 +27,7 @@ static void riftBossAI(Enemy& e,float dt,float dx,float dy,float dist,float ux,f
  for(auto sig:RIFT_SIGNATURE)if(sig.species==DEX_NUM[e.di]){kit[n++]=sig.move;break;}
  int pick=(e.coreSlot+e.ephase+e.id+(int)e.t2++)%n;if(pick<0)pick=0;RiftMove move=kit[pick];
  if(n>1&&move.pattern==e.batk)move=kit[(pick+1)%n];
+ gDamageSource.type=pick<5?mon.t1:pick<10&&mon.t2<18?mon.t2:mon.t1;gDamageSource.category=move.pattern==0||move.pattern==3||move.pattern==9?0:1;for(int mid=0;mid<NMOVES;mid++)if(!strcmp(MOVES[mid].name,move.name)){gDamageSource.type=MOVES[mid].type;gDamageSource.category=MOVES[mid].cat;break;}
  int k=move.pattern;e.batk=k;e.bst=1;e.bt=.9f;e.bcd=e.ephase==3?1.8f:e.ephase==2?2.5f:3.2f;
  float a=atan2f(dy,dx),d=e.shotDmg*(1+.2f*(e.ephase-1));e.bdx=ux;e.bdy=uy;e.bax=P.x;e.bay=P.y;
  banner(T(move.name),1.5f);

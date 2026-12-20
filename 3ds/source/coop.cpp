@@ -13,7 +13,7 @@
 #define CHAN    1
 #define DELAY   3                         // ticks de retardo de entrada
 #define RING    256
-#define PROTO   (0x50530500u ^ (u32)DEX_N ^ ((u32)NMOVES << 16))
+#define PROTO   (0x50530600u ^ (u32)DEX_N ^ ((u32)NMOVES << 16))
 
 enum { PK_INPUT = 1, PK_HELLO = 2, PK_BYE = 3, PK_START = 4 };
 static const char PASS[] = "PokeSurvivor3DS";

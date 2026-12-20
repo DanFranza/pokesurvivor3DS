@@ -21,6 +21,16 @@ make                           # -> pokesurvivor3ds.3dsx
 `romfs/gfx/` se genera (no está en git). Prueba: Azahar o `3dslink pokesurvivor3ds.3dsx` a la consola.
 Para oír la música en consola real hace falta `sdmc:/3ds/dspfirm.cdc` (DSP1); sin él el juego va en silencio.
 
+## Actualización de gameplay v0.3.0
+
+- 24 objetos normales, dos megapiedras, consumibles y un cuarto hueco poco frecuente. Los objetos iniciales se compran a Kecleon por 500 monedas (excepto los de experiencia) y se eligen en Pokémon → Detalles → Aspecto → Objeto inicial, tras desbloquear la mejora.
+- Hordas de un tipo, hora dorada, Munchlax, altares, manantiales y regalos de Delibird durante la Navidad del juego original. Los premios de evento admiten a ambos jugadores en cooperativo.
+- Casino Rocket en solitario en cada tercera visita a la Sentencia: tragaperras, Voltorb escondido, carrera y tres planes para atrapar a Pikachu. El reloj se pausa y las apuestas usan las monedas de la partida guardada de 3DS. Mewtwo Obsidiana se equipa en Aspecto al desbloquearlo.
+- Más efectos de habilidades, nuevas curvas de combate y experiencia, mejoras permanentes reequilibradas y cinco vetos. La evolución sigue en los niveles 20 y 40.
+- 32 sprites Gigamax, Greninja Ash, fusiones desde sus compañeros y elección del tipo Z/Tera. Los 442 nombres de movimientos y sus evoluciones están disponibles en francés, inglés e italiano.
+
+Se conserva la configuración Old 3DS: memoria estándar, efectos y enemigos limitados, sin exigir una New 3DS. Los ataques, posiciones y minijuegos están adaptados al motor nativo y a las dos pantallas; no se reproducen todas las animaciones del navegador. Se mantienen las partidas guardadas anteriores y se añaden los campos nuevos al final. Las dos consolas deben usar esta versión para jugar juntas. Las pruebas automáticas y la compilación no sustituyen una prueba en consola real.
+
 ## Qué incluye
 - Tabla de tipos y debilidades (18 tipos, multiplicadores del juego web, avisos «¡Eficaz!/Poco/Inmune»).
 - 176 movimientos de 37 tipos de comportamiento, con 4 mejoras cada uno; 73 son técnicas recientes compatibles con este motor. Los ataques exclusivos pueden salir como carta desde el nivel 10.

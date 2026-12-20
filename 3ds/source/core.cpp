@@ -278,8 +278,8 @@ void saveLoad() {
     if (!gSave.seed) { gSave.seed = (u32)osGetTime() * 2654435761u + 0x9E3779B9u; if (!gSave.seed) gSave.seed = 1; saveWrite(); }
     else if (migrated) saveWrite();
 }
-int permLvOf(int di, int id) { return id < NPERM_OLD ? gSave.pupg[di][id] : id==PU_START2?gSave.pstart2[di]:gSave.extraUpg[di][id==PU_CRITPOWER?3:id-PU_ITEM2]; }
-void permSetLv(int di, int id, int v) { if (id < NPERM_OLD) gSave.pupg[di][id] = (u8)v; else if(id==PU_START2)gSave.pstart2[di]=(u8)v;else gSave.extraUpg[di][id==PU_CRITPOWER?3:id-PU_ITEM2]=(u8)v; }
+int permLvOf(int di, int id) { return id < NPERM_OLD ? gSave.pupg[di][id] : id==PU_START2?gSave.pstart2[di]:gSave.extraUpg[di][id==PU_CRITPOWER?3:id==PU_STARTITEM?2:id-PU_ITEM2]; }
+void permSetLv(int di, int id, int v) { if (id < NPERM_OLD) gSave.pupg[di][id] = (u8)v; else if(id==PU_START2)gSave.pstart2[di]=(u8)v;else gSave.extraUpg[di][id==PU_CRITPOWER?3:id==PU_STARTITEM?2:id-PU_ITEM2]=(u8)v; }
 int permLv(int id) { int d = gSave.lastChar; return permLvOf((d >= 0 && d < DEX_N) ? d : 0, id); }
 void saveWrite() {
     if (gSaveRO) { gSaveWriteOK = false; return; }
@@ -401,3 +401,5 @@ bool saveImport(const Save& candidate){
  if(!SaveIO::write(SAVE_PATH,candidate,gSavePrimary))return false;
  gSave=candidate;gSavePrimary=true;gSaveWriteOK=true;return true;
 }
+
+bool winterOn(){time_t now=time(nullptr);return now>=1797012000LL&&now<1799276400LL;}

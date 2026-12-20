@@ -15,7 +15,7 @@ struct Sc{Ctx* old;Sc(int i):old(gCur){gCur=&gC[i];}~Sc(){gCur=old;}};
 Enemy gE[MAXE],sE[MAXE];int gP[8],sP[8],gF[8],sF[8],gS[8],gES[8],gH[8];
 EternaState gEt{};float ARENA_H=320,gArenaX,gArenaY,gArenaT,gArenaEnd,gSavedX[2],gSavedY[2],gEternaFightT;
 bool gArena,gArenaDead,gPortal,gHazTru;int gWx,gPS;const int PS_OVER=2;struct{bool on;}gLost;
-int hits[2],warns;
+int hits[2],warns;bool pads=false;bool hasItem(int id){return id==18&&pads;}
 float distf(float a,float b,float c,float d){return hypotf(a-c,b-d);}float frange(float a,float b){return(a+b)/2;}
 float segDist2(float ax,float ay,float bx,float by,float x,float y){float dx=bx-ax,dy=by-ay,t=fmaxf(0,fminf(1,((x-ax)*dx+(y-ay)*dy)/(dx*dx+dy*dy)));return powf(x-ax-t*dx,2)+powf(y-ay-t*dy,2);}
 int spawnEnemy(const Def& d,float x,float y,bool,bool,int){for(int i=0;i<MAXE;i++)if(!gE[i].on){gE[i]={};gE[i].on=true;gE[i].di=d.di;gE[i].x=x;gE[i].y=y;gE[i].hp=gE[i].maxHp=d.hp;return i;}return-1;}

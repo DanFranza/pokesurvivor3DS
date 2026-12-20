@@ -6,6 +6,16 @@ A native Nintendo 3DS port by **Dan Franza**, based on the original game by JPTE
 
 **Coming soon:** a launcher-updater to start the game and make updates easier.
 
+## Gameplay update v0.3.0
+
+- 24 ordinary held items, two Mega Stones, consumables and a rare fourth slot. Buy starting items from Kecleon for 500 coins (experience items excluded), then choose one in Pokémon → Details → Appearance → Starting item after unlocking the upgrade.
+- Type hordes, golden hour, Munchlax, altars, springs and Delibird’s gift recovery during the original game’s Christmas period. Event rewards support both co-op players.
+- Solo Rocket Casino on every third Judgment visit: slots, hidden Voltorb, a race and three Pikachu-catching challenges. The run timer pauses; bets use the native 3DS save’s coins. Obsidian Mewtwo can be equipped under Appearance after unlocking it.
+- Extended ability effects, updated combat/experience curves, rebalanced permanent upgrades and five banned-move slots. Evolution remains at levels 20 and 40.
+- 32 Gigantamax sprites, Ash-Greninja, partner-accessible fusions and Z/Tera type choices. All 442 move names and their evolved names are available in French, English and Italian.
+
+Old 3DS settings remain in place: standard memory, bounded effect/enemy pools and no mandatory New 3DS mode. Attacks, placement and mini-games are adapted to the native engine and dual screens; browser animations are not all reproduced. Older saves remain readable, with new fields appended. Both consoles need this version for co-op. Automated tests and successful builds do not replace testing on physical hardware.
+
 ## Build
 
 Requirements: devkitPro (`3ds-dev`), Node.js, and Python with Pillow.

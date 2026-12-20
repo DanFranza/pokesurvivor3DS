@@ -6,6 +6,16 @@ Portage natif pour Nintendo 3DS réalisé par **Dan Franza**, à partir du jeu o
 
 **À venir :** un launcher-updater pour lancer le jeu et faciliter ses mises à jour.
 
+## Mise à jour gameplay v0.3.0
+
+- 24 objets ordinaires, deux méga-gemmes, consommables et quatrième emplacement rare. Achat des objets de départ chez Kecleon (500 pièces, hors objets d’expérience), puis choix dans Pokémon → Détails → Aspect → Objet de départ, après déblocage de l’amélioration correspondante.
+- Hordes d’un type, heure dorée, Goinfrex, autels, sources et récupération des cadeaux de Cadoizo pendant la période de Noël du jeu original. Les récompenses d’événement concernent les deux joueurs en coop.
+- Casino Rocket en solo, à chaque troisième accès à la Sentencia : machine à sous, Voltorbe caché, course et trois épreuves pour capturer Pikachu. Le chronomètre reste en pause ; les mises utilisent les pièces de la sauvegarde 3DS. La sélection « Aspect » permet d’équiper Mewtwo Obsidienne une fois débloqué.
+- Effets de talents étendus, nouvelles courbes de progression et de combat, améliorations permanentes rééquilibrées, cinq attaques bannissables. Les niveaux d’évolution restent 20 et 40.
+- 32 sprites Gigamax, Amphinobi Sacha, fusions accessibles depuis leurs partenaires et choix du type Z/Téracristal. Les noms des 442 attaques et de leurs évolutions sont disponibles en français, anglais et italien.
+
+La configuration Old 3DS est conservée : mémoire standard, effets et ennemis en nombre limité, sans mode New 3DS obligatoire. Les attaques, placements et mini-jeux sont adaptés au moteur natif et aux deux écrans ; cette version ne reproduit pas toutes les animations du navigateur. Les anciennes sauvegardes sont lues et les nouveaux champs sont ajoutés sans déplacer les anciens. Les deux consoles doivent utiliser cette même version pour jouer en coop. Les tests automatiques et la compilation ne remplacent pas un essai sur une console réelle.
+
 ## Télécharger le jeu
 
 [Télécharger PokéSurvivor 3DS avec ses licences et crédits](distribution/pokesurvivor3ds.zip). Décompressez l’archive, puis copiez le fichier `pokesurvivor3ds.3dsx` dans le dossier `3ds` de la carte SD. Conservez les documents joints avec le jeu lorsque vous le partagez.

@@ -210,3 +210,5 @@ Los 59 Pokémon que faltaban (Simisear, Zarude, Miraidon, Pecharunt…) y las me
 ## Formes supplémentaires (décembre 2026)
 
 Les sprites des formes alternatives, de combat et d’apparence proviennent des ressources servies par [PokéSurvivor](https://pokesurvivor.com/). Les crédits existants de SpriteCollab (CC BY-NC 4.0) et de Pokémon Edición Reloaded, F3R et ses artistes, notamment Jhony_Ryu, s’appliquent aux ressources correspondantes. Le jeu original crédite également SrYena pour Butterfree et Venusaur Gigamax et les formes de Calyrex. Les noms français, anglais et italiens des formes sont complétés par les données publiques de [PokéAPI](https://github.com/PokeAPI/pokeapi/tree/master/data/v2/csv).
+
+Les ressources Gigamax et Amphinobi Sacha de la mise à jour v0.3.0 viennent également des ressources publiques servies par [PokéSurvivor](https://pokesurvivor.com/), avec les attributions et conditions des ressources correspondantes décrites ci-dessus. Les noms multilingues des attaques sont complétés à partir des tables publiques de [PokéAPI](https://github.com/PokeAPI/pokeapi/tree/master/data/v2/csv).

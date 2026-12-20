@@ -40,7 +40,7 @@ static void judgeAdvancedStep(float dt) {
  if(gJA.breakAt<=0)gJA.breakAt=300;
  if(gJT>=gJA.breakAt-3&&!gJA.warned){gJA.warned=true;banner(T("¡Arceus va a romper un objeto!"),3);}
  if(gJT>=gJA.breakAt){gJA.breakAt+=60;gJA.warned=false;
-  for(int pi=0;pi<gNP;pi++){Sc sc(pi);for(int slot=0;slot<3;slot++)if(heldSlot(slot)>=0){itemApply(heldSlot(slot),false);heldSlot(slot)=-1;break;}}
+  for(int pi=0;pi<gNP;pi++){Sc sc(pi);for(int slot=0;slot<4;slot++)if(heldSlot(slot)>=0){itemApply(heldSlot(slot),false);heldSlot(slot)=-1;break;}}
  }
 }
 static void judgeAdvancedCast(const Ctx& target) {

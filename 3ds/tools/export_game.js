@@ -134,6 +134,7 @@ for (const id of ids) {
   out.push(`  {${S(m.name)},${S(m.desc)},${T[m.type]},${KINDS.indexOf(m.kind)},${catOf(m)},${Math.max(0, STATS.indexOf(m.stat))},{${v.join(',')}},{${ups.join(',')}}},  // ${id}`);
 }
 out.push('};', '');
+out.push('static const char* MOVE_IDS[NMOVES] = {' + ids.map(S).join(',') + '};');
 out.push('static const short MOVE_ONLY[NMOVES][3] = {' + ids.map(id => '{' + [0, 1, 2].map(i => (modernOnly[id] || [])[i] || 0).join(',') + '}').join(',') + '};');
 const unknownKinds = ids.filter(id => KINDS.indexOf(G.Moves.BY_ID[id].kind) < 0);
 if (unknownKinds.length) console.warn('tipos de movimiento desconocidos', unknownKinds);
@@ -221,7 +222,10 @@ out.push('static const char* ITEM_DESCS[NITEMS] = {' + G.Items.LIST.map(i => S(i
 const UPG = G.Upgrades.LIST.concat([
 {id:'item2',name:'Segundo objeto',unit:'Puedes llevar 2 objetos a la vez',max:1,base:1500,grow:1},
 {id:'item3',name:'Tercer objeto',unit:'Puedes llevar 3 objetos a la vez',max:1,base:3000,grow:1},
-{id:'critdmg',name:'Crítico Potente',unit:'+5% de daño de los críticos',max:10,base:90,grow:1.4}]);
+{id:'critdmg',name:'Crítico Potente',unit:'+5% de daño de los críticos',max:10,base:90,grow:1.4},
+{id:'startitem',name:'Objeto inicial',unit:'Empiezas con un objeto del inventario (se gasta uno)',max:1,base:400,grow:1}]);
+const currentUpgrades=JSON.parse(fs.readFileSync(path.join(__dirname,'current_upgrades.json'),'utf8'));
+for(let i=0;i<UPG.length;i++){const modern=currentUpgrades.find(u=>u.id===UPG[i].id);if(!modern)throw Error('missing upgrade '+UPG[i].id);UPG[i]=modern;}
 out.push('struct PermUp { const char* name; const char* unit; unsigned char max; float base, grow; };');
 out.push(`#define NPERM ${UPG.length}`, 'static const PermUp PERM[NPERM] = {' +
   UPG.map(u => `{${S(u.name)},${S(u.unit)},${u.max},${u.base},${u.grow}}`).join(',') + '};');
@@ -282,18 +286,22 @@ out.push('static const char* PERM_IDS[NPERM] = {' + UPG.map(u => S(u.id)).join('
   };
   const PLUS = new Set(['keen-eye', 'frisk', 'magnet-pull', 'sticky-hold', 'illuminate', 'sand-veil', 'snow-cloak', 'unnerve', 'telepathy', 'anticipation', 'forewarn',
     'overcoat', 'natural-cure', 'healer', 'mold-breaker', 'soundproof', 'big-pecks', 'unaware', 'friend-guard', 'analytic', 'hyper-cutter', 'bulletproof', 'protosynthesis', 'justified']);
+  const EXTRA=["technician", "hustle", "sheer-force", "serene-grace", "iron-fist", "strong-jaw", "mega-launcher", "sharpness", "punk-rock", "tinted-lens", "scrappy", "sand-force", "solar-power", "speed-boost", "slow-start", "zen-mode", "stance-change", "imposter", "gluttony", "harvest", "infiltrator", "weak-armor", "steadfast", "rattled", "hydration", "shed-skin", "leaf-guard", "rivalry", "prankster", "unburden", "defiant", "competitive", "pickpocket", "klutz", "contrary", "quick-feet", "magic-bounce", "stench", "anger-point", "aftermath", "moody", "tangled-feet", "skill-link", "stamina", "static", "flame-body", "poison-point", "cute-charm", "effect-spore", "rough-skin", "iron-barbs", "synchronize", "cursed-body", "poison-touch", "magic-guard", "levitate", "water-veil", "damp", "steady"];
+  const steady=new Set('limber own-tempo oblivious inner-focus clear-body white-smoke full-metal-body insomnia vital-spirit early-bird shield-dust sweet-veil'.split(' '));
+  const ext=id=>steady.has(id)?EXTRA.indexOf('steady')+1:EXTRA.indexOf(id)+1;
+  out.push('enum { AX_NONE=0,'+EXTRA.map((id,i)=>'AX_'+id.replace(/-/g,'_').toUpperCase()+'='+(i+1)).join(',')+' };');
   const ids = Object.keys(G.ABIL).sort();
   const AI = Object.fromEntries(ids.map((id, i) => [id, i + 1]));
   for (const id of Object.keys(MAP)) if (!AI[id]) console.warn('habilidad desconocida', id);
   out.push('', 'enum { ' + AOPS.map((k, i) => 'AO_' + k + '=' + i).join(',') + ' };',
     'struct AbTerm { unsigned char op; signed char a; float k; };',
-    'struct AbilE { const char* n[6]; const char* desc; unsigned char nt, plus; AbTerm t[3]; };',
+    'struct AbilE { const char* n[6]; const char* desc; unsigned char nt, plus; AbTerm t[3]; unsigned char ext; };',
     `#define NABIL ${ids.length}`, 'static const AbilE ABIL[NABIL] = {');
   for (const id of ids) {
     const m = MAP[id], fx = G.AbilityFX.FX[id];
     if (m && m.length > 3) console.warn('demasiados términos', id);
     const ts = (m || []).map(x => `{${x.op},${x.a},${f(x.k)}}`);
-    out.push(`  {{${G.ABIL[id].map(S).join(',')}},${m ? S(fx && fx.d || '') : '""'},${ts.length},${PLUS.has(id) ? 1 : 0},{${ts.join(',')}}},  // ${id}`);
+    out.push(`  {{${G.ABIL[id].map(S).join(',')}},${S(fx && fx.d || '')},${ts.length},${fx && fx.plus ? 1 : 0},{${ts.join(',')}},${ext(id)}},  // ${id}`);
   }
   out.push('};');
   out.push('static const char* GENERIC_DESC[NTYPES] = {' + TYPES.map(t => S(G.AbilityFX.of('x', { types: [t] }).d)).join(',') + '};');

@@ -1,0 +1,3 @@
+#include "../source/world_event_rules.h"
+#include <cassert>
+int main(){using namespace WorldEventRules;Ledger l;assert(!l.consumed(-3,4));assert(l.consume(-3,4));assert(l.consumed(-3,4));assert(!l.consume(-3,4));for(int i=1;i<128;i++)assert(l.consume(i,i));assert(!l.consume(999,999));assert(l.consumed(999,999));l={};assert(!l.consumed(-3,4));auto a=spring(1,1,true,true,true,100);assert(fabsf(a.healing-14)<.001f&&fabsf(a.charge-5.f/6)<.001f);auto b=spring(.01f,1,true,true,true,100);assert(b.charge==0&&fabsf(b.healing-.84f)<.001f);auto c=spring(.5f,1,true,false,true,100);assert(c.healing==0&&c.charge>.5f);auto d=spring(.5f,1,false,false,false,100);assert(d.charge==.5f&&d.healing==0);}

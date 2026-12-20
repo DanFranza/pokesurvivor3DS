@@ -157,3 +157,8 @@ bool shopBuyTm(int tm) {
 }
 
 #include "progression.inc"
+
+bool shopBuyHeld(int id){
+ int i=ItemRules::index(id);if(!ItemRules::purchasable(id)||gSave.coins<500||gSave.heldBag[i]>=999||saveReadOnly())return false;
+ gSave.coins-=500;gSave.heldBag[i]++;saveWrite();if(!saveLastWriteOK()){gSave.coins+=500;gSave.heldBag[i]--;return false;}return true;
+}

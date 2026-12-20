@@ -76,7 +76,7 @@ inline bool apply(const Doc& d, Save& out) {
         for (int k = 0; k < NPERM; ++k) {
             int n = amount(d.num(d.field(up, PERM_IDS[k])), PERM[k].max);
             if (k < NPERM_OLD) out.pupg[i][k] = (uint8_t)maxOf(out.pupg[i][k], n);
-            else if(k==14)out.pstart2[i]=(uint8_t)maxOf(out.pstart2[i],n);else {int x=k==17?3:k-15;out.extraUpg[i][x]=(uint8_t)maxOf(out.extraUpg[i][x],n);}
+            else if(k==14)out.pstart2[i]=(uint8_t)maxOf(out.pstart2[i],n);else {int x=k==17?3:k==18?2:k-15;out.extraUpg[i][x]=(uint8_t)maxOf(out.extraUpg[i][x],n);}
         }
         int nm = moveIndex(d.string(d.field(d.field(s, "pstart"), key)));
         if (nm >= 0) out.startMove[i] = (uint16_t)(nm + 1);
@@ -102,9 +102,9 @@ inline bool apply(const Doc& d, Save& out) {
         out.pabil[i] = (uint8_t)(slot + 1);
         arr = d.arr(d.field(d.field(s, "pban"), key));
         if (arr >= 0) {
-            memset(out.pban[i], 0, sizeof out.pban[i]); int count = 0;
-            for (int j = d.first(arr); d.inside(arr, j) && count < 3; j = d.next(j)) {
-                int m = moveIndex(d.string(j)); if (m >= 0) out.pban[i][count++] = (uint16_t)(m + 1);
+            memset(out.pban[i], 0, sizeof out.pban[i]);memset(out.pbanExtra[i],0,sizeof out.pbanExtra[i]); int count = 0;
+            for (int j = d.first(arr); d.inside(arr, j) && count < 5; j = d.next(j)) {
+                int m = moveIndex(d.string(j)); if (m >= 0) savedBan(out,i,count++) = (uint16_t)(m + 1);
             }
         }
     });

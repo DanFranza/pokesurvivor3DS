@@ -10,6 +10,9 @@ int main() {
  char dir[]="/tmp/ps3-save-test-XXXXXX";assert(mkdtemp(dir));std::string path=std::string(dir)+"/save";
  a.magic=SaveIO::MAGIC;a.coins=99123;a.startMove[0]=442;a.startMove2[1000]=399;a.tms[249]=17;a.ptmExtra[1081][1]=1ull<<57;a.mastery[1081]=54321;a.look[1081]=331;a.prestige[1081]=99;a.prestigeHave[1081][2]=15000;a.prestigeTarget[1081]=1081;
  assert(SaveIO::write(path.c_str(),a,false));assert(SaveIO::read(path.c_str(),b)==SaveIO::Loaded);assert(!memcmp(&a,&b,sizeof a));
+ // An older version-2 payload ends before the new append-only event fields.
+ {SaveIO::Header prefix={{'P','S','3','S','A','V','E','2'},2,(uint32_t)offsetof(Save,rocketFlags),SaveIO::crc32(&a,offsetof(Save,rocketFlags)),DEX_N,NTM,0};FILE* oldFile=fopen(path.c_str(),"wb");assert(oldFile);fwrite(&prefix,1,sizeof prefix,oldFile);fwrite(&a,1,prefix.bytes,oldFile);fclose(oldFile);memset(&b,255,sizeof b);assert(SaveIO::read(path.c_str(),b)==SaveIO::Loaded&&b.mastery[1081]==54321&&b.rocketFlags==0&&savedBan(b,1081,4)==0);assert(SaveIO::write(path.c_str(),a,false));}
+ savedBan(a,1081,4)=442;a.rocketFlags=3;a.rocketFor=6;assert(SaveIO::write(path.c_str(),a,false));assert(SaveIO::read(path.c_str(),b)==SaveIO::Loaded&&savedBan(b,1081,4)==442&&b.rocketFlags==3&&b.rocketFor==6);
  a.coins=12345;assert(SaveIO::write(path.c_str(),a,true));assert(SaveIO::read((path+".bak").c_str(),b)==SaveIO::Loaded&&b.coins==99123);
  FILE*f=fopen(path.c_str(),"r+b");assert(f);fseek(f,sizeof(SaveIO::Header)+8,SEEK_SET);fputc(0xff,f);fclose(f);assert(SaveIO::read(path.c_str(),b)==SaveIO::Corrupt);
  assert(SaveIO::read((path+".bak").c_str(),b)==SaveIO::Loaded&&b.startMove[0]==442);

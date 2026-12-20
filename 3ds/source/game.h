@@ -76,7 +76,7 @@ void tileDraw(const TCell& c, float x, float y, float z, const C2D_ImageTint* ti
 #include "save_schema.h"
 enum { SB_BOSS, SB_EVO, SB_RIFT, SB_PULLS, SB_MIS, SB_JUDGE, SB_JBEST };
 extern Save gSave;
-inline bool moveBanned(int di, int m) { for (int k = 0; k < 3; k++) if (gSave.pban[di][k] == m + 1) return true; return false; }
+inline bool moveBanned(int di, int m) { for (int k = 0; k < 5; k++) if (savedBan(gSave,di,k) == m + 1) return true; return false; }
 void saveLoad();
 void saveWrite();
 bool saveReadOnly();
@@ -97,7 +97,7 @@ float permFloat(int id);                        // helper de lectura de niveles
 int permLv(int id);                             // nivel de una mejora del compañero actual (lastChar)
 int permLvOf(int di, int id);
 void permSetLv(int di, int id, int v);
-enum { PU_HP, PU_ATK, PU_SPD, PU_CD, PU_DEF, PU_REGEN, PU_MAGNET, PU_XP, PU_COINS, PU_MOVES, PU_CRIT, PU_REROLL, PU_BAN, PU_START, PU_START2,PU_ITEM2,PU_ITEM3,PU_CRITPOWER };
+enum { PU_HP, PU_ATK, PU_SPD, PU_CD, PU_DEF, PU_REGEN, PU_MAGNET, PU_XP, PU_COINS, PU_MOVES, PU_CRIT, PU_REROLL, PU_BAN, PU_START, PU_START2,PU_ITEM2,PU_ITEM3,PU_CRITPOWER,PU_STARTITEM };
 
 // ---------- Pokémon: naturaleza, habilidad y MT (mons.cpp) ----------
 struct MonStat { float pa, sa, atk, df, sd, spd; };
@@ -122,6 +122,9 @@ extern const int BAG_PRICE[3];
 extern const char* const BAG_NAME[3];
 extern const char* const BAG_DESC[3];
 bool shopBuyItem(int id);
+bool shopBuyHeld(int id);
+#include "item_rules.h"
+void playStarterEquip(int player,int item);
 bool shopBuyTm(int tm);
 
 // ---------- gacha (core.cpp) ----------
@@ -171,7 +174,7 @@ enum { MUS_MENU, MUS_BATTLE, MUS_BOSS, MUS_N };
 enum { SFX_HIT, SFX_KILL, SFX_PICK, SFX_LEVEL, SFX_HURT, SFX_SHOOT, SFX_BOOM, SFX_BOSS, SFX_UI, SFX_GACHA, SFX_RARE, SFX_OVER, SFX_BEAM, SFX_N };
 
 // ---------- mundo (play.cpp) ----------
-enum PlayState { PS_RUN, PS_LEVELUP, PS_OVER, PS_WIN, PS_BOND, PS_ITEM };
+enum PlayState { PS_RUN, PS_LEVELUP, PS_OVER, PS_WIN, PS_BOND, PS_ITEM,PS_CASINO };
 struct MoveInst {
     short id;                                    // índice en MOVES
     u8 lvl, grp;                                 // grp: grupo fusionado (los del mismo grupo se lanzan a la vez)
@@ -198,7 +201,7 @@ void playReset(int charIdx, const int* startMoves, int nStart);
 // ---------- cooperativo local (play.cpp + coop.cpp) ----------
 #include "coop_command.h"
 struct CoopIn { s8 jx, jy; u8 btn; u16 cmd; };    // entrada de un jugador en un paso; cmd: 0x8000|kind<<8|arg (carta) · 0x4000|toma (objeto)
-struct CoopHello { s16 di; u8 shiny, nStart; s16 start[2]; u8 perm[NPERM]; u8 nat; s16 abil; u16 look;u8 prestige,difficulty; };
+struct CoopHello { s16 di; u8 shiny, nStart; s16 start[2]; u8 perm[NPERM]; u8 nat; s16 abil; u16 look;u8 prestige,difficulty,starter,winter; };
 void playResetCoop(int me, const CoopHello* h, u32 seed);
 void playCoopTick(float dt, const CoopIn* in);   // paso fijo (1/30 s), idéntico en las dos consolas
 void playCoopFrame(float dt);                    // efectos visuales (por fotograma)
@@ -267,7 +270,8 @@ u32 weatherColor(int k);
 struct RunStats { float time; int kills, level, bosses, coins, t1, t10, jdowns, candy; bool won; bool eterna,died;int shinies; };
 int skinNum(int di);                               // sprite del Pokémon con su disfraz puesto
 extern const int SKIN_BASE[3];
-bool hwOn();                                      // ¿estamos en Halloween (30-10 al 2-11, hora de la consola)?
+bool hwOn();
+bool winterOn();                                      // ¿estamos en Halloween (30-10 al 2-11, hora de la consola)?
 bool hwCountdown(char* out, int n);               // texto de cuenta atrás para el menú (false = nada que mostrar)
 // objetos equipables (uno por partida)
 int itemCount();

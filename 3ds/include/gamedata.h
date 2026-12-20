@@ -478,6 +478,7 @@ static const MoveDef MOVES[NMOVES] = {
   {"Fiebre Dorada","Una lluvia de monedas de oro cae sobre los enemigos cercanos.",16,10,1,0,{1.3,6.6,0,6,0,0,0,0,40,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0},{{{{3,1,1}},1,"+1 meteoro"},{{{1,0,1.45}},1,"+45% daño"},{{{8,0,1.3}},1,"+30% radio"},{{{3,1,2},{0,0,0.8}},2,"+2 meteoros y -20% recarga"}}},  // make-it-rain
 };
 
+static const char* MOVE_IDS[NMOVES] = {"tackle","quick-attack","swords-dance","nasty-plot","agility","harden","ember","flamethrower","fire-spin","heat-wave","water-gun","bubble","hydro-pump","aqua-ring","vine-whip","razor-leaf","leaf-storm","giga-drain","thunder-shock","discharge","thunderbolt","confusion","psybeam","psychic","sludge","mud-shot","gust","wing-attack","body-slam","hyper-voice","poison-sting","toxic","bulldoze","bug-bite","string-shot","bug-buzz","rock-throw","rock-slide","ice-beam","powder-snow","karate-chop","aura-sphere","lick","shadow-ball","dragon-rage","dragon-dance","fairy-wind","dazzling-gleam","metal-claw","flash-cannon","bite","dark-pulse","night-shade","bonemerang","psycho-cut","spikes","toxic-spikes","hail","meteor-mash","will-o-wisp","substitute","aerial-ace","flame-wheel","bubble-beam","hex","hyper-beam","rapid-spin","flame-charge","whirlpool","seed-bomb","energy-ball","solar-beam","thunder-wave","electro-ball","extrasensory","mist-ball","acid-spray","sand-tomb","magnitude","whirlwind","air-slash","signal-beam","u-turn","rock-tomb","ancient-power","power-gem","ice-shard","freeze-dry","rolling-kick","vacuum-wave","dynamic-punch","shadow-sneak","ominous-wind","dragon-breath","dragon-claw","outrage","draining-kiss","play-rough","disarming-voice","mirror-shot","gyro-ball","sucker-punch","night-slash","blizzard","megahorn","dragon-pulse","scald","hurricane","psyshock","dragon-ascent","psystrike","sacred-fire","origin-pulse","precipice-blades","volt-tackle","diamond-storm","secret-sword","doom-desire","geomancy","mortal-spin","attack-order","relic-song","blue-flare","pyro-ball","glacial-lance","thousand-arrows","aeroblast","moongeist-beam","spirit-shackle","clanging-scales","darkest-lariat","sunsteel-strike","behemoth-blade","sparkling-aria","waterfall","water-pulse","roar-of-time","dark-void","photon-geyser","dynamax-cannon","earthquake","surf","fire-blast","thunder","sunny-day","rain-dance","sandstorm","fire-punch","ice-punch","thunder-punch","drain-punch","x-scissor","crunch","extreme-speed","acrobatics","sludge-bomb","moonblast","lava-plume","silver-wind","stone-edge","protect","rest","reflect","light-screen","double-team","explosion","shadow-force","judgment","glaciate","seed-flare","snipe-shot","plasma-fists","flower-trick","meteor-assault","malignant-chain","stone-axe","aqua-jet","aqua-tail","liquidation","crabhammer","razor-shell","wave-crash","flip-turn","dive","muddy-water","brine","hydro-cannon","water-spout","soak","facade","double-edge","slash","giga-impact","bide","swift","tri-attack","boomburst","echoed-voice","uproar","hidden-power","belly-drum","flare-blitz","fire-fang","blaze-kick","heat-crash","temper-flare","overheat","inferno","eruption","incinerate","fire-pledge","mystical-fire","leaf-blade","wood-hammer","power-whip","bullet-seed","horn-leech","grassy-glide","mega-drain","leaf-tornado","magical-leaf","petal-dance","leech-seed","grassy-terrain","synthesis","growth","spark","wild-charge","thunder-fang","nuzzle","supercell-slam","volt-switch","charge-beam","electroweb","shock-wave","parabolic-charge","zap-cannon","electric-terrain","charge","zen-headbutt","psychic-fangs","heart-stamp","stored-power","future-sight","dream-eater","expanding-force","hypnosis","trick-room","miracle-eye","poison-jab","cross-poison","poison-fang","poison-tail","gunk-shot","venoshock","acid","smog","sludge-wave","belch","poison-gas","acid-armor","poison-powder","dig","drill-run","stomping-tantrum","high-horsepower","bone-rush","earth-power","mud-slap","mud-bomb","scorching-sands","mud-sport","shore-up","sand-attack","peck","drill-peck","fly","brave-bird","sky-attack","dual-wingbeat","pluck","air-cutter","feather-dance","tailwind","roost","fury-cutter","leech-life","pin-missile","lunge","pounce","fell-stinger","struggle-bug","infestation","pollen-puff","sticky-web","quiver-dance","rollout","rock-blast","smack-down","head-smash","meteor-beam","stealth-rock","rock-polish","ice-fang","icicle-crash","icicle-spear","avalanche","ice-spinner","ice-ball","triple-axel","aurora-beam","icy-wind","frost-breath","sheer-cold","mist","aurora-veil","close-combat","mach-punch","focus-punch","power-up-punch","counter","reversal","brick-break","high-jump-kick","cross-chop","focus-blast","detect","shadow-claw","shadow-punch","phantom-force","astonish","poltergeist","confuse-ray","curse","destiny-bond","grudge","spite","dragon-tail","dragon-rush","dual-chop","breaking-swipe","scale-shot","twister","draco-meteor","dragon-cheer","alluring-voice","misty-explosion","sweet-kiss","fairy-lock","misty-terrain","moonlight","charm","iron-head","bullet-punch","iron-tail","steel-wing","smart-strike","heavy-slam","metal-burst","magnet-bomb","steel-roller","steel-beam","metal-sound","iron-defense","knock-off","pursuit","throat-chop","payback","assurance","foul-play","thief","snarl","memento","torment","parting-shot","taunt","luster-purge","psycho-boost","spacial-rend","magma-storm","crush-grip","lunar-blessing","tail-glow","v-create","sacred-sword","bleakwind-storm","wildbolt-storm","sandsear-storm","springtide-storm","bolt-strike","techno-blast","oblivion-wing","hyperspace-hole","steam-eruption","multi-attack","natures-madness","fleur-cannon","spectral-thief","double-iron-bash","behemoth-bash","wicked-blow","jungle-healing","thunder-cage","dragon-energy","ruination","collision-course","electro-drift","ivy-cudgel","tera-starstorm","mystical-power","pay-day","water-shuriken","spiky-shield","drum-beating","torch-song","aqua-step","night-daze","fiery-dance","kings-shield","accelerock","trop-kick","shell-trap","overdrive","spirit-break","no-retreat","aura-wheel","dragon-darts","bolt-beak","fishious-rend","headlong-rush","dire-claw","double-shock","population-bomb","salt-cure","armor-cannon","bitter-blade","gigaton-hammer","jet-punch","rage-fist","kowtow-cleave","glaive-rush","make-it-rain"};
 static const short MOVE_ONLY[NMOVES][3] = {{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{384,0,0},{150,0,0},{244,250,0},{382,0,0},{383,0,0},{172,25,26},{719,0,0},{647,0,0},{385,0,0},{716,0,0},{970,0,0},{416,0,0},{648,0,0},{643,0,0},{815,0,0},{898,0,0},{718,0,0},{249,0,0},{792,0,0},{724,0,0},{784,0,0},{727,0,0},{791,0,0},{888,0,0},{730,0,0},{0,0,0},{0,0,0},{483,0,0},{491,0,0},{800,0,0},{890,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{487,0,0},{493,0,0},{646,0,0},{492,0,0},{818,0,0},{807,0,0},{908,0,0},{865,0,0},{1025,0,0},{900,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{0,0,0},{381,0,0},{386,0,0},{484,0,0},{485,0,0},{486,0,0},{488,0,0},{489,490,0},{494,0,0},{638,639,640},{641,0,0},{642,0,0},{645,0,0},{905,0,0},{644,0,0},{649,0,0},{717,0,0},{720,0,0},{721,0,0},{773,0,0},{785,786,787},{801,0,0},{802,0,0},{809,0,0},{889,0,0},{892,0,0},{893,0,0},{894,0,0},{895,0,0},{1001,1002,1003},{1007,0,0},{1008,0,0},{1017,0,0},{1024,0,0},{480,481,482},{52,53,0},{658,0,0},{652,0,0},{812,0,0},{911,0,0},{914,0,0},{571,0,0},{637,0,0},{681,0,0},{745,0,0},{763,0,0},{776,0,0},{849,0,0},{861,0,0},{870,0,0},{877,0,0},{887,0,0},{880,881,0},{882,883,0},{901,0,0},{903,0,0},{923,0,0},{925,0,0},{934,0,0},{936,0,0},{937,0,0},{959,0,0},{964,0,0},{979,0,0},{983,0,0},{998,0,0},{1000,0,0}};
 static const short EVO_NEED[NMOVES] = {0,2,-1,-1,-1,-1,1,3,5,0,1,2,1,-1,1,3,5,0,1,4,3,3,1,6,1,1,2,1,1,3,2,5,1,1,3,5,1,3,1,2,1,3,1,3,1,-1,1,5,1,4,1,2,5,1,3,1,5,3,1,3,4,2,2,1,6,1,2,2,5,1,5,3,1,2,4,3,5,0,1,2,3,1,5,0,4,1,3,1,2,4,1,3,6,1,1,0,5,1,4,1,4,1,2,3,1,1,1,2,1,2,3,1,0,1,-1,4,1,6,-1,-1,-1,3,1,-1,1,4,2,3,-1,-1,-1,1,1,-1,1,3,3,4,3,0,1,2,1,3,-1,-1,-1,1,2,3,5,3,1,2,2,5,3,5,4,2,-1,-1,-1,-1,-1,0,2,3,0,5,-1,2,-1,-1,5,-1,2,1,1,1,3,0,2,4,2,3,1,0,-1,0,0,1,1,4,2,3,1,3,5,6,-1,0,1,2,4,1,1,5,0,3,6,3,1,0,1,3,5,2,5,6,3,2,4,-1,-1,-1,2,0,1,3,1,2,3,4,6,5,1,-1,-1,1,3,2,7,6,5,0,4,-1,-1,1,3,2,1,0,6,3,5,2,0,-1,-1,-1,4,2,0,1,3,1,2,1,3,4,-1,-1,2,1,4,0,1,3,5,3,-1,-1,-1,3,5,2,1,4,1,0,6,5,-1,-1,2,3,1,0,6,4,-1,1,1,3,4,2,0,2,6,2,3,0,-1,-1,1,2,1,3,4,0,1,2,3,6,-1,3,2,4,0,1,6,0,4,5,-1,4,0,3,1,2,6,1,-1,3,0,6,5,-1,-1,-1,1,2,1,4,3,0,4,6,2,0,-1,-1,1,2,3,4,1,6,5,3,0,2,2,-1,3,1,3,5,0,-1,-1,1,1,2,3,1,4,1,3,5,6,0,1,6,1,2,1,4,1,-1,3,0,3,1,2,1,6,3,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1};
 static const char* EVO_NAME[NMOVES] = {"Placaje +","Ataque Rápido +","","","","","Ascuas +","Lanzallamas +","Giro Fuego +","Onda Ígnea +","Pistola Agua +","Burbuja +","Hidrobomba +","","Látigo Cepa +","Hoja Afilada +","Tormenta Floral +","Hierba Lazo +","Impactrueno +","Chispazo +","Rayo +","Confusión +","Psicorrayo +","Psíquico +","Residuos +","Disparo Lodo +","Tornado +","Ataque Ala +","Golpe Cuerpo +","Vozarrón +","Picotazo Veneno +","Tóxico +","Terratemblor +","Picadura +","Disparo Demora +","Zumbido +","Lanzarrocas +","Avalancha +","Rayo Hielo +","Nieve Polvo +","Golpe Kárate +","Esfera Aural +","Lengüetazo +","Bola Sombra +","Furia Dragón +","","Viento Feérico +","Brillo Mágico +","Garra Metal +","Foco Resplandor +","Mordisco +","Pulso Umbrío +","Tinieblas +","Huesomerang +","Psicocorte +","Púas +","Púas Tóxicas +","Granizo +","Puño Meteoro +","Fuego Fatuo +","Sustituto +","Golpe Aéreo +","Rueda Fuego +","Rayo Burbuja +","Infortunio +","Hiperrayo +","Giro Rápido +","Nitrocarga +","Torbellino +","Bomba Germen +","Energibola +","Rayo Solar +","Onda Trueno +","Bola Voltio +","Paranormal +","Bola Neblina +","Bomba Ácida +","Bucle Arena +","Magnitud +","Remolino +","Tajo Aéreo +","Rayo Señal +","Ida y Vuelta +","Tumba Rocas +","Poder Pasado +","Joya de Luz +","Canto Helado +","Liofilización +","Patada Giro +","Onda Vacío +","Puño Dinámico +","Sombra Vil +","Viento Aciago +","Dragoaliento +","Garra Dragón +","Enfado +","Beso Drenaje +","Carantoña +","Voz Cautivadora +","Disparo Espejo +","Giro Bola +","Golpe Bajo +","Tajo Umbrío +","Ventisca +","Megacuerno +","Pulso Dragón +","Escaldar +","Vendaval +","Psicocarga +","Ascenso Draco +","Onda Mental +","Fuego Sagrado +","Pulso Primigenio +","Filo del Abismo +","","Tormenta de Diamantes +","Sable Místico +","Deseo Oculto +","","","","Canto Arcaico +","Llama Azul +","","Lanza Glacial +","Mil Flechas +","Aerochorro +","Rayo Umbrío +","","","","Meteoimpacto +","Tajo Supremo +","","Cascada +","Hidropulso +","Distorsión +","Brecha Negra +","Géiser Fotónico +","Cañón Dinamax +","Terremoto +","Surf +","Llamarada +","Trueno +","","","","Puño Fuego +","Puño Hielo +","Puño Trueno +","Puño Drenaje +","Tijera X +","Triturar +","Velocidad Extrema +","Acróbata +","Bomba Lodo +","Fuerza Lunar +","Ola-Lava +","Viento Plata +","Roca Afilada +","","","","","","Explosión +","Golpe Umbrío +","Sentencia +","Mundo Gélido +","Fulgor Semilla +","","Puños Plasma +","","","Cadena Virulenta +","","Acua Jet +","Acua Cola +","Hidroariete +","Martillazo +","Concha Filo +","Envite Acuático +","Viraje +","Buceo +","Agua Lodosa +","Salmuera +","Hidrocañón +","Salpicar +","","Imagen +","Doble Filo +","Cuchillada +","Gigaimpacto +","Venganza +","Rapidez +","Triataque +","Estruendo +","Eco Voz +","Alboroto +","Poder Oculto +","","Envite Ígneo +","Colmillo Ígneo +","Patada Ígnea +","Golpe Calor +","Cólera Ardiente +","Sofoco +","Infierno +","Estallido +","Calcinación +","Voto Fuego +","Llama Embrujada +","Hoja Aguda +","Mazazo +","Latigazo +","Semilladora +","Asta Drenaje +","Fitoimpulso +","Megaagotar +","Ciclón de Hojas +","Hoja Mágica +","Danza Pétalo +","Drenadoras +","","","","Chispa +","Voltio Cruel +","Colmillo Rayo +","Moflete Estático +","Plancha Voltaica +","Voltiocambio +","Rayo Carga +","Electrotela +","Onda Voltio +","Carga Parábola +","Electrocañón +","","","Cabezazo Zen +","Psicocolmillo +","Arrumaco +","Poder Reserva +","Premonición +","Comesueños +","Vasta Fuerza +","Hipnosis +","","","Puya Nociva +","Veneno X +","Colmillo Veneno +","Cola Veneno +","Lanzamugre +","Carga Tóxica +","Ácido +","Polución +","Onda Tóxica +","Eructo +","","","","Excavar +","Taladradora +","Pataleta +","Fuerza Equina +","Ataque Óseo +","Tierra Viva +","Bofetón Lodo +","Bomba Fango +","Arenas Ardientes +","Chapoteo Lodo +","","","Picotazo +","Pico Taladro +","Vuelo +","Pájaro Osado +","Ataque Aéreo +","Ala Bis +","Picoteo +","Aire Afilado +","","","","Corte Furia +","Chupavidas +","Pin Misil +","Plancha +","Brinco +","Aguijón Letal +","Estoicismo +","Acoso +","Bola de Polen +","","","Rodar +","Pedrada +","Antiaéreo +","Testarazo +","Rayo Meteórico +","Trampa Rocas +","","Colmillo Hielo +","Chuzos +","Carámbano +","Alud +","Pirueta Helada +","Bola Hielo +","Triple Axel +","Rayo Aurora +","Viento Hielo +","Vaho Gélido +","Frío Polar +","","","A Bocajarro +","Ultrapuño +","Puño Certero +","Puño Incremento +","Contraataque +","Inversión +","Demolición +","Patada Salto Alta +","Tajo Cruzado +","Onda Certera +","","Garra Umbría +","Puño Sombra +","Golpe Fantasma +","Impresionar +","Poltergeist +","Rayo Confuso +","Maldición +","Mismo Destino +","Rabia +","","Cola Dragón +","Carga Dragón +","Golpe Bis +","Vasto Impacto +","Ráfaga Escamas +","Ciclón +","Cometa Draco +","","Voz Seductora +","Bruma Explosiva +","Beso Dulce +","Cerrojo Feérico +","","","","Cabeza de Hierro +","Puño Bala +","Cola Férrea +","Ala de Acero +","Cuerno Certero +","Cuerpo Pesado +","Represión Metal +","Bomba Imán +","Allanador Férreo +","Metaláser +","","","Desarme +","Persecución +","Golpe Mordaza +","Vendetta +","Buena Baza +","Juego Sucio +","Ladrón +","Alarido +","Legado +","Tormento +","Última Palabra +","","Resplandor +","Psicoataque +","Corte Vacío +","Lluvia Ígnea +","Agarrón +","","","V de Fuego +","Espada Santa +","Vendaval Gélido +","Electormenta +","Simún de Arena +","Ciclón Primavera +","Ataque Fulgor +","Tecno Shock +","Ala Mortífera +","Paso Dimensional +","Chorro de Vapor +","Multiataque +","Furia Natural +","Cañón Floral +","Robasombra +","Ferropuño Doble +","Embate Supremo +","Golpe Oscuro +","","Electrojaula +","Dracoenergía +","Calamidad +","Nitrochoque +","Electroderrape +","Garrote Liana +","Teraclúster +","Poder Místico +","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","","",""};
@@ -2186,9 +2187,9 @@ static const QuizQ QUIZ[NQUIZ] = {{"¡Hay una pelea en mitad del pueblo! ¿Qué 
 static const char* ITEM_NAMES[NITEMS] = {"Restos","Cinta Elección","Garra Rápida","Banda Focus","Cascabel Concha","Moneda Amuleto","Huevo Suerte","Vidasfera","Pañuelo Elección","Casco Dentado","Chaleco Asalto"};
 static const char* ITEM_DESCS[NITEMS] = {"Recuperas un 1,5% de tu vida por segundo.","+40% de daño, pero no puedes cambiar de movimiento.","-20% de recarga en todos tus movimientos.","Un golpe que te dejaría KO te deja con 1 de vida (cada 60 s).","Recuperas vida con el daño que haces.","+50% de Pokémonedas al acabar la run.","+30% de experiencia.","+30% de daño, pero cada ataque te quita un poco de vida.","+35% de velocidad.","Los que te golpean cuerpo a cuerpo reciben daño.","+20% de reducción de daño recibido."};
 struct PermUp { const char* name; const char* unit; unsigned char max; float base, grow; };
-#define NPERM 18
-static const PermUp PERM[NPERM] = {{"Vitalidad","+8 vida",10,60,1.35},{"Fuerza","+4% daño",10,80,1.38},{"Zancada","+3% velocidad",8,70,1.4},{"Reflejos","-3% recarga",8,90,1.42},{"Coraza","+2% defensa",8,80,1.4},{"Síntesis","+0.2 vida/s",5,120,1.5},{"Imán","+12% recogida",6,50,1.4},{"Sabiduría","+5% experiencia",8,100,1.42},{"Fortuna","+8% Pokémonedas",8,120,1.45},{"Repertorio","Empiezas con 2 movimientos",1,1500,1},{"Golpe Crítico","+3% de críticos (x1,5 de daño)",10,90,1.4},{"Cambio de cartas","+1 cambio de cartas de nivel por run",5,150,1.6},{"Veto","Bloquea 1 movimiento: no te sale en las cartas",3,300,1.9},{"Movimiento inicial","Eliges con qué ataque empiezas la partida",1,400,1},{"Segundo movimiento inicial","Eliges el segundo ataque con el que empiezas (necesita Repertorio)",1,400,1},{"Segundo objeto","Puedes llevar 2 objetos a la vez",1,1500,1},{"Tercer objeto","Puedes llevar 3 objetos a la vez",1,3000,1},{"Crítico Potente","+5% de daño de los críticos",10,90,1.4}};
-static const char* PERM_IDS[NPERM] = {"hp","atk","spd","cd","def","regen","magnet","xp","coins","moves","crit","reroll","ban","start","start2","item2","item3","critdmg"};
+#define NPERM 19
+static const PermUp PERM[NPERM] = {{"Vitalidad","+3 vida",10,60,1.35},{"Fuerza","+1,5% daño",10,80,1.38},{"Zancada","+1,5% velocidad",8,70,1.4},{"Reflejos","-1% recarga",8,90,1.42},{"Coraza","+0,75% defensa",8,80,1.4},{"Síntesis","+0,1 vida/s",5,120,1.5},{"Imán","+12% recogida",6,50,1.4},{"Sabiduría","+2% experiencia",8,100,1.42},{"Fortuna","+8% Pokémonedas",8,120,1.45},{"Repertorio","Empiezas con 2 movimientos",1,1500,1},{"Golpe Crítico","+1% de críticos (x1,5 de daño)",10,90,1.4},{"Cambio de cartas","+1 cambio de cartas de nivel por run",5,150,1.6},{"Veto","Bloquea 1 movimiento: no te sale en las cartas",5,300,1.9},{"Movimiento inicial","Eliges con qué ataque empiezas la partida",1,400,1},{"Segundo movimiento inicial","Eliges el segundo ataque con el que empiezas (necesita Repertorio)",1,400,1},{"Segundo objeto","Puedes llevar 2 objetos a la vez en la partida",1,1500,1},{"Tercer objeto","Mejora legendaria: puedes llevar 3 objetos a la vez",1,3000,1},{"Crítico Potente","+5% de daño de los críticos",10,90,1.4},{"Objeto inicial","Empiezas con el objeto que elijas (se gasta uno)",1,400,1}};
+static const char* PERM_IDS[NPERM] = {"hp","atk","spd","cd","def","regen","magnet","xp","coins","moves","crit","reroll","ban","start","start2","item2","item3","critdmg","startitem"};
 
 // nombres: [es, en, fr, it, zh-Hans, zh-Hant]
 enum { NS_PA, NS_SA, NS_DF, NS_SD, NS_SPD };
@@ -2221,283 +2222,284 @@ static const NatureE NATURES[NNAT] = {
   {{"Grosera","Sassy","Malpoli","Vivace","自大","自大"},3,4},
   {{"Seria","Serious","Sérieux","Seria","认真","認真"},-1,-1},
 };
+enum { AX_NONE=0,AX_TECHNICIAN=1,AX_HUSTLE=2,AX_SHEER_FORCE=3,AX_SERENE_GRACE=4,AX_IRON_FIST=5,AX_STRONG_JAW=6,AX_MEGA_LAUNCHER=7,AX_SHARPNESS=8,AX_PUNK_ROCK=9,AX_TINTED_LENS=10,AX_SCRAPPY=11,AX_SAND_FORCE=12,AX_SOLAR_POWER=13,AX_SPEED_BOOST=14,AX_SLOW_START=15,AX_ZEN_MODE=16,AX_STANCE_CHANGE=17,AX_IMPOSTER=18,AX_GLUTTONY=19,AX_HARVEST=20,AX_INFILTRATOR=21,AX_WEAK_ARMOR=22,AX_STEADFAST=23,AX_RATTLED=24,AX_HYDRATION=25,AX_SHED_SKIN=26,AX_LEAF_GUARD=27,AX_RIVALRY=28,AX_PRANKSTER=29,AX_UNBURDEN=30,AX_DEFIANT=31,AX_COMPETITIVE=32,AX_PICKPOCKET=33,AX_KLUTZ=34,AX_CONTRARY=35,AX_QUICK_FEET=36,AX_MAGIC_BOUNCE=37,AX_STENCH=38,AX_ANGER_POINT=39,AX_AFTERMATH=40,AX_MOODY=41,AX_TANGLED_FEET=42,AX_SKILL_LINK=43,AX_STAMINA=44,AX_STATIC=45,AX_FLAME_BODY=46,AX_POISON_POINT=47,AX_CUTE_CHARM=48,AX_EFFECT_SPORE=49,AX_ROUGH_SKIN=50,AX_IRON_BARBS=51,AX_SYNCHRONIZE=52,AX_CURSED_BODY=53,AX_POISON_TOUCH=54,AX_MAGIC_GUARD=55,AX_LEVITATE=56,AX_WATER_VEIL=57,AX_DAMP=58,AX_STEADY=59 };
 
 enum { AO_OUT_TYPE=0,AO_OUT_PINCH=1,AO_OUT_CAT=2,AO_OUT_ALL=3,AO_OUT_HALFCAT=4,AO_OUT_STAB=5,AO_OUT_KIND=6,AO_OUT_BOSS=7,AO_OUT_ELOW=8,AO_OUT_ETYPE=9,AO_OUT_WX=10,AO_OUT_DEFEAT=11,AO_OUT_HIGH=12,AO_IN_ALL=13,AO_IN_TYPE=14,AO_IN_CAT=15,AO_IN_FULL=16,AO_IN_SE=17,AO_IN_WONDER=18,AO_ABSORB=19,AO_SPEED=20,AO_SPEED_WX=21,AO_REGEN=22,AO_REGEN_WX=23,AO_CRIT=24,AO_CRITMUL=25,AO_MAGNET=26,AO_COINS=27,AO_DODGE=28,AO_DODGE_WX=29,AO_CD=30,AO_HP=31,AO_SUMMON=32,AO_MOXIE=33,AO_STURDY=34 };
 struct AbTerm { unsigned char op; signed char a; float k; };
-struct AbilE { const char* n[6]; const char* desc; unsigned char nt, plus; AbTerm t[3]; };
+struct AbilE { const char* n[6]; const char* desc; unsigned char nt, plus; AbTerm t[3]; unsigned char ext; };
 #define NABIL 271
 static const AbilE ABIL[NABIL] = {
-  {{"Adaptable","Adaptability","Adaptabilité","Adattabilità","适应力","適應力"},"+25 % de daño con los movimientos de sus tipos.",1,0,{{5,0,1.25}}},  // adaptability
-  {{"Detonación","Aftermath","Boom Final","Scoppio","引爆","引爆"},"",0,0,{}},  // aftermath
-  {{"Bucle Aire","Air Lock","Air Lock","Riparo","气闸","氣閘"},"",0,0,{}},  // air-lock
-  {{"Cálculo Final","Analytic","Analyste","Ponderazione","分析","分析"},"+15 % de daño a enemigos con menos de la mitad de vida.",1,1,{{8,0,1.15}}},  // analytic
-  {{"Irascible","Anger Point","Colérique","Grancollera","愤怒穴位","憤怒穴位"},"",0,0,{}},  // anger-point
-  {{"Anticipación","Anticipation","Anticipation","Presagio","危险预知","危險預知"},"Presiente el peligro: esquiva el 6 % de los golpes.",1,1,{{28,0,0.06}}},  // anticipation
-  {{"Trampa Arena","Arena Trap","Piège Sable","Trappoarena","沙穴","沙穴"},"",0,0,{}},  // arena-trap
-  {{"Cola Armadura","Armor Tail","Armure Caudale","Codarmatura","尾甲","尾甲"},"",0,0,{}},  // armor-tail
-  {{"Velo Aroma","Aroma Veil","Aroma-Voile","Aromavelo","芳香幕","芳香幕"},"",0,0,{}},  // aroma-veil
-  {{"Rompeaura","Aura Break","Aura Inversée","Frangiaura","气场破坏","氣場破壞"},"",0,0,{}},  // aura-break
-  {{"Mal Sueño","Bad Dreams","Mauvais Rêve","Sogniamari","梦魇","夢魘"},"",0,0,{}},  // bad-dreams
-  {{"Recogebolas","Ball Fetch","Ramasse Ball","Raccattapalle","捡球","撿球"},"",0,0,{}},  // ball-fetch
-  {{"Batería","Battery","Batterie","Batteria","蓄电池","蓄電池"},"",0,0,{}},  // battery
-  {{"Armadura Batalla","Battle Armor","Armurbaston","Lottascudo","战斗盔甲","戰鬥盔甲"},"Recibe un 8 % menos de daño.",1,0,{{13,0,0.92}}},  // battle-armor
-  {{"Abalorio Debacle","Beads of Ruin","Perles du Fléau","Monile Nefasto","灾祸之玉","災禍之玉"},"",0,0,{}},  // beads-of-ruin
-  {{"Ultraimpulso","Beast Boost","Boost Chimère","Ultraboost","异兽提升","異獸提升"},"Cada enemigo derrotado le da +0,5 % de daño (hasta +15 %).",1,0,{{33,0,0.005}}},  // beast-boost
-  {{"Cólera","Berserk","Folle Furie","Furore","怒火冲天","怒火沖天"},"",0,0,{}},  // berserk
-  {{"Sacapecho","Big Pecks","Cœur de Coq","Pettinfuori","健壮胸肌","健壯胸肌"},"Recibe un 8 % menos de daño físico.",1,1,{{15,0,0.92}}},  // big-pecks
-  {{"Mar Llamas","Blaze","Brasier","Aiutofuoco","猛火","猛火"},"+35 % de daño de tipo Fuego con poca vida (menos de 1/3).",1,0,{{1,1,1.35}}},  // blaze
-  {{"Antibalas","Bulletproof","Pare-Balles","Antiproiettile","防弹","防彈"},"Recibe un 15 % menos de daño especial.",1,1,{{15,1,0.85}}},  // bulletproof
-  {{"Carrillo","Cheek Pouch","Bajoues","Guancegonfie","颊囊","頰囊"},"",0,0,{}},  // cheek-pouch
-  {{"Relincho Blanco","Chilling Neigh","Blanche Ruade","Nitrito Bianco","苍白嘶鸣","蒼白嘶鳴"},"Cada enemigo derrotado le da +0,5 % de daño (hasta +15 %).",1,0,{{33,0,0.005}}},  // chilling-neigh
-  {{"Clorofila","Chlorophyll","Chlorophylle","Clorofilla","叶绿素","葉綠素"},"+50 % de velocidad con sol.",1,0,{{21,1,1.5}}},  // chlorophyll
-  {{"Cuerpo Puro","Clear Body","Corps Sain","Corpochiaro","恒净之躯","恆淨之軀"},"",0,0,{}},  // clear-body
-  {{"Aclimatación","Cloud Nine","Ciel Gris","Antimeteo","无关天气","無關天氣"},"",0,0,{}},  // cloud-nine
-  {{"Cambio Color","Color Change","Homochromie","Cambiacolore","变色","變色"},"",0,0,{}},  // color-change
-  {{"Letargo Perenne","Comatose","Hypersommeil","Sonno Assoluto","绝对睡眠","絕對睡眠"},"",0,0,{}},  // comatose
-  {{"Comandar","Commander","Commandant","Torre di Comando","发号施令","發號施令"},"",0,0,{}},  // commander
-  {{"Tenacidad","Competitive","Battant","Tenacia","好胜","好勝"},"",0,0,{}},  // competitive
-  {{"Ojo Compuesto","Compound Eyes","Œil Composé","Insettocchi","复眼","複眼"},"+6 % de probabilidad de golpe crítico.",1,0,{{24,0,0.06}}},  // compound-eyes
-  {{"Respondón","Contrary","Contestation","Inversione","唱反调","唱反調"},"",0,0,{}},  // contrary
-  {{"Corrosión","Corrosion","Corrosion","Corrosione","腐蚀","腐蝕"},"",0,0,{}},  // corrosion
-  {{"Pelusa","Cotton Down","Effilochage","Lanugine","棉絮","棉絮"},"",0,0,{}},  // cotton-down
-  {{"Rumia","Cud Chew","Ruminant","Ruminante","反刍","反芻"},"",0,0,{}},  // cud-chew
-  {{"Cuerpo Maldito","Cursed Body","Corps Maudit","Corpofunesto","诅咒之躯","詛咒之軀"},"",0,0,{}},  // cursed-body
-  {{"Gran Encanto","Cute Charm","Joli Sourire","Incantevole","迷人之躯","迷人之軀"},"",0,0,{}},  // cute-charm
-  {{"Humedad","Damp","Moiteur","Umidità","湿气","濕氣"},"",0,0,{}},  // damp
-  {{"Pareja de Baile","Dancer","Danseuse","Sincrodanza","舞者","舞者"},"",0,0,{}},  // dancer
-  {{"Aura Oscura","Dark Aura","Aura Ténébreuse","Auratetra","暗黑气场","暗黑氣場"},"",0,0,{}},  // dark-aura
-  {{"Escudo Recio","Dauntless Shield","Égide Inflexible","Scudo Saldo","不屈之盾","不屈之盾"},"",0,0,{}},  // dauntless-shield
-  {{"Cuerpo Vívido","Dazzling","Corps Coloré","Corposgargiante","鲜艳之躯","鮮艷之軀"},"",0,0,{}},  // dazzling
-  {{"Flaqueza","Defeatist","Défaitiste","Sconforto","软弱","軟弱"},"Cañón de cristal: +15 % de daño con más de la mitad de vida; con menos, −25 %.",1,0,{{11,0,1}}},  // defeatist
-  {{"Competitivo","Defiant","Acharné","Agonismo","不服输","不服輸"},"",0,0,{}},  // defiant
-  {{"Disfraz","Disguise","Fantômasque","Fantasmanto","画皮","畫皮"},"",0,0,{}},  // disguise
-  {{"Descarga","Download","Télécharge","Download","下载","下載"},"",0,0,{}},  // download
-  {{"Mandíbula Dragón","Dragon’s Maw","Dent de Dragon","Dragomascelle","龙颚","龍顎"},"+20 % de daño con movimientos de tipo Dragón.",1,0,{{0,14,1.2}}},  // dragons-maw
-  {{"Llovizna","Drizzle","Crachin","Piovischio","降雨","降雨"},"Pone lluvia al empezar la partida y cada 3 minutos.",1,0,{{32,2,0}}},  // drizzle
-  {{"Sequía","Drought","Sécheresse","Siccità","日照","日照"},"Pone sol al empezar la partida y cada 3 minutos.",1,0,{{32,1,0}}},  // drought
-  {{"Piel Seca","Dry Skin","Peau Sèche","Pellearsa","干燥皮肤","乾燥皮膚"},"El Agua le cura y con lluvia recupera vida, pero el Fuego le hace un 25 % más.",3,0,{{19,2,0},{14,1,1.25},{23,2,0.012}}},  // dry-skin
-  {{"Madrugar","Early Bird","Matinal","Sveglialampo","早起","早起"},"",0,0,{}},  // early-bird
-  {{"Geofagia","Earth Eater","Absorbe-Terre","Mangiaterra","食土","食土"},"Los ataques de tipo Tierra no le hacen daño: le curan un poco.",1,0,{{19,8,0}}},  // earth-eater
-  {{"Efecto Espora","Effect Spore","Pose Spore","Spargispora","孢子","孢子"},"",0,0,{}},  // effect-spore
-  {{"Electrogénesis","Electric Surge","Créa-Élec","Elettrogenesi","电气制造者","電氣製造者"},"",0,0,{}},  // electric-surge
-  {{"Dinamo","Electromorphosis","Grecharge","Convertivolt","电力转换","電力轉換"},"",0,0,{}},  // electromorphosis
-  {{"Retirada","Emergency Exit","Repli Tactique","Passoindietro","危险回避","危險迴避"},"",0,0,{}},  // emergency-exit
-  {{"Aura Feérica","Fairy Aura","Aura Féérique","Aurafolletto","妖精气场","妖精氣場"},"",0,0,{}},  // fairy-aura
-  {{"Filtro","Filter","Filtre","Filtro","过滤","過濾"},"Los ataques muy eficaces le hacen un 25 % menos.",1,0,{{17,0,0.75}}},  // filter
-  {{"Cuerpo Llama","Flame Body","Corps Ardent","Corpodifuoco","火焰之躯","火焰之軀"},"",0,0,{}},  // flame-body
-  {{"Ímpetu Ardiente","Flare Boost","Rage Brûlure","Bruciaimpeto","受热激升","受熱激升"},"",0,0,{}},  // flare-boost
-  {{"Absorbe Fuego","Flash Fire","Torche","Fuocardore","引火","引火"},"Los ataques de tipo Fuego no le hacen daño: le curan un poco.",1,0,{{19,1,0}}},  // flash-fire
-  {{"Don Floral","Flower Gift","Don Floral","Regalfiore","花之礼","花之禮"},"",0,0,{}},  // flower-gift
-  {{"Velo Flor","Flower Veil","Flora-Voile","Fiorvelo","花幕","花幕"},"",0,0,{}},  // flower-veil
-  {{"Peluche","Fluffy","Boule de Poils","Morbidone","毛茸茸","毛茸茸"},"Recibe un 30 % menos de daño físico.",1,0,{{15,0,0.7}}},  // fluffy
-  {{"Predicción","Forecast","Météo","Previsioni","阴晴不定","陰晴不定"},"",0,0,{}},  // forecast
-  {{"Alerta","Forewarn","Prédiction","Premonizione","预知梦","預知夢"},"Presiente el peligro: esquiva el 6 % de los golpes.",1,1,{{28,0,0.06}}},  // forewarn
-  {{"Compiescolta","Friend Guard","Garde-Ami","Amicoscudo","友情防守","友情防守"},"Recibe un 6 % menos de daño.",1,1,{{13,0,0.94}}},  // friend-guard
-  {{"Cacheo","Frisk","Fouille","Indagine","察觉","察覺"},"Atrae los objetos desde más lejos (+20 % de imán).",1,1,{{26,0,1.2}}},  // frisk
-  {{"Guardia Metálica","Full Metal Body","Métallo-Garde","Metalprotezione","金属防护","金屬防護"},"",0,0,{}},  // full-metal-body
-  {{"Pelaje Recio","Fur Coat","Toison Épaisse","Foltopelo","毛皮大衣","毛皮大衣"},"Recibe un 40 % menos de daño físico.",1,0,{{15,0,0.6}}},  // fur-coat
-  {{"Alas Vendaval","Gale Wings","Ailes Bourrasque","Aliraffica","疾风之翼","疾風之翼"},"",0,0,{}},  // gale-wings
-  {{"Gula","Gluttony","Gloutonnerie","Voracità","贪吃鬼","貪吃鬼"},"",0,0,{}},  // gluttony
-  {{"Cuerpo Áureo","Good as Gold","Corps en Or","Corpo Aureo","黄金之躯","黃金之軀"},"",0,0,{}},  // good-as-gold
-  {{"Baba","Gooey","Poisseux","Viscosità","黏滑","黏滑"},"",0,0,{}},  // gooey
-  {{"Manto Frondoso","Grass Pelt","Toison Herbue","Peloderba","草之毛皮","草之毛皮"},"",0,0,{}},  // grass-pelt
-  {{"Herbogénesis","Grassy Surge","Créa-Herbe","Erbogenesi","青草制造者","青草製造者"},"",0,0,{}},  // grassy-surge
-  {{"Relincho Negro","Grim Neigh","Sombre Ruade","Nitrito Nero","漆黑嘶鸣","漆黑嘶鳴"},"Cada enemigo derrotado le da +0,5 % de daño (hasta +15 %).",1,0,{{33,0,0.005}}},  // grim-neigh
-  {{"Tragamisil","Gulp Missile","Dégobage","Inghiottimissile","一口导弹","一口飛彈"},"",0,0,{}},  // gulp-missile
-  {{"Agallas","Guts","Cran","Dentistretti","毅力","毅力"},"+30 % de daño físico con menos de la mitad de vida.",1,0,{{4,0,1.3}}},  // guts
-  {{"Cosecha","Harvest","Récolte","Coglibacche","收获","收穫"},"",0,0,{}},  // harvest
-  {{"Alma Cura","Healer","Cœur Soin","Curacuore","治愈之心","治癒之心"},"Recupera un 0,3 % de su vida por segundo.",1,1,{{22,0,0.003}}},  // healer
-  {{"Ignífugo","Heatproof","Ignifugé","Antifuoco","耐热","耐熱"},"Recibe la mitad de daño de Fuego.",1,0,{{14,1,0.5}}},  // heatproof
-  {{"Metal Pesado","Heavy Metal","Heavy Metal","Metalpesante","重金属","重金屬"},"",0,0,{}},  // heavy-metal
-  {{"Recogemiel","Honey Gather","Cherche Miel","Mielincetta","采蜜","採蜜"},"+15 % de Pokémonedas en la partida.",1,0,{{27,0,1.15}}},  // honey-gather
-  {{"Hospitalidad","Hospitality","Aux Petits Soins","Ospitalità","款待","款待"},"",0,0,{}},  // hospitality
-  {{"Potencia","Huge Power","Coloforce","Macroforza","大力士","大力士"},"+50 % de daño con movimientos físicos.",1,0,{{2,0,1.5}}},  // huge-power
-  {{"Mutapetito","Hunger Switch","Déclic Fringale","Pancialterna","饱了又饿","飽了又餓"},"",0,0,{}},  // hunger-switch
-  {{"Entusiasmo","Hustle","Agitation","Tuttafretta","活力","活力"},"",0,0,{}},  // hustle
-  {{"Hidratación","Hydration","Hydratation","Idratazione","湿润之躯","濕潤之軀"},"",0,0,{}},  // hydration
-  {{"Corte Fuerte","Hyper Cutter","Hyper Cutter","Ipertaglio","怪力钳","怪力鉗"},"+6 % de daño con movimientos físicos.",1,1,{{2,0,1.06}}},  // hyper-cutter
-  {{"Gélido","Ice Body","Corps Gel","Corpogelo","冰冻之躯","冰凍之軀"},"Con nieve recupera un 1,5 % de vida por segundo.",1,0,{{23,4,0.015}}},  // ice-body
-  {{"Cara de Hielo","Ice Face","Tête de Gel","Gelofaccia","结冻头","結凍頭"},"",0,0,{}},  // ice-face
-  {{"Escama de Hielo","Ice Scales","Écailles Glacées","Geloscaglie","冰鳞粉","冰鱗粉"},"Recibe un 40 % menos de daño especial.",1,0,{{15,1,0.6}}},  // ice-scales
-  {{"Iluminación","Illuminate","Lumiattirance","Risplendi","发光","發光"},"Atrae los objetos desde más lejos (+10 % de imán).",1,1,{{26,0,1.1}}},  // illuminate
-  {{"Ilusión","Illusion","Illusion","Illusione","幻觉","幻覺"},"",0,0,{}},  // illusion
-  {{"Inmunidad","Immunity","Vaccin","Immunità","免疫","免疫"},"",0,0,{}},  // immunity
-  {{"Impostor","Imposter","Imposteur","Sosia","变身者","變身者"},"",0,0,{}},  // imposter
-  {{"Allanamiento","Infiltrator","Infiltration","Intrapasso","穿透","穿透"},"",0,0,{}},  // infiltrator
-  {{"Revés","Innards Out","Expuls’Organes","Espellinterno","飞出的内在物","飛出的內在物"},"",0,0,{}},  // innards-out
-  {{"Fuerza Mental","Inner Focus","Attention","Forza Interiore","精神力","精神力"},"",0,0,{}},  // inner-focus
-  {{"Insomnio","Insomnia","Insomnia","Insonnia","不眠","不眠"},"",0,0,{}},  // insomnia
-  {{"Intimidación","Intimidate","Intimidation","Prepotenza","威吓","威嚇"},"Los enemigos le hacen un 12 % menos de daño físico.",1,0,{{15,0,0.88}}},  // intimidate
-  {{"Espada Indómita","Intrepid Sword","Lame Indomptable","Spada Indomita","不挠之剑","不撓之劍"},"",0,0,{}},  // intrepid-sword
-  {{"Punta Acero","Iron Barbs","Épine de Fer","Spineferrate","铁刺","鐵刺"},"",0,0,{}},  // iron-barbs
-  {{"Puño Férreo","Iron Fist","Poing de Fer","Ferropugno","铁拳","鐵拳"},"",0,0,{}},  // iron-fist
-  {{"Justiciero","Justified","Cœur Noble","Giustizia","正义之心","正義之心"},"+15 % de daño a los Pokémon de tipo Siniestro.",1,1,{{9,15,1.15}}},  // justified
-  {{"Vista Lince","Keen Eye","Regard Vif","Sguardofermo","锐利目光","銳利目光"},"+5 % de probabilidad de golpe crítico.",1,1,{{24,0,0.05}}},  // keen-eye
-  {{"Zoquete","Klutz","Maladresse","Impaccio","笨拙","笨拙"},"",0,0,{}},  // klutz
-  {{"Defensa Hoja","Leaf Guard","Feuille Garde","Fogliamanto","叶子防守","葉子防守"},"",0,0,{}},  // leaf-guard
-  {{"Levitación","Levitate","Lévitation","Levitazione","飘浮","飄浮"},"Flota: no le afectan el agua, la lava ni las trampas, y la Tierra le hace muy poco.",1,0,{{14,8,0.3}}},  // levitate
-  {{"Líbero","Libero","Libéro","Libero","自由者","自由者"},"+12 % de daño con todos sus movimientos.",1,0,{{3,0,1.12}}},  // libero
-  {{"Metal Liviano","Light Metal","Light Metal","Metalleggero","轻金属","輕金屬"},"",0,0,{}},  // light-metal
-  {{"Pararrayos","Lightning Rod","Paratonnerre","Parafulmine","避雷针","避雷針"},"Los ataques de tipo Eléctrico no le hacen daño: le curan un poco.",1,0,{{19,3,0}}},  // lightning-rod
-  {{"Flexibilidad","Limber","Échauffement","Scioltezza","柔软","柔軟"},"",0,0,{}},  // limber
-  {{"Olor Persistente","Lingering Aroma","Odeur Tenace","Odore Tenace","甩不掉的气味","甩不掉的氣味"},"",0,0,{}},  // lingering-aroma
-  {{"Lodo Líquido","Liquid Ooze","Suintement","Melma","污泥浆","污泥漿"},"",0,0,{}},  // liquid-ooze
-  {{"Voz Fluida","Liquid Voice","Hydrata-Son","Idrovoce","湿润之声","濕潤之聲"},"",0,0,{}},  // liquid-voice
-  {{"Remoto","Long Reach","Longue Portée","Distacco","远隔","遠隔"},"",0,0,{}},  // long-reach
-  {{"Espejo Mágico","Magic Bounce","Miroir Magik","Magispecchio","魔法镜","魔法鏡"},"",0,0,{}},  // magic-bounce
-  {{"Muro Mágico","Magic Guard","Garde Magik","Magicscudo","魔法防守","魔法防守"},"",0,0,{}},  // magic-guard
-  {{"Prestidigitador","Magician","Magicien","Prestigiatore","魔术师","魔術師"},"",0,0,{}},  // magician
-  {{"Escudo Magma","Magma Armor","Armumagma","Magmascudo","熔岩铠甲","熔岩鎧甲"},"",0,0,{}},  // magma-armor
-  {{"Imán","Magnet Pull","Magnépiège","Magnetismo","磁力","磁力"},"Atrae los objetos desde más lejos (+20 % de imán).",1,1,{{26,0,1.2}}},  // magnet-pull
-  {{"Escama Especial","Marvel Scale","Écaille Spéciale","Pelledura","神奇鳞片","神奇鱗片"},"",0,0,{}},  // marvel-scale
-  {{"Megadisparador","Mega Launcher","Méga Blaster","Megalancio","超级发射器","超級發射器"},"",0,0,{}},  // mega-launcher
-  {{"Ensañamiento","Merciless","Cruauté","Spietatezza","不仁不义","不仁不義"},"",0,0,{}},  // merciless
-  {{"Menos","Minus","Moins","Meno","负电","負電"},"+10 % de daño con movimientos especiales.",1,0,{{2,1,1.1}}},  // minus
-  {{"Coraza Reflejo","Mirror Armor","Armure Miroir","Blindospecchio","镜甲","鏡甲"},"",0,0,{}},  // mirror-armor
-  {{"Nebulogénesis","Misty Surge","Créa-Brume","Nebbiogenesi","薄雾制造者","薄霧製造者"},"",0,0,{}},  // misty-surge
-  {{"Rompemoldes","Mold Breaker","Brise Moule","Rompiforma","破格","破格"},"+12 % de daño a los jefes.",1,1,{{7,0,1.12}}},  // mold-breaker
-  {{"Veleta","Moody","Lunatique","Altalena","心情不定","心情不定"},"",0,0,{}},  // moody
-  {{"Electromotor","Motor Drive","Motorisé","Elettrorapid","电气引擎","電氣引擎"},"Los ataques de tipo Eléctrico no le hacen daño: le curan un poco.",1,0,{{19,3,0}}},  // motor-drive
-  {{"Autoestima","Moxie","Impudence","Arroganza","自信过度","自信過度"},"Cada enemigo derrotado le da +0,5 % de daño (hasta +15 %).",1,0,{{33,0,0.005}}},  // moxie
-  {{"Multiescamas","Multiscale","Multiécaille","Multisquame","多重鳞片","多重鱗片"},"Con la vida casi llena recibe la mitad de daño.",1,0,{{16,0,0.5}}},  // multiscale
-  {{"Multitipo","Multitype","Multi-Type","Multitipo","多属性","多屬性"},"",0,0,{}},  // multitype
-  {{"Momia","Mummy","Momie","Mummia","木乃伊","木乃伊"},"",0,0,{}},  // mummy
-  {{"Cura Natural","Natural Cure","Médic Nature","Alternacura","自然回复","自然回復"},"Recupera un 0,3 % de su vida por segundo.",1,1,{{22,0,0.003}}},  // natural-cure
-  {{"Gas Reactivo","Neutralizing Gas","Gaz Inhibiteur","Gas Reagente","化学变化气体","化學變化氣體"},"",0,0,{}},  // neutralizing-gas
-  {{"Indefenso","No Guard","Annule Garde","Nullodifesa","无防守","無防守"},"Todo acierta: +15 % de daño hecho, pero recibe un 10 % más.",2,0,{{3,0,1.15},{13,0,1.1}}},  // no-guard
-  {{"Normalidad","Normalize","Normalise","Normalità","一般皮肤","一般皮膚"},"",0,0,{}},  // normalize
-  {{"Despiste","Oblivious","Benêt","Indifferenza","迟钝","遲鈍"},"",0,0,{}},  // oblivious
-  {{"Latido Oricalco","Orichalcum Pulse","Pouls Orichalque","Ritmo d’Oricalco","绯红脉动","緋紅脈動"},"Pone sol al empezar la partida y cada 3 minutos.",1,0,{{32,1,0}}},  // orichalcum-pulse
-  {{"Funda","Overcoat","Envelocape","Copricapo","防尘","防塵"},"Recibe un 5 % menos de daño especial.",1,1,{{15,1,0.95}}},  // overcoat
-  {{"Espesura","Overgrow","Engrais","Erbaiuto","茂盛","茂盛"},"+35 % de daño de tipo Planta con poca vida (menos de 1/3).",1,0,{{1,4,1.35}}},  // overgrow
-  {{"Ritmo Propio","Own Tempo","Tempo Perso","Mente Locale","我行我素","我行我素"},"",0,0,{}},  // own-tempo
-  {{"Cuerpo Mortal","Perish Body","Corps Condamné","Ultimotocco","灭亡之躯","滅亡之軀"},"",0,0,{}},  // perish-body
-  {{"Hurto","Pickpocket","Pickpocket","Arraffalesto","顺手牵羊","順手牽羊"},"",0,0,{}},  // pickpocket
-  {{"Recogida","Pickup","Ramassage","Raccolta","捡拾","撿拾"},"+15 % de Pokémonedas en la partida.",1,0,{{27,0,1.15}}},  // pickup
-  {{"Piel Feérica","Pixilate","Peau Féérique","Pellefolletto","妖精皮肤","妖精皮膚"},"",0,0,{}},  // pixilate
-  {{"Más","Plus","Plus","Più","正电","正電"},"+10 % de daño con movimientos especiales.",1,0,{{2,1,1.1}}},  // plus
-  {{"Antídoto","Poison Heal","Soin Poison","Velencura","毒疗","毒療"},"",0,0,{}},  // poison-heal
-  {{"Punto Tóxico","Poison Point","Point Poison","Velenopunto","毒刺","毒刺"},"",0,0,{}},  // poison-point
-  {{"Toque Tóxico","Poison Touch","Toxitouche","Velentocco","毒手","毒手"},"",0,0,{}},  // poison-touch
-  {{"Fuente Energía","Power Spot","Cercle d’Énergie","Fonte Energetica","能量点","能量點"},"",0,0,{}},  // power-spot
-  {{"Bromista","Prankster","Farceur","Burla","恶作剧之心","惡作劇之心"},"",0,0,{}},  // prankster
-  {{"Presión","Pressure","Pression","Pressione","压迫感","壓迫感"},"Recibe un 8 % menos de daño.",1,0,{{13,0,0.92}}},  // pressure
-  {{"Armadura Prisma","Prism Armor","Prisme-Armure","Scudoprisma","棱镜装甲","稜鏡裝甲"},"Los ataques muy eficaces le hacen un 25 % menos.",1,0,{{17,0,0.75}}},  // prism-armor
-  {{"Hélice Caudal","Propeller Tail","Propulseur","Elicopinna","螺旋尾鳍","螺旋尾鰭"},"",0,0,{}},  // propeller-tail
-  {{"Mutatipo","Protean","Protéen","Mutatipo","变幻自如","變幻自如"},"+12 % de daño con todos sus movimientos.",1,0,{{3,0,1.12}}},  // protean
-  {{"Paleosíntesis","Protosynthesis","Paléosynthèse","Paleoattivazione","古代活性","古代活性"},"Con sol, +20 % de daño.",1,1,{{10,1,1.2}}},  // protosynthesis
-  {{"Psicogénesis","Psychic Surge","Créa-Psy","Psicogenesi","精神制造者","精神製造者"},"",0,0,{}},  // psychic-surge
-  {{"Punk Rock","Punk Rock","Punk Rock","Punk Rock","庞克摇滚","龐克搖滾"},"",0,0,{}},  // punk-rock
-  {{"Energía Pura","Pure Power","Force Pure","Forzapura","瑜伽之力","瑜伽之力"},"+50 % de daño con movimientos físicos.",1,0,{{2,0,1.5}}},  // pure-power
-  {{"Sal Purificadora","Purifying Salt","Sel Purificateur","Sale Purificante","洁净之盐","潔淨之鹽"},"",0,0,{}},  // purifying-salt
-  {{"Carga Cuark","Quark Drive","Charge Quantique","Carica Quark","夸克充能","夸克充能"},"",0,0,{}},  // quark-drive
-  {{"Regia Presencia","Queenly Majesty","Prestance Royale","Regalità","女王的威严","女王的威嚴"},"",0,0,{}},  // queenly-majesty
-  {{"Pies Rápidos","Quick Feet","Pied Véloce","Piedisvelti","飞毛腿","飛毛腿"},"",0,0,{}},  // quick-feet
-  {{"Cura Lluvia","Rain Dish","Cuvette","Copripioggia","雨盘","雨盤"},"Con lluvia recupera un 1,5 % de vida por segundo.",1,0,{{23,2,0.015}}},  // rain-dish
-  {{"Cobardía","Rattled","Phobique","Paura","胆怯","膽怯"},"",0,0,{}},  // rattled
-  {{"Receptor","Receiver","Receveur","Ricezione","接球手","接球手"},"",0,0,{}},  // receiver
-  {{"Audaz","Reckless","Téméraire","Temerarietà","舍身","捨身"},"+25 % de daño con las embestidas.",1,0,{{6,12,1.25}}},  // reckless
-  {{"Piel Helada","Refrigerate","Peau Gelée","Pellegelo","冰冻皮肤","冰凍皮膚"},"",0,0,{}},  // refrigerate
-  {{"Regeneración","Regenerator","Régé-Force","Rigenergia","再生力","再生力"},"Recupera un 0,6 % de su vida por segundo.",1,0,{{22,0,0.006}}},  // regenerator
-  {{"Maduración","Ripen","Mûrissement","Maturazione","熟成","熟成"},"",0,0,{}},  // ripen
-  {{"Rivalidad","Rivalry","Rivalité","Antagonismo","斗争心","鬥爭心"},"",0,0,{}},  // rivalry
-  {{"Sistema Alfa","RKS System","Système Alpha","Sistema Primevo","ＡＲ系统","ＡＲ系統"},"",0,0,{}},  // rks-system
-  {{"Cabeza Roca","Rock Head","Tête de Roc","Testadura","坚硬脑袋","堅硬腦袋"},"",0,0,{}},  // rock-head
-  {{"Piel Tosca","Rough Skin","Peau Dure","Cartavetro","粗糙皮肤","粗糙皮膚"},"",0,0,{}},  // rough-skin
-  {{"Fuga","Run Away","Fuite","Fugafacile","逃跑","逃跑"},"+8 % de velocidad.",1,0,{{20,0,1.08}}},  // run-away
-  {{"Poder Arena","Sand Force","Force Sable","Silicoforza","沙之力","沙之力"},"",0,0,{}},  // sand-force
-  {{"Ímpetu Arena","Sand Rush","Baigne Sable","Remasabbia","拨沙","撥沙"},"+50 % de velocidad con tormenta de arena.",1,0,{{21,3,1.5}}},  // sand-rush
-  {{"Expulsarena","Sand Spit","Expul’Sable","Sputasabbia","吐沙","吐沙"},"",0,0,{}},  // sand-spit
-  {{"Chorro Arena","Sand Stream","Sable Volant","Sabbiafiume","扬沙","揚沙"},"Pone una tormenta de arena al empezar la partida y cada 3 minutos.",1,0,{{32,3,0}}},  // sand-stream
-  {{"Velo Arena","Sand Veil","Voile Sable","Sabbiavelo","沙隐","沙隱"},"Con tormenta de arena esquiva el 15 % de los golpes.",1,1,{{29,3,0.15}}},  // sand-veil
-  {{"Herbívoro","Sap Sipper","Herbivore","Mangiaerba","食草","食草"},"Los ataques de tipo Planta no le hacen daño: le curan un poco.",1,0,{{19,4,0}}},  // sap-sipper
-  {{"Banco","Schooling","Banc","Banco","鱼群","魚群"},"Forma banco: +25 % de vida y, con más de 1/4 de vida, +50 % de daño.",2,0,{{31,0,1.25},{12,0,1.5}}},  // schooling
-  {{"Intrépido","Scrappy","Querelleur","Nervisaldi","胆量","膽量"},"",0,0,{}},  // scrappy
-  {{"Disemillar","Seed Sower","Semencier","Spargisemi","掉出种子","掉出種子"},"",0,0,{}},  // seed-sower
-  {{"Dicha","Serene Grace","Sérénité","Leggiadro","天恩","天恩"},"",0,0,{}},  // serene-grace
-  {{"Guardia Espectro","Shadow Shield","Spectro-Bouclier","Spettroguardia","幻影防守","幻影防守"},"Con la vida casi llena recibe la mitad de daño.",1,0,{{16,0,0.5}}},  // shadow-shield
-  {{"Sombra Trampa","Shadow Tag","Marque Ombre","Pedinombra","踩影","踩影"},"",0,0,{}},  // shadow-tag
-  {{"Cortante","Sharpness","Incisif","Affilama","锋锐","鋒銳"},"",0,0,{}},  // sharpness
-  {{"Mudar","Shed Skin","Mue","Muta","蜕皮","蛻皮"},"",0,0,{}},  // shed-skin
-  {{"Potencia Bruta","Sheer Force","Sans Limite","Forzabruta","强行","強行"},"",0,0,{}},  // sheer-force
-  {{"Caparazón","Shell Armor","Coque Armure","Guscioscudo","硬壳盔甲","硬殼盔甲"},"Recibe un 8 % menos de daño.",1,0,{{13,0,0.92}}},  // shell-armor
-  {{"Polvo Escudo","Shield Dust","Écran Poudre","Polvoscudo","鳞粉","鱗粉"},"",0,0,{}},  // shield-dust
-  {{"Escudo Limitado","Shields Down","Bouclier-Carcan","Scudosoglia","界限盾壳","界限盾殼"},"",0,0,{}},  // shields-down
-  {{"Simple","Simple","Simple","Disinvoltura","单纯","單純"},"",0,0,{}},  // simple
-  {{"Encadenado","Skill Link","Multi-Coups","Abillegame","连续攻击","連續攻擊"},"",0,0,{}},  // skill-link
-  {{"Inicio Lento","Slow Start","Début Calme","Lentoinizio","慢启动","慢啟動"},"",0,0,{}},  // slow-start
-  {{"Quitanieves","Slush Rush","Chasse-Neige","Spalaneve","拨雪","撥雪"},"+50 % de velocidad con nieve.",1,0,{{21,4,1.5}}},  // slush-rush
-  {{"Francotirador","Sniper","Sniper","Cecchino","狙击手","狙擊手"},"Sus golpes críticos hacen ×2 de daño (en vez de ×1,5).",1,0,{{25,0,2}}},  // sniper
-  {{"Manto Níveo","Snow Cloak","Rideau Neige","Mantelneve","雪隐","雪隱"},"Con nieve esquiva el 15 % de los golpes.",1,1,{{29,4,0.15}}},  // snow-cloak
-  {{"Nevada","Snow Warning","Alerte Neige","Scendineve","降雪","降雪"},"Pone nieve al empezar la partida y cada 3 minutos.",1,0,{{32,4,0}}},  // snow-warning
-  {{"Poder Solar","Solar Power","Force Soleil","Solarpotere","太阳之力","太陽之力"},"",0,0,{}},  // solar-power
-  {{"Roca Sólida","Solid Rock","Solide Roc","Solidroccia","坚硬岩石","堅硬岩石"},"Los ataques muy eficaces le hacen un 25 % menos.",1,0,{{17,0,0.75}}},  // solid-rock
-  {{"Coránima","Soul-Heart","Animacœur","Cuoreanima","魂心","魂心"},"",0,0,{}},  // soul-heart
-  {{"Insonorizar","Soundproof","Anti-Bruit","Antisuono","隔音","隔音"},"Recibe un 10 % menos de daño especial.",1,1,{{15,1,0.9}}},  // soundproof
-  {{"Impulso","Speed Boost","Turbo","Acceleratore","加速","加速"},"",0,0,{}},  // speed-boost
-  {{"Vigilante","Stakeout","Filature","Sorveglianza","蹲守","監視"},"",0,0,{}},  // stakeout
-  {{"Rezagado","Stall","Frein","Rallentatore","慢出","慢出"},"",0,0,{}},  // stall
-  {{"Acérrimo","Stalwart","Nerfs d’Acier","Volontà di Ferro","坚毅","堅毅"},"",0,0,{}},  // stalwart
-  {{"Firmeza","Stamina","Endurance","Sopportazione","持久力","持久力"},"",0,0,{}},  // stamina
-  {{"Cambio Táctico","Stance Change","Déclic Tactique","Accendilotta","战斗切换","戰鬥切換"},"",0,0,{}},  // stance-change
-  {{"Electricidad Estática","Static","Statik","Statico","静电","靜電"},"",0,0,{}},  // static
-  {{"Impasible","Steadfast","Impassible","Cuordeciso","不屈之心","不屈之心"},"",0,0,{}},  // steadfast
-  {{"Acero Templado","Steelworker","Expert Acier","Tempracciaio","钢能力者","鋼能力者"},"+20 % de daño con movimientos de tipo Acero.",1,0,{{0,16,1.2}}},  // steelworker
-  {{"Alma Acerada","Steely Spirit","Boost Acier","Spiritoferreo","钢之意志","鋼之意志"},"+20 % de daño con movimientos de tipo Acero.",1,0,{{0,16,1.2}}},  // steely-spirit
-  {{"Hedor","Stench","Puanteur","Tanfo","恶臭","惡臭"},"",0,0,{}},  // stench
-  {{"Viscosidad","Sticky Hold","Glu","Antifurto","黏着","黏著"},"Atrae los objetos desde más lejos (+20 % de imán).",1,1,{{26,0,1.2}}},  // sticky-hold
-  {{"Colector","Storm Drain","Lavabo","Acquascolo","引水","引水"},"Los ataques de tipo Agua no le hacen daño: le curan un poco.",1,0,{{19,2,0}}},  // storm-drain
-  {{"Mandíbula Fuerte","Strong Jaw","Prognathe","Ferromascella","强壮之颚","強壯之顎"},"",0,0,{}},  // strong-jaw
-  {{"Robustez","Sturdy","Fermeté","Vigore","结实","結實"},"Un golpe que le dejaría KO le deja con 1 de vida (cada 90 s).",1,0,{{34,0,0}}},  // sturdy
-  {{"Ventosas","Suction Cups","Ventouse","Ventose","吸盘","吸盤"},"",0,0,{}},  // suction-cups
-  {{"Afortunado","Super Luck","Chanceux","Supersorte","超幸运","超幸運"},"+10 % de probabilidad de golpe crítico.",1,0,{{24,0,0.1}}},  // super-luck
-  {{"Néctar Dulce","Supersweet Syrup","Nectar Mielleux","Sciroppo Sublime","甘露之蜜","甘露之蜜"},"",0,0,{}},  // supersweet-syrup
-  {{"General Supremo","Supreme Overlord","Général Suprême","Generale Supremo","大将","大將"},"",0,0,{}},  // supreme-overlord
-  {{"Enjambre","Swarm","Essaim","Aiutinsetto","虫之预感","蟲之預感"},"+35 % de daño de tipo Bicho con poca vida (menos de 1/3).",1,0,{{1,11,1.35}}},  // swarm
-  {{"Velo Dulce","Sweet Veil","Gluco-Voile","Dolcevelo","甜幕","甜幕"},"",0,0,{}},  // sweet-veil
-  {{"Nado Rápido","Swift Swim","Glissade","Nuotovelox","悠游自如","悠游自如"},"+50 % de velocidad con lluvia.",1,0,{{21,2,1.5}}},  // swift-swim
-  {{"Simbiosis","Symbiosis","Symbiose","Simbiosi","共生","共生"},"",0,0,{}},  // symbiosis
-  {{"Sincronía","Synchronize","Synchro","Sincronismo","同步","同步"},"",0,0,{}},  // synchronize
-  {{"Tumbos","Tangled Feet","Pieds Confus","Intricopiedi","蹒跚","蹣跚"},"",0,0,{}},  // tangled-feet
-  {{"Experto","Technician","Technicien","Tecnico","技术高手","技術高手"},"",0,0,{}},  // technician
-  {{"Telepatía","Telepathy","Télépathe","Telepatia","心灵感应","心靈感應"},"Lee las intenciones: esquiva el 8 % de los golpes.",1,1,{{28,0,0.08}}},  // telepathy
-  {{"Teracambio","Tera Shift","Téramorphose","Teramorfosi","太晶变形","太晶變形"},"",0,0,{}},  // tera-shift
-  {{"Terravoltaje","Teravolt","Téra-Voltage","Teravolt","兆级电压","兆級電壓"},"",0,0,{}},  // teravolt
-  {{"Termoconversión","Thermal Exchange","Thermodynamique","Termoscambio","热交换","熱交換"},"",0,0,{}},  // thermal-exchange
-  {{"Sebo","Thick Fat","Isograisse","Grassospesso","厚脂肪","厚脂肪"},"Recibe un 40 % menos de daño de Fuego y Hielo.",2,0,{{14,1,0.6},{14,5,0.6}}},  // thick-fat
-  {{"Cromolente","Tinted Lens","Lentiteintée","Lentifumé","有色眼镜","有色眼鏡"},"",0,0,{}},  // tinted-lens
-  {{"Torrente","Torrent","Torrent","Acquaiuto","激流","激流"},"+35 % de daño de tipo Agua con poca vida (menos de 1/3).",1,0,{{1,2,1.35}}},  // torrent
-  {{"Garra Dura","Tough Claws","Griffe Dure","Unghiedure","硬爪","硬爪"},"+25 % de daño con ataques cuerpo a cuerpo y embestidas.",2,0,{{6,1,1.25},{6,12,1.25}}},  // tough-claws
-  {{"Ímpetu Tóxico","Toxic Boost","Rage Poison","Velenimpeto","中毒激升","中毒激升"},"",0,0,{}},  // toxic-boost
-  {{"Cadena Tóxica","Toxic Chain","Chaîne Toxique","Catena Tossica","毒锁链","毒鎖鏈"},"",0,0,{}},  // toxic-chain
-  {{"Capa Tóxica","Toxic Debris","Dépôt Toxique","Mantossina","毒满地","毒滿地"},"",0,0,{}},  // toxic-debris
-  {{"Calco","Trace","Calque","Traccia","复制","複製"},"",0,0,{}},  // trace
-  {{"Transistor","Transistor","Transistor","Transistor","电晶体","電晶體"},"+20 % de daño con movimientos de tipo Eléctrico.",1,0,{{0,3,1.2}}},  // transistor
-  {{"Primer Auxilio","Triage","Prioguérison","Primacura","先行治疗","先行治療"},"",0,0,{}},  // triage
-  {{"Ausente","Truant","Absentéisme","Pigrone","懒惰","懶惰"},"Golpes sueltos y fuertes: tarda un 60 % más en recargar, pero cada golpe hace +35 %.",2,0,{{30,0,1.6},{3,0,1.35}}},  // truant
-  {{"Turbollama","Turboblaze","Turbo Brasier","Piroturbina","涡轮火焰","渦輪火焰"},"",0,0,{}},  // turboblaze
-  {{"Ignorante","Unaware","Inconscient","Imprudenza","纯朴","純樸"},"No se deja impresionar: recibe un 8 % menos de daño.",1,1,{{13,0,0.92}}},  // unaware
-  {{"Liviano","Unburden","Délestage","Agiltecnica","轻装","輕裝"},"",0,0,{}},  // unburden
-  {{"Nerviosismo","Unnerve","Tension","Agitazione","紧张感","緊張感"},"Pone nerviosos a los enemigos: le hacen un 6 % menos de daño.",1,1,{{13,0,0.94}}},  // unnerve
-  {{"Puño Invisible","Unseen Fist","Poing Invisible","Pugni Invisibili","无形拳","無形拳"},"",0,0,{}},  // unseen-fist
-  {{"Tinovictoria","Victory Star","Victorieux","Vittorstella","胜利之星","勝利之星"},"",0,0,{}},  // victory-star
-  {{"Espíritu Vital","Vital Spirit","Esprit Vital","Spiritovivo","干劲","幹勁"},"",0,0,{}},  // vital-spirit
-  {{"Absorbe Electricidad","Volt Absorb","Absorbe-Volt","Assorbivolt","蓄电","蓄電"},"Los ataques de tipo Eléctrico no le hacen daño: le curan un poco.",1,0,{{19,3,0}}},  // volt-absorb
-  {{"Alma Errante","Wandering Spirit","Âme Vagabonde","Anima Errante","游魂","遊魂"},"",0,0,{}},  // wandering-spirit
-  {{"Absorbe Agua","Water Absorb","Absorbe-Eau","Assorbacqua","储水","儲水"},"Los ataques de tipo Agua no le hacen daño: le curan un poco.",1,0,{{19,2,0}}},  // water-absorb
-  {{"Pompa","Water Bubble","Aquabulle","Bolladacqua","水泡","水泡"},"+40 % de daño de tipo Agua y recibe la mitad de daño de Fuego.",2,0,{{0,2,1.4},{14,1,0.5}}},  // water-bubble
-  {{"Hidrorrefuerzo","Water Compaction","Sable Humide","Idrorinforzo","遇水凝固","遇水凝固"},"",0,0,{}},  // water-compaction
-  {{"Velo Agua","Water Veil","Ignifu-Voile","Idrovelo","水幕","水幕"},"",0,0,{}},  // water-veil
-  {{"Armadura Frágil","Weak Armor","Armurouillée","Sottilguscio","碎裂铠甲","碎裂鎧甲"},"",0,0,{}},  // weak-armor
-  {{"Cuerpo Horneado","Well-Baked Body","Bien Cuit","Bentostato","焦香之躯","焦香之軀"},"Los ataques de tipo Fuego no le hacen daño: le curan un poco.",1,0,{{19,1,0}}},  // well-baked-body
-  {{"Humo Blanco","White Smoke","Écran Fumée","Fumochiaro","白色烟雾","白色煙霧"},"",0,0,{}},  // white-smoke
-  {{"Huida","Wimp Out","Escampette","Fuggifuggi","跃跃欲逃","躍躍欲逃"},"",0,0,{}},  // wimp-out
-  {{"Energía Eólica","Wind Power","Turbine Éolienne","Energia Eolica","风力发电","風力發電"},"",0,0,{}},  // wind-power
-  {{"Surcavientos","Wind Rider","Aéroporté","Vento Propizio","乘风","乘風"},"",0,0,{}},  // wind-rider
-  {{"Superguarda","Wonder Guard","Garde Mystik","Magidifesa","神奇守护","神奇守護"},"Lo que no es muy eficaz apenas le hace daño (35 %); lo muy eficaz, un 50 % más.",1,0,{{18,0,0}}},  // wonder-guard
-  {{"Piel Milagro","Wonder Skin","Peau Miracle","Splendicute","奇迹皮肤","奇跡皮膚"},"",0,0,{}},  // wonder-skin
-  {{"Modo Daruma","Zen Mode","Mode Transe","Stato Zen","达摩模式","達摩模式"},"",0,0,{}},  // zen-mode
-  {{"Cambio Heroico","Zero to Hero","Supermutation","Supercambio","全能变身","全能變身"},"",0,0,{}},  // zero-to-hero
+  {{"Adaptable","Adaptability","Adaptabilité","Adattabilità","适应力","適應力"},"+25 % de daño con los movimientos de sus tipos.",1,0,{{5,0,1.25}},0},  // adaptability
+  {{"Detonación","Aftermath","Boom Final","Scoppio","引爆","引爆"},"Una vez por partida, al quedar con poca vida, explota y daña a los de alrededor.",0,1,{},40},  // aftermath
+  {{"Bucle Aire","Air Lock","Air Lock","Riparo","气闸","氣閘"},"",0,0,{},0},  // air-lock
+  {{"Cálculo Final","Analytic","Analyste","Ponderazione","分析","分析"},"+15 % de daño a enemigos con menos de la mitad de vida.",1,1,{{8,0,1.15}},0},  // analytic
+  {{"Irascible","Anger Point","Colérique","Grancollera","愤怒穴位","憤怒穴位"},"La primera vez que baja de la mitad de vida se enfurece: +25 % de daño el resto de la partida.",0,0,{},39},  // anger-point
+  {{"Anticipación","Anticipation","Anticipation","Presagio","危险预知","危險預知"},"Presiente el peligro: esquiva el 6 % de los golpes.",1,1,{{28,0,0.06}},0},  // anticipation
+  {{"Trampa Arena","Arena Trap","Piège Sable","Trappoarena","沙穴","沙穴"},"",0,0,{},0},  // arena-trap
+  {{"Cola Armadura","Armor Tail","Armure Caudale","Codarmatura","尾甲","尾甲"},"",0,0,{},0},  // armor-tail
+  {{"Velo Aroma","Aroma Veil","Aroma-Voile","Aromavelo","芳香幕","芳香幕"},"",0,0,{},0},  // aroma-veil
+  {{"Rompeaura","Aura Break","Aura Inversée","Frangiaura","气场破坏","氣場破壞"},"",0,0,{},0},  // aura-break
+  {{"Mal Sueño","Bad Dreams","Mauvais Rêve","Sogniamari","梦魇","夢魘"},"",0,0,{},0},  // bad-dreams
+  {{"Recogebolas","Ball Fetch","Ramasse Ball","Raccattapalle","捡球","撿球"},"",0,0,{},0},  // ball-fetch
+  {{"Batería","Battery","Batterie","Batteria","蓄电池","蓄電池"},"",0,0,{},0},  // battery
+  {{"Armadura Batalla","Battle Armor","Armurbaston","Lottascudo","战斗盔甲","戰鬥盔甲"},"Recibe un 8 % menos de daño.",1,0,{{13,0,0.92}},0},  // battle-armor
+  {{"Abalorio Debacle","Beads of Ruin","Perles du Fléau","Monile Nefasto","灾祸之玉","災禍之玉"},"",0,0,{},0},  // beads-of-ruin
+  {{"Ultraimpulso","Beast Boost","Boost Chimère","Ultraboost","异兽提升","異獸提升"},"Cada enemigo derrotado le da +0,5 % de daño (hasta +15 %).",1,0,{{33,0,0.005}},0},  // beast-boost
+  {{"Cólera","Berserk","Folle Furie","Furore","怒火冲天","怒火沖天"},"",0,0,{},0},  // berserk
+  {{"Sacapecho","Big Pecks","Cœur de Coq","Pettinfuori","健壮胸肌","健壯胸肌"},"Recibe un 8 % menos de daño físico.",1,1,{{15,0,0.92}},0},  // big-pecks
+  {{"Mar Llamas","Blaze","Brasier","Aiutofuoco","猛火","猛火"},"+35 % de daño de tipo Fuego con poca vida (menos de 1/3).",1,0,{{1,1,1.35}},0},  // blaze
+  {{"Antibalas","Bulletproof","Pare-Balles","Antiproiettile","防弹","防彈"},"Recibe un 15 % menos de daño especial.",1,1,{{15,1,0.85}},0},  // bulletproof
+  {{"Carrillo","Cheek Pouch","Bajoues","Guancegonfie","颊囊","頰囊"},"",0,0,{},0},  // cheek-pouch
+  {{"Relincho Blanco","Chilling Neigh","Blanche Ruade","Nitrito Bianco","苍白嘶鸣","蒼白嘶鳴"},"Cada enemigo derrotado le da +0,5 % de daño (hasta +15 %).",1,0,{{33,0,0.005}},0},  // chilling-neigh
+  {{"Clorofila","Chlorophyll","Chlorophylle","Clorofilla","叶绿素","葉綠素"},"+50 % de velocidad con sol.",1,0,{{21,1,1.5}},0},  // chlorophyll
+  {{"Cuerpo Puro","Clear Body","Corps Sain","Corpochiaro","恒净之躯","恆淨之軀"},"No le frenan las trampas pegajosas ni el terreno.",0,0,{},59},  // clear-body
+  {{"Aclimatación","Cloud Nine","Ciel Gris","Antimeteo","无关天气","無關天氣"},"",0,0,{},0},  // cloud-nine
+  {{"Cambio Color","Color Change","Homochromie","Cambiacolore","变色","變色"},"",0,0,{},0},  // color-change
+  {{"Letargo Perenne","Comatose","Hypersommeil","Sonno Assoluto","绝对睡眠","絕對睡眠"},"",0,0,{},0},  // comatose
+  {{"Comandar","Commander","Commandant","Torre di Comando","发号施令","發號施令"},"",0,0,{},0},  // commander
+  {{"Tenacidad","Competitive","Battant","Tenacia","好胜","好勝"},"Si le frenan, se pica: +20 % de daño especial mientras dure.",0,1,{},32},  // competitive
+  {{"Ojo Compuesto","Compound Eyes","Œil Composé","Insettocchi","复眼","複眼"},"+6 % de probabilidad de golpe crítico.",1,0,{{24,0,0.06}},0},  // compound-eyes
+  {{"Respondón","Contrary","Contestation","Inversione","唱反调","唱反調"},"Al revés: frenado, va más rápido.",0,1,{},35},  // contrary
+  {{"Corrosión","Corrosion","Corrosion","Corrosione","腐蚀","腐蝕"},"",0,0,{},0},  // corrosion
+  {{"Pelusa","Cotton Down","Effilochage","Lanugine","棉絮","棉絮"},"",0,0,{},0},  // cotton-down
+  {{"Rumia","Cud Chew","Ruminant","Ruminante","反刍","反芻"},"",0,0,{},0},  // cud-chew
+  {{"Cuerpo Maldito","Cursed Body","Corps Maudit","Corpofunesto","诅咒之躯","詛咒之軀"},"A veces frena a quien le golpea cuerpo a cuerpo.",0,0,{},53},  // cursed-body
+  {{"Gran Encanto","Cute Charm","Joli Sourire","Incantevole","迷人之躯","迷人之軀"},"Quien le golpea cuerpo a cuerpo se queda embobado (frenado).",0,0,{},48},  // cute-charm
+  {{"Humedad","Damp","Moiteur","Umidità","湿气","濕氣"},"Las explosiones de los Pokémon kamikaze no le dañan.",0,1,{},58},  // damp
+  {{"Pareja de Baile","Dancer","Danseuse","Sincrodanza","舞者","舞者"},"",0,0,{},0},  // dancer
+  {{"Aura Oscura","Dark Aura","Aura Ténébreuse","Auratetra","暗黑气场","暗黑氣場"},"",0,0,{},0},  // dark-aura
+  {{"Escudo Recio","Dauntless Shield","Égide Inflexible","Scudo Saldo","不屈之盾","不屈之盾"},"",0,0,{},0},  // dauntless-shield
+  {{"Cuerpo Vívido","Dazzling","Corps Coloré","Corposgargiante","鲜艳之躯","鮮艷之軀"},"",0,0,{},0},  // dazzling
+  {{"Flaqueza","Defeatist","Défaitiste","Sconforto","软弱","軟弱"},"Cañón de cristal: +15 % de daño con más de la mitad de vida; con menos, −25 %.",1,0,{{11,0,1}},0},  // defeatist
+  {{"Competitivo","Defiant","Acharné","Agonismo","不服输","不服輸"},"Si le frenan, se pica: +20 % de daño físico mientras dure.",0,1,{},31},  // defiant
+  {{"Disfraz","Disguise","Fantômasque","Fantasmanto","画皮","畫皮"},"",0,0,{},0},  // disguise
+  {{"Descarga","Download","Télécharge","Download","下载","下載"},"",0,0,{},0},  // download
+  {{"Mandíbula Dragón","Dragon’s Maw","Dent de Dragon","Dragomascelle","龙颚","龍顎"},"+20 % de daño con movimientos de tipo Dragón.",1,0,{{0,14,1.2}},0},  // dragons-maw
+  {{"Llovizna","Drizzle","Crachin","Piovischio","降雨","降雨"},"Pone lluvia al empezar la partida y cada 3 minutos.",1,0,{{32,2,0}},0},  // drizzle
+  {{"Sequía","Drought","Sécheresse","Siccità","日照","日照"},"Pone sol al empezar la partida y cada 3 minutos.",1,0,{{32,1,0}},0},  // drought
+  {{"Piel Seca","Dry Skin","Peau Sèche","Pellearsa","干燥皮肤","乾燥皮膚"},"El Agua le cura y con lluvia recupera vida, pero el Fuego le hace un 25 % más.",3,0,{{19,2,0},{14,1,1.25},{23,2,0.012}},0},  // dry-skin
+  {{"Madrugar","Early Bird","Matinal","Sveglialampo","早起","早起"},"No le frenan las trampas pegajosas ni el terreno.",0,1,{},59},  // early-bird
+  {{"Geofagia","Earth Eater","Absorbe-Terre","Mangiaterra","食土","食土"},"Los ataques de tipo Tierra no le hacen daño: le curan un poco.",1,0,{{19,8,0}},0},  // earth-eater
+  {{"Efecto Espora","Effect Spore","Pose Spore","Spargispora","孢子","孢子"},"Quien le golpea cuerpo a cuerpo se frena o se envenena.",0,0,{},49},  // effect-spore
+  {{"Electrogénesis","Electric Surge","Créa-Élec","Elettrogenesi","电气制造者","電氣製造者"},"",0,0,{},0},  // electric-surge
+  {{"Dinamo","Electromorphosis","Grecharge","Convertivolt","电力转换","電力轉換"},"",0,0,{},0},  // electromorphosis
+  {{"Retirada","Emergency Exit","Repli Tactique","Passoindietro","危险回避","危險迴避"},"",0,0,{},0},  // emergency-exit
+  {{"Aura Feérica","Fairy Aura","Aura Féérique","Aurafolletto","妖精气场","妖精氣場"},"",0,0,{},0},  // fairy-aura
+  {{"Filtro","Filter","Filtre","Filtro","过滤","過濾"},"Los ataques muy eficaces le hacen un 25 % menos.",1,0,{{17,0,0.75}},0},  // filter
+  {{"Cuerpo Llama","Flame Body","Corps Ardent","Corpodifuoco","火焰之躯","火焰之軀"},"Quien le golpea cuerpo a cuerpo se quema.",0,0,{},46},  // flame-body
+  {{"Ímpetu Ardiente","Flare Boost","Rage Brûlure","Bruciaimpeto","受热激升","受熱激升"},"",0,0,{},0},  // flare-boost
+  {{"Absorbe Fuego","Flash Fire","Torche","Fuocardore","引火","引火"},"Los ataques de tipo Fuego no le hacen daño: le curan un poco.",1,0,{{19,1,0}},0},  // flash-fire
+  {{"Don Floral","Flower Gift","Don Floral","Regalfiore","花之礼","花之禮"},"",0,0,{},0},  // flower-gift
+  {{"Velo Flor","Flower Veil","Flora-Voile","Fiorvelo","花幕","花幕"},"",0,0,{},0},  // flower-veil
+  {{"Peluche","Fluffy","Boule de Poils","Morbidone","毛茸茸","毛茸茸"},"Recibe un 30 % menos de daño físico.",1,0,{{15,0,0.7}},0},  // fluffy
+  {{"Predicción","Forecast","Météo","Previsioni","阴晴不定","陰晴不定"},"",0,0,{},0},  // forecast
+  {{"Alerta","Forewarn","Prédiction","Premonizione","预知梦","預知夢"},"Presiente el peligro: esquiva el 6 % de los golpes.",1,1,{{28,0,0.06}},0},  // forewarn
+  {{"Compiescolta","Friend Guard","Garde-Ami","Amicoscudo","友情防守","友情防守"},"Recibe un 6 % menos de daño.",1,1,{{13,0,0.94}},0},  // friend-guard
+  {{"Cacheo","Frisk","Fouille","Indagine","察觉","察覺"},"Atrae los objetos desde más lejos (+20 % de imán).",1,1,{{26,0,1.2}},0},  // frisk
+  {{"Guardia Metálica","Full Metal Body","Métallo-Garde","Metalprotezione","金属防护","金屬防護"},"No le frenan las trampas pegajosas ni el terreno.",0,0,{},59},  // full-metal-body
+  {{"Pelaje Recio","Fur Coat","Toison Épaisse","Foltopelo","毛皮大衣","毛皮大衣"},"Recibe un 40 % menos de daño físico.",1,0,{{15,0,0.6}},0},  // fur-coat
+  {{"Alas Vendaval","Gale Wings","Ailes Bourrasque","Aliraffica","疾风之翼","疾風之翼"},"",0,0,{},0},  // gale-wings
+  {{"Gula","Gluttony","Gloutonnerie","Voracità","贪吃鬼","貪吃鬼"},"Las curas le curan un 40 % más.",0,1,{},19},  // gluttony
+  {{"Cuerpo Áureo","Good as Gold","Corps en Or","Corpo Aureo","黄金之躯","黃金之軀"},"",0,0,{},0},  // good-as-gold
+  {{"Baba","Gooey","Poisseux","Viscosità","黏滑","黏滑"},"",0,0,{},0},  // gooey
+  {{"Manto Frondoso","Grass Pelt","Toison Herbue","Peloderba","草之毛皮","草之毛皮"},"",0,0,{},0},  // grass-pelt
+  {{"Herbogénesis","Grassy Surge","Créa-Herbe","Erbogenesi","青草制造者","青草製造者"},"",0,0,{},0},  // grassy-surge
+  {{"Relincho Negro","Grim Neigh","Sombre Ruade","Nitrito Nero","漆黑嘶鸣","漆黑嘶鳴"},"Cada enemigo derrotado le da +0,5 % de daño (hasta +15 %).",1,0,{{33,0,0.005}},0},  // grim-neigh
+  {{"Tragamisil","Gulp Missile","Dégobage","Inghiottimissile","一口导弹","一口飛彈"},"",0,0,{},0},  // gulp-missile
+  {{"Agallas","Guts","Cran","Dentistretti","毅力","毅力"},"+30 % de daño físico con menos de la mitad de vida.",1,0,{{4,0,1.3}},0},  // guts
+  {{"Cosecha","Harvest","Récolte","Coglibacche","收获","收穫"},"Las curas le curan un 30 % más.",0,1,{},20},  // harvest
+  {{"Alma Cura","Healer","Cœur Soin","Curacuore","治愈之心","治癒之心"},"Recupera un 0,3 % de su vida por segundo.",1,1,{{22,0,0.003}},0},  // healer
+  {{"Ignífugo","Heatproof","Ignifugé","Antifuoco","耐热","耐熱"},"Recibe la mitad de daño de Fuego.",1,0,{{14,1,0.5}},0},  // heatproof
+  {{"Metal Pesado","Heavy Metal","Heavy Metal","Metalpesante","重金属","重金屬"},"",0,0,{},0},  // heavy-metal
+  {{"Recogemiel","Honey Gather","Cherche Miel","Mielincetta","采蜜","採蜜"},"+15 % de Pokémonedas en la partida.",1,0,{{27,0,1.15}},0},  // honey-gather
+  {{"Hospitalidad","Hospitality","Aux Petits Soins","Ospitalità","款待","款待"},"",0,0,{},0},  // hospitality
+  {{"Potencia","Huge Power","Coloforce","Macroforza","大力士","大力士"},"+50 % de daño con movimientos físicos.",1,0,{{2,0,1.5}},0},  // huge-power
+  {{"Mutapetito","Hunger Switch","Déclic Fringale","Pancialterna","饱了又饿","飽了又餓"},"",0,0,{},0},  // hunger-switch
+  {{"Entusiasmo","Hustle","Agitation","Tuttafretta","活力","活力"},"+25 % de daño con movimientos físicos, pero 1 de cada 6 golpes físicos sale flojo.",0,0,{},2},  // hustle
+  {{"Hidratación","Hydration","Hydratation","Idratazione","湿润之躯","濕潤之軀"},"Con lluvia recupera un 1 % de vida por segundo y nada le frena.",0,1,{},25},  // hydration
+  {{"Corte Fuerte","Hyper Cutter","Hyper Cutter","Ipertaglio","怪力钳","怪力鉗"},"+6 % de daño con movimientos físicos.",1,1,{{2,0,1.06}},0},  // hyper-cutter
+  {{"Gélido","Ice Body","Corps Gel","Corpogelo","冰冻之躯","冰凍之軀"},"Con nieve recupera un 1,5 % de vida por segundo.",1,0,{{23,4,0.015}},0},  // ice-body
+  {{"Cara de Hielo","Ice Face","Tête de Gel","Gelofaccia","结冻头","結凍頭"},"",0,0,{},0},  // ice-face
+  {{"Escama de Hielo","Ice Scales","Écailles Glacées","Geloscaglie","冰鳞粉","冰鱗粉"},"Recibe un 40 % menos de daño especial.",1,0,{{15,1,0.6}},0},  // ice-scales
+  {{"Iluminación","Illuminate","Lumiattirance","Risplendi","发光","發光"},"Atrae los objetos desde más lejos (+10 % de imán).",1,1,{{26,0,1.1}},0},  // illuminate
+  {{"Ilusión","Illusion","Illusion","Illusione","幻觉","幻覺"},"",0,0,{},0},  // illusion
+  {{"Inmunidad","Immunity","Vaccin","Immunità","免疫","免疫"},"",0,0,{},0},  // immunity
+  {{"Impostor","Imposter","Imposteur","Sosia","变身者","變身者"},"Se transforma: pega y aguanta como un Pokémon equilibrado.",0,0,{},18},  // imposter
+  {{"Allanamiento","Infiltrator","Infiltration","Intrapasso","穿透","穿透"},"Sus golpes rompen los escudos de los enemigos.",0,1,{},21},  // infiltrator
+  {{"Revés","Innards Out","Expuls’Organes","Espellinterno","飞出的内在物","飛出的內在物"},"",0,0,{},0},  // innards-out
+  {{"Fuerza Mental","Inner Focus","Attention","Forza Interiore","精神力","精神力"},"No le frenan las trampas pegajosas ni el terreno.",0,0,{},59},  // inner-focus
+  {{"Insomnio","Insomnia","Insomnia","Insonnia","不眠","不眠"},"No le frenan las trampas pegajosas ni el terreno.",0,0,{},59},  // insomnia
+  {{"Intimidación","Intimidate","Intimidation","Prepotenza","威吓","威嚇"},"Los enemigos le hacen un 12 % menos de daño físico.",1,0,{{15,0,0.88}},0},  // intimidate
+  {{"Espada Indómita","Intrepid Sword","Lame Indomptable","Spada Indomita","不挠之剑","不撓之劍"},"",0,0,{},0},  // intrepid-sword
+  {{"Punta Acero","Iron Barbs","Épine de Fer","Spineferrate","铁刺","鐵刺"},"Quien le golpea cuerpo a cuerpo recibe daño.",0,0,{},51},  // iron-barbs
+  {{"Puño Férreo","Iron Fist","Poing de Fer","Ferropugno","铁拳","鐵拳"},"+25 % de daño con los puñetazos.",0,0,{},5},  // iron-fist
+  {{"Justiciero","Justified","Cœur Noble","Giustizia","正义之心","正義之心"},"+15 % de daño a los Pokémon de tipo Siniestro.",1,1,{{9,15,1.15}},0},  // justified
+  {{"Vista Lince","Keen Eye","Regard Vif","Sguardofermo","锐利目光","銳利目光"},"+5 % de probabilidad de golpe crítico.",1,1,{{24,0,0.05}},0},  // keen-eye
+  {{"Zoquete","Klutz","Maladresse","Impaccio","笨拙","笨拙"},"Sin objeto, +12 % de daño.",0,1,{},34},  // klutz
+  {{"Defensa Hoja","Leaf Guard","Feuille Garde","Fogliamanto","叶子防守","葉子防守"},"Con sol no le frena nada y recibe un 15 % menos de daño.",0,1,{},27},  // leaf-guard
+  {{"Levitación","Levitate","Lévitation","Levitazione","飘浮","飄浮"},"Flota: no le afectan el agua, la lava ni las trampas, y la Tierra le hace muy poco.",1,0,{{14,8,0.3}},56},  // levitate
+  {{"Líbero","Libero","Libéro","Libero","自由者","自由者"},"+12 % de daño con todos sus movimientos.",1,0,{{3,0,1.12}},0},  // libero
+  {{"Metal Liviano","Light Metal","Light Metal","Metalleggero","轻金属","輕金屬"},"",0,0,{},0},  // light-metal
+  {{"Pararrayos","Lightning Rod","Paratonnerre","Parafulmine","避雷针","避雷針"},"Los ataques de tipo Eléctrico no le hacen daño: le curan un poco.",1,0,{{19,3,0}},0},  // lightning-rod
+  {{"Flexibilidad","Limber","Échauffement","Scioltezza","柔软","柔軟"},"No le frenan las trampas pegajosas ni el terreno.",0,0,{},59},  // limber
+  {{"Olor Persistente","Lingering Aroma","Odeur Tenace","Odore Tenace","甩不掉的气味","甩不掉的氣味"},"",0,0,{},0},  // lingering-aroma
+  {{"Lodo Líquido","Liquid Ooze","Suintement","Melma","污泥浆","污泥漿"},"",0,0,{},0},  // liquid-ooze
+  {{"Voz Fluida","Liquid Voice","Hydrata-Son","Idrovoce","湿润之声","濕潤之聲"},"",0,0,{},0},  // liquid-voice
+  {{"Remoto","Long Reach","Longue Portée","Distacco","远隔","遠隔"},"",0,0,{},0},  // long-reach
+  {{"Espejo Mágico","Magic Bounce","Miroir Magik","Magispecchio","魔法镜","魔法鏡"},"Recibe un 15 % menos de daño especial y esquiva el 10 % de esos golpes.",0,1,{},37},  // magic-bounce
+  {{"Muro Mágico","Magic Guard","Garde Magik","Magicscudo","魔法防守","魔法防守"},"Sólo le hacen daño los ataques: ni la lava ni las trampas.",0,0,{},55},  // magic-guard
+  {{"Prestidigitador","Magician","Magicien","Prestigiatore","魔术师","魔術師"},"",0,0,{},0},  // magician
+  {{"Escudo Magma","Magma Armor","Armumagma","Magmascudo","熔岩铠甲","熔岩鎧甲"},"",0,0,{},0},  // magma-armor
+  {{"Imán","Magnet Pull","Magnépiège","Magnetismo","磁力","磁力"},"Atrae los objetos desde más lejos (+20 % de imán).",1,1,{{26,0,1.2}},0},  // magnet-pull
+  {{"Escama Especial","Marvel Scale","Écaille Spéciale","Pelledura","神奇鳞片","神奇鱗片"},"",0,0,{},0},  // marvel-scale
+  {{"Megadisparador","Mega Launcher","Méga Blaster","Megalancio","超级发射器","超級發射器"},"+30 % de daño con los pulsos y esferas.",0,0,{},7},  // mega-launcher
+  {{"Ensañamiento","Merciless","Cruauté","Spietatezza","不仁不义","不仁不義"},"",0,0,{},0},  // merciless
+  {{"Menos","Minus","Moins","Meno","负电","負電"},"+10 % de daño con movimientos especiales.",1,0,{{2,1,1.1}},0},  // minus
+  {{"Coraza Reflejo","Mirror Armor","Armure Miroir","Blindospecchio","镜甲","鏡甲"},"",0,0,{},0},  // mirror-armor
+  {{"Nebulogénesis","Misty Surge","Créa-Brume","Nebbiogenesi","薄雾制造者","薄霧製造者"},"",0,0,{},0},  // misty-surge
+  {{"Rompemoldes","Mold Breaker","Brise Moule","Rompiforma","破格","破格"},"+12 % de daño a los jefes.",1,1,{{7,0,1.12}},0},  // mold-breaker
+  {{"Veleta","Moody","Lunatique","Altalena","心情不定","心情不定"},"Cada 10 s, +10 % a algo al azar: ataque, ataque especial, velocidad o defensa.",0,1,{},41},  // moody
+  {{"Electromotor","Motor Drive","Motorisé","Elettrorapid","电气引擎","電氣引擎"},"Los ataques de tipo Eléctrico no le hacen daño: le curan un poco.",1,0,{{19,3,0}},0},  // motor-drive
+  {{"Autoestima","Moxie","Impudence","Arroganza","自信过度","自信過度"},"Cada enemigo derrotado le da +0,5 % de daño (hasta +15 %).",1,0,{{33,0,0.005}},0},  // moxie
+  {{"Multiescamas","Multiscale","Multiécaille","Multisquame","多重鳞片","多重鱗片"},"Con la vida casi llena recibe la mitad de daño.",1,0,{{16,0,0.5}},0},  // multiscale
+  {{"Multitipo","Multitype","Multi-Type","Multitipo","多属性","多屬性"},"",0,0,{},0},  // multitype
+  {{"Momia","Mummy","Momie","Mummia","木乃伊","木乃伊"},"",0,0,{},0},  // mummy
+  {{"Cura Natural","Natural Cure","Médic Nature","Alternacura","自然回复","自然回復"},"Recupera un 0,3 % de su vida por segundo.",1,1,{{22,0,0.003}},0},  // natural-cure
+  {{"Gas Reactivo","Neutralizing Gas","Gaz Inhibiteur","Gas Reagente","化学变化气体","化學變化氣體"},"",0,0,{},0},  // neutralizing-gas
+  {{"Indefenso","No Guard","Annule Garde","Nullodifesa","无防守","無防守"},"Todo acierta: +15 % de daño hecho, pero recibe un 10 % más.",2,0,{{3,0,1.15},{13,0,1.1}},0},  // no-guard
+  {{"Normalidad","Normalize","Normalise","Normalità","一般皮肤","一般皮膚"},"",0,0,{},0},  // normalize
+  {{"Despiste","Oblivious","Benêt","Indifferenza","迟钝","遲鈍"},"No le frenan las trampas pegajosas ni el terreno.",0,0,{},59},  // oblivious
+  {{"Latido Oricalco","Orichalcum Pulse","Pouls Orichalque","Ritmo d’Oricalco","绯红脉动","緋紅脈動"},"Pone sol al empezar la partida y cada 3 minutos.",1,0,{{32,1,0}},0},  // orichalcum-pulse
+  {{"Funda","Overcoat","Envelocape","Copricapo","防尘","防塵"},"Recibe un 5 % menos de daño especial.",1,1,{{15,1,0.95}},0},  // overcoat
+  {{"Espesura","Overgrow","Engrais","Erbaiuto","茂盛","茂盛"},"+35 % de daño de tipo Planta con poca vida (menos de 1/3).",1,0,{{1,4,1.35}},0},  // overgrow
+  {{"Ritmo Propio","Own Tempo","Tempo Perso","Mente Locale","我行我素","我行我素"},"No le frenan las trampas pegajosas ni el terreno.",0,0,{},59},  // own-tempo
+  {{"Cuerpo Mortal","Perish Body","Corps Condamné","Ultimotocco","灭亡之躯","滅亡之軀"},"",0,0,{},0},  // perish-body
+  {{"Hurto","Pickpocket","Pickpocket","Arraffalesto","顺手牵羊","順手牽羊"},"Al recibir golpes, a veces les quita una moneda.",0,1,{},33},  // pickpocket
+  {{"Recogida","Pickup","Ramassage","Raccolta","捡拾","撿拾"},"+15 % de Pokémonedas en la partida.",1,0,{{27,0,1.15}},0},  // pickup
+  {{"Piel Feérica","Pixilate","Peau Féérique","Pellefolletto","妖精皮肤","妖精皮膚"},"",0,0,{},0},  // pixilate
+  {{"Más","Plus","Plus","Più","正电","正電"},"+10 % de daño con movimientos especiales.",1,0,{{2,1,1.1}},0},  // plus
+  {{"Antídoto","Poison Heal","Soin Poison","Velencura","毒疗","毒療"},"",0,0,{},0},  // poison-heal
+  {{"Punto Tóxico","Poison Point","Point Poison","Velenopunto","毒刺","毒刺"},"Quien le golpea cuerpo a cuerpo se envenena.",0,0,{},47},  // poison-point
+  {{"Toque Tóxico","Poison Touch","Toxitouche","Velentocco","毒手","毒手"},"Sus ataques cuerpo a cuerpo y embestidas envenenan.",0,0,{},54},  // poison-touch
+  {{"Fuente Energía","Power Spot","Cercle d’Énergie","Fonte Energetica","能量点","能量點"},"",0,0,{},0},  // power-spot
+  {{"Bromista","Prankster","Farceur","Burla","恶作剧之心","惡作劇之心"},"Sus potenciadores se recargan un 30 % antes.",0,1,{},29},  // prankster
+  {{"Presión","Pressure","Pression","Pressione","压迫感","壓迫感"},"Recibe un 8 % menos de daño.",1,0,{{13,0,0.92}},0},  // pressure
+  {{"Armadura Prisma","Prism Armor","Prisme-Armure","Scudoprisma","棱镜装甲","稜鏡裝甲"},"Los ataques muy eficaces le hacen un 25 % menos.",1,0,{{17,0,0.75}},0},  // prism-armor
+  {{"Hélice Caudal","Propeller Tail","Propulseur","Elicopinna","螺旋尾鳍","螺旋尾鰭"},"",0,0,{},0},  // propeller-tail
+  {{"Mutatipo","Protean","Protéen","Mutatipo","变幻自如","變幻自如"},"+12 % de daño con todos sus movimientos.",1,0,{{3,0,1.12}},0},  // protean
+  {{"Paleosíntesis","Protosynthesis","Paléosynthèse","Paleoattivazione","古代活性","古代活性"},"Con sol, +20 % de daño.",1,1,{{10,1,1.2}},0},  // protosynthesis
+  {{"Psicogénesis","Psychic Surge","Créa-Psy","Psicogenesi","精神制造者","精神製造者"},"",0,0,{},0},  // psychic-surge
+  {{"Punk Rock","Punk Rock","Punk Rock","Punk Rock","庞克摇滚","龐克搖滾"},"+30 % de daño con los sonidos.",0,0,{},9},  // punk-rock
+  {{"Energía Pura","Pure Power","Force Pure","Forzapura","瑜伽之力","瑜伽之力"},"+50 % de daño con movimientos físicos.",1,0,{{2,0,1.5}},0},  // pure-power
+  {{"Sal Purificadora","Purifying Salt","Sel Purificateur","Sale Purificante","洁净之盐","潔淨之鹽"},"",0,0,{},0},  // purifying-salt
+  {{"Carga Cuark","Quark Drive","Charge Quantique","Carica Quark","夸克充能","夸克充能"},"",0,0,{},0},  // quark-drive
+  {{"Regia Presencia","Queenly Majesty","Prestance Royale","Regalità","女王的威严","女王的威嚴"},"",0,0,{},0},  // queenly-majesty
+  {{"Pies Rápidos","Quick Feet","Pied Véloce","Piedisvelti","飞毛腿","飛毛腿"},"Frenado, va más rápido (en vez de más lento).",0,1,{},36},  // quick-feet
+  {{"Cura Lluvia","Rain Dish","Cuvette","Copripioggia","雨盘","雨盤"},"Con lluvia recupera un 1,5 % de vida por segundo.",1,0,{{23,2,0.015}},0},  // rain-dish
+  {{"Cobardía","Rattled","Phobique","Paura","胆怯","膽怯"},"Los golpes de Bicho, Fantasma o Siniestro le asustan: +25 % de velocidad un momento.",0,1,{},24},  // rattled
+  {{"Receptor","Receiver","Receveur","Ricezione","接球手","接球手"},"",0,0,{},0},  // receiver
+  {{"Audaz","Reckless","Téméraire","Temerarietà","舍身","捨身"},"+25 % de daño con las embestidas.",1,0,{{6,12,1.25}},0},  // reckless
+  {{"Piel Helada","Refrigerate","Peau Gelée","Pellegelo","冰冻皮肤","冰凍皮膚"},"",0,0,{},0},  // refrigerate
+  {{"Regeneración","Regenerator","Régé-Force","Rigenergia","再生力","再生力"},"Recupera un 0,6 % de su vida por segundo.",1,0,{{22,0,0.006}},0},  // regenerator
+  {{"Maduración","Ripen","Mûrissement","Maturazione","熟成","熟成"},"",0,0,{},0},  // ripen
+  {{"Rivalidad","Rivalry","Rivalité","Antagonismo","斗争心","鬥爭心"},"+15 % de daño a los enemigos que comparten un tipo con él.",0,1,{},28},  // rivalry
+  {{"Sistema Alfa","RKS System","Système Alpha","Sistema Primevo","ＡＲ系统","ＡＲ系統"},"",0,0,{},0},  // rks-system
+  {{"Cabeza Roca","Rock Head","Tête de Roc","Testadura","坚硬脑袋","堅硬腦袋"},"",0,0,{},0},  // rock-head
+  {{"Piel Tosca","Rough Skin","Peau Dure","Cartavetro","粗糙皮肤","粗糙皮膚"},"Quien le golpea cuerpo a cuerpo recibe daño.",0,0,{},50},  // rough-skin
+  {{"Fuga","Run Away","Fuite","Fugafacile","逃跑","逃跑"},"+8 % de velocidad.",1,0,{{20,0,1.08}},0},  // run-away
+  {{"Poder Arena","Sand Force","Force Sable","Silicoforza","沙之力","沙之力"},"+30 % de daño Roca, Tierra y Acero con tormenta de arena.",0,0,{},12},  // sand-force
+  {{"Ímpetu Arena","Sand Rush","Baigne Sable","Remasabbia","拨沙","撥沙"},"+50 % de velocidad con tormenta de arena.",1,0,{{21,3,1.5}},0},  // sand-rush
+  {{"Expulsarena","Sand Spit","Expul’Sable","Sputasabbia","吐沙","吐沙"},"",0,0,{},0},  // sand-spit
+  {{"Chorro Arena","Sand Stream","Sable Volant","Sabbiafiume","扬沙","揚沙"},"Pone una tormenta de arena al empezar la partida y cada 3 minutos.",1,0,{{32,3,0}},0},  // sand-stream
+  {{"Velo Arena","Sand Veil","Voile Sable","Sabbiavelo","沙隐","沙隱"},"Con tormenta de arena esquiva el 15 % de los golpes.",1,1,{{29,3,0.15}},0},  // sand-veil
+  {{"Herbívoro","Sap Sipper","Herbivore","Mangiaerba","食草","食草"},"Los ataques de tipo Planta no le hacen daño: le curan un poco.",1,0,{{19,4,0}},0},  // sap-sipper
+  {{"Banco","Schooling","Banc","Banco","鱼群","魚群"},"Forma banco: +25 % de vida y, con más de 1/4 de vida, +50 % de daño.",2,0,{{31,0,1.25},{12,0,1.5}},0},  // schooling
+  {{"Intrépido","Scrappy","Querelleur","Nervisaldi","胆量","膽量"},"Sus movimientos Normal y Lucha dañan del todo a los Fantasma.",0,0,{},11},  // scrappy
+  {{"Disemillar","Seed Sower","Semencier","Spargisemi","掉出种子","掉出種子"},"",0,0,{},0},  // seed-sower
+  {{"Dicha","Serene Grace","Sérénité","Leggiadro","天恩","天恩"},"Las quemaduras, venenos y frenazos de sus movimientos son el doble de fuertes.",0,0,{},4},  // serene-grace
+  {{"Guardia Espectro","Shadow Shield","Spectro-Bouclier","Spettroguardia","幻影防守","幻影防守"},"Con la vida casi llena recibe la mitad de daño.",1,0,{{16,0,0.5}},0},  // shadow-shield
+  {{"Sombra Trampa","Shadow Tag","Marque Ombre","Pedinombra","踩影","踩影"},"",0,0,{},0},  // shadow-tag
+  {{"Cortante","Sharpness","Incisif","Affilama","锋锐","鋒銳"},"+30 % de daño con los cortes.",0,0,{},8},  // sharpness
+  {{"Mudar","Shed Skin","Mue","Muta","蜕皮","蛻皮"},"Cada 5 s muda: se quita los frenazos y recupera un 2 % de vida.",0,1,{},26},  // shed-skin
+  {{"Potencia Bruta","Sheer Force","Sans Limite","Forzabruta","强行","強行"},"+25 % de daño con movimientos que queman, envenenan, frenan o empujan, pero pierden ese efecto.",0,0,{},3},  // sheer-force
+  {{"Caparazón","Shell Armor","Coque Armure","Guscioscudo","硬壳盔甲","硬殼盔甲"},"Recibe un 8 % menos de daño.",1,0,{{13,0,0.92}},0},  // shell-armor
+  {{"Polvo Escudo","Shield Dust","Écran Poudre","Polvoscudo","鳞粉","鱗粉"},"No le frenan las trampas pegajosas ni el terreno.",0,1,{},59},  // shield-dust
+  {{"Escudo Limitado","Shields Down","Bouclier-Carcan","Scudosoglia","界限盾壳","界限盾殼"},"",0,0,{},0},  // shields-down
+  {{"Simple","Simple","Simple","Disinvoltura","单纯","單純"},"",0,0,{},0},  // simple
+  {{"Encadenado","Skill Link","Multi-Coups","Abillegame","连续攻击","連續攻擊"},"+25 % de daño con los movimientos de varios golpes.",0,1,{},43},  // skill-link
+  {{"Inicio Lento","Slow Start","Début Calme","Lentoinizio","慢启动","慢啟動"},"Arranca lento: el primer minuto hace −40 % de daño y va más despacio; después, a plena potencia.",0,0,{},15},  // slow-start
+  {{"Quitanieves","Slush Rush","Chasse-Neige","Spalaneve","拨雪","撥雪"},"+50 % de velocidad con nieve.",1,0,{{21,4,1.5}},0},  // slush-rush
+  {{"Francotirador","Sniper","Sniper","Cecchino","狙击手","狙擊手"},"Sus golpes críticos hacen ×2 de daño (en vez de ×1,5).",1,0,{{25,0,2}},0},  // sniper
+  {{"Manto Níveo","Snow Cloak","Rideau Neige","Mantelneve","雪隐","雪隱"},"Con nieve esquiva el 15 % de los golpes.",1,1,{{29,4,0.15}},0},  // snow-cloak
+  {{"Nevada","Snow Warning","Alerte Neige","Scendineve","降雪","降雪"},"Pone nieve al empezar la partida y cada 3 minutos.",1,0,{{32,4,0}},0},  // snow-warning
+  {{"Poder Solar","Solar Power","Force Soleil","Solarpotere","太阳之力","太陽之力"},"+40 % de daño especial con sol, pero el sol le quita algo de vida.",0,0,{},13},  // solar-power
+  {{"Roca Sólida","Solid Rock","Solide Roc","Solidroccia","坚硬岩石","堅硬岩石"},"Los ataques muy eficaces le hacen un 25 % menos.",1,0,{{17,0,0.75}},0},  // solid-rock
+  {{"Coránima","Soul-Heart","Animacœur","Cuoreanima","魂心","魂心"},"",0,0,{},0},  // soul-heart
+  {{"Insonorizar","Soundproof","Anti-Bruit","Antisuono","隔音","隔音"},"Recibe un 10 % menos de daño especial.",1,1,{{15,1,0.9}},0},  // soundproof
+  {{"Impulso","Speed Boost","Turbo","Acceleratore","加速","加速"},"Cada 10 segundos va un 1,5 % más rápido (hasta +30 %).",0,0,{},14},  // speed-boost
+  {{"Vigilante","Stakeout","Filature","Sorveglianza","蹲守","監視"},"",0,0,{},0},  // stakeout
+  {{"Rezagado","Stall","Frein","Rallentatore","慢出","慢出"},"",0,0,{},0},  // stall
+  {{"Acérrimo","Stalwart","Nerfs d’Acier","Volontà di Ferro","坚毅","堅毅"},"",0,0,{},0},  // stalwart
+  {{"Firmeza","Stamina","Endurance","Sopportazione","持久力","持久力"},"Cada golpe cuerpo a cuerpo que recibe le sube un poco la defensa.",0,0,{},44},  // stamina
+  {{"Cambio Táctico","Stance Change","Déclic Tactique","Accendilotta","战斗切换","戰鬥切換"},"Alterna cada 8 s entre filo (+20 % de daño) y escudo (−20 % de daño recibido).",0,0,{},17},  // stance-change
+  {{"Electricidad Estática","Static","Statik","Statico","静电","靜電"},"Quien le golpea cuerpo a cuerpo se queda frenado (paralizado).",0,0,{},45},  // static
+  {{"Impasible","Steadfast","Impassible","Cuordeciso","不屈之心","不屈之心"},"Al recibir un golpe, +10 % de velocidad un momento (se acumula).",0,1,{},23},  // steadfast
+  {{"Acero Templado","Steelworker","Expert Acier","Tempracciaio","钢能力者","鋼能力者"},"+20 % de daño con movimientos de tipo Acero.",1,0,{{0,16,1.2}},0},  // steelworker
+  {{"Alma Acerada","Steely Spirit","Boost Acier","Spiritoferreo","钢之意志","鋼之意志"},"+20 % de daño con movimientos de tipo Acero.",1,0,{{0,16,1.2}},0},  // steely-spirit
+  {{"Hedor","Stench","Puanteur","Tanfo","恶臭","惡臭"},"Sus golpes a veces frenan (1 de cada 10).",0,1,{},38},  // stench
+  {{"Viscosidad","Sticky Hold","Glu","Antifurto","黏着","黏著"},"Atrae los objetos desde más lejos (+20 % de imán).",1,1,{{26,0,1.2}},0},  // sticky-hold
+  {{"Colector","Storm Drain","Lavabo","Acquascolo","引水","引水"},"Los ataques de tipo Agua no le hacen daño: le curan un poco.",1,0,{{19,2,0}},0},  // storm-drain
+  {{"Mandíbula Fuerte","Strong Jaw","Prognathe","Ferromascella","强壮之颚","強壯之顎"},"+30 % de daño con los mordiscos.",0,0,{},6},  // strong-jaw
+  {{"Robustez","Sturdy","Fermeté","Vigore","结实","結實"},"Un golpe que le dejaría KO le deja con 1 de vida (cada 90 s).",1,0,{{34,0,0}},0},  // sturdy
+  {{"Ventosas","Suction Cups","Ventouse","Ventose","吸盘","吸盤"},"",0,0,{},0},  // suction-cups
+  {{"Afortunado","Super Luck","Chanceux","Supersorte","超幸运","超幸運"},"+10 % de probabilidad de golpe crítico.",1,0,{{24,0,0.1}},0},  // super-luck
+  {{"Néctar Dulce","Supersweet Syrup","Nectar Mielleux","Sciroppo Sublime","甘露之蜜","甘露之蜜"},"",0,0,{},0},  // supersweet-syrup
+  {{"General Supremo","Supreme Overlord","Général Suprême","Generale Supremo","大将","大將"},"",0,0,{},0},  // supreme-overlord
+  {{"Enjambre","Swarm","Essaim","Aiutinsetto","虫之预感","蟲之預感"},"+35 % de daño de tipo Bicho con poca vida (menos de 1/3).",1,0,{{1,11,1.35}},0},  // swarm
+  {{"Velo Dulce","Sweet Veil","Gluco-Voile","Dolcevelo","甜幕","甜幕"},"No le frenan las trampas pegajosas ni el terreno.",0,1,{},59},  // sweet-veil
+  {{"Nado Rápido","Swift Swim","Glissade","Nuotovelox","悠游自如","悠游自如"},"+50 % de velocidad con lluvia.",1,0,{{21,2,1.5}},0},  // swift-swim
+  {{"Simbiosis","Symbiosis","Symbiose","Simbiosi","共生","共生"},"",0,0,{},0},  // symbiosis
+  {{"Sincronía","Synchronize","Synchro","Sincronismo","同步","同步"},"Quien le golpea cuerpo a cuerpo recibe parte del golpe.",0,1,{},52},  // synchronize
+  {{"Tumbos","Tangled Feet","Pieds Confus","Intricopiedi","蹒跚","蹣跚"},"Frenado, esquiva el 20 % de los golpes.",0,1,{},42},  // tangled-feet
+  {{"Experto","Technician","Technicien","Tecnico","技术高手","技術高手"},"+35 % de daño con los ataques de golpes flojos.",0,0,{},1},  // technician
+  {{"Telepatía","Telepathy","Télépathe","Telepatia","心灵感应","心靈感應"},"Lee las intenciones: esquiva el 8 % de los golpes.",1,1,{{28,0,0.08}},0},  // telepathy
+  {{"Teracambio","Tera Shift","Téramorphose","Teramorfosi","太晶变形","太晶變形"},"",0,0,{},0},  // tera-shift
+  {{"Terravoltaje","Teravolt","Téra-Voltage","Teravolt","兆级电压","兆級電壓"},"",0,0,{},0},  // teravolt
+  {{"Termoconversión","Thermal Exchange","Thermodynamique","Termoscambio","热交换","熱交換"},"",0,0,{},0},  // thermal-exchange
+  {{"Sebo","Thick Fat","Isograisse","Grassospesso","厚脂肪","厚脂肪"},"Recibe un 40 % menos de daño de Fuego y Hielo.",2,0,{{14,1,0.6},{14,5,0.6}},0},  // thick-fat
+  {{"Cromolente","Tinted Lens","Lentiteintée","Lentifumé","有色眼镜","有色眼鏡"},"Sus movimientos poco eficaces hacen daño normal.",0,0,{},10},  // tinted-lens
+  {{"Torrente","Torrent","Torrent","Acquaiuto","激流","激流"},"+35 % de daño de tipo Agua con poca vida (menos de 1/3).",1,0,{{1,2,1.35}},0},  // torrent
+  {{"Garra Dura","Tough Claws","Griffe Dure","Unghiedure","硬爪","硬爪"},"+25 % de daño con ataques cuerpo a cuerpo y embestidas.",2,0,{{6,1,1.25},{6,12,1.25}},0},  // tough-claws
+  {{"Ímpetu Tóxico","Toxic Boost","Rage Poison","Velenimpeto","中毒激升","中毒激升"},"",0,0,{},0},  // toxic-boost
+  {{"Cadena Tóxica","Toxic Chain","Chaîne Toxique","Catena Tossica","毒锁链","毒鎖鏈"},"",0,0,{},0},  // toxic-chain
+  {{"Capa Tóxica","Toxic Debris","Dépôt Toxique","Mantossina","毒满地","毒滿地"},"",0,0,{},0},  // toxic-debris
+  {{"Calco","Trace","Calque","Traccia","复制","複製"},"",0,0,{},0},  // trace
+  {{"Transistor","Transistor","Transistor","Transistor","电晶体","電晶體"},"+20 % de daño con movimientos de tipo Eléctrico.",1,0,{{0,3,1.2}},0},  // transistor
+  {{"Primer Auxilio","Triage","Prioguérison","Primacura","先行治疗","先行治療"},"",0,0,{},0},  // triage
+  {{"Ausente","Truant","Absentéisme","Pigrone","懒惰","懶惰"},"Golpes sueltos y fuertes: tarda un 60 % más en recargar, pero cada golpe hace +35 %.",2,0,{{30,0,1.6},{3,0,1.35}},0},  // truant
+  {{"Turbollama","Turboblaze","Turbo Brasier","Piroturbina","涡轮火焰","渦輪火焰"},"",0,0,{},0},  // turboblaze
+  {{"Ignorante","Unaware","Inconscient","Imprudenza","纯朴","純樸"},"No se deja impresionar: recibe un 8 % menos de daño.",1,1,{{13,0,0.92}},0},  // unaware
+  {{"Liviano","Unburden","Délestage","Agiltecnica","轻装","輕裝"},"Sin objeto va un 15 % más rápido.",0,1,{},30},  // unburden
+  {{"Nerviosismo","Unnerve","Tension","Agitazione","紧张感","緊張感"},"Pone nerviosos a los enemigos: le hacen un 6 % menos de daño.",1,1,{{13,0,0.94}},0},  // unnerve
+  {{"Puño Invisible","Unseen Fist","Poing Invisible","Pugni Invisibili","无形拳","無形拳"},"",0,0,{},0},  // unseen-fist
+  {{"Tinovictoria","Victory Star","Victorieux","Vittorstella","胜利之星","勝利之星"},"",0,0,{},0},  // victory-star
+  {{"Espíritu Vital","Vital Spirit","Esprit Vital","Spiritovivo","干劲","幹勁"},"No le frenan las trampas pegajosas ni el terreno.",0,0,{},59},  // vital-spirit
+  {{"Absorbe Electricidad","Volt Absorb","Absorbe-Volt","Assorbivolt","蓄电","蓄電"},"Los ataques de tipo Eléctrico no le hacen daño: le curan un poco.",1,0,{{19,3,0}},0},  // volt-absorb
+  {{"Alma Errante","Wandering Spirit","Âme Vagabonde","Anima Errante","游魂","遊魂"},"",0,0,{},0},  // wandering-spirit
+  {{"Absorbe Agua","Water Absorb","Absorbe-Eau","Assorbacqua","储水","儲水"},"Los ataques de tipo Agua no le hacen daño: le curan un poco.",1,0,{{19,2,0}},0},  // water-absorb
+  {{"Pompa","Water Bubble","Aquabulle","Bolladacqua","水泡","水泡"},"+40 % de daño de tipo Agua y recibe la mitad de daño de Fuego.",2,0,{{0,2,1.4},{14,1,0.5}},0},  // water-bubble
+  {{"Hidrorrefuerzo","Water Compaction","Sable Humide","Idrorinforzo","遇水凝固","遇水凝固"},"",0,0,{},0},  // water-compaction
+  {{"Velo Agua","Water Veil","Ignifu-Voile","Idrovelo","水幕","水幕"},"La lava no le quema y recibe la mitad de daño de Fuego.",0,1,{},57},  // water-veil
+  {{"Armadura Frágil","Weak Armor","Armurouillée","Sottilguscio","碎裂铠甲","碎裂鎧甲"},"Al recibir un golpe físico se aligera: +20 % de velocidad un momento.",0,1,{},22},  // weak-armor
+  {{"Cuerpo Horneado","Well-Baked Body","Bien Cuit","Bentostato","焦香之躯","焦香之軀"},"Los ataques de tipo Fuego no le hacen daño: le curan un poco.",1,0,{{19,1,0}},0},  // well-baked-body
+  {{"Humo Blanco","White Smoke","Écran Fumée","Fumochiaro","白色烟雾","白色煙霧"},"No le frenan las trampas pegajosas ni el terreno.",0,0,{},59},  // white-smoke
+  {{"Huida","Wimp Out","Escampette","Fuggifuggi","跃跃欲逃","躍躍欲逃"},"",0,0,{},0},  // wimp-out
+  {{"Energía Eólica","Wind Power","Turbine Éolienne","Energia Eolica","风力发电","風力發電"},"",0,0,{},0},  // wind-power
+  {{"Surcavientos","Wind Rider","Aéroporté","Vento Propizio","乘风","乘風"},"",0,0,{},0},  // wind-rider
+  {{"Superguarda","Wonder Guard","Garde Mystik","Magidifesa","神奇守护","神奇守護"},"Lo que no es muy eficaz apenas le hace daño (35 %); lo muy eficaz, un 50 % más.",1,0,{{18,0,0}},0},  // wonder-guard
+  {{"Piel Milagro","Wonder Skin","Peau Miracle","Splendicute","奇迹皮肤","奇跡皮膚"},"",0,0,{},0},  // wonder-skin
+  {{"Modo Daruma","Zen Mode","Mode Transe","Stato Zen","达摩模式","達摩模式"},"Con menos de la mitad de vida entra en Modo Daruma: +30 % de daño especial.",0,1,{},16},  // zen-mode
+  {{"Cambio Heroico","Zero to Hero","Supermutation","Supercambio","全能变身","全能變身"},"",0,0,{},0},  // zero-to-hero
 };
 static const char* GENERIC_DESC[NTYPES] = {"+8 % de daño con movimientos de tipo Normal.","+8 % de daño con movimientos de tipo Fuego.","+8 % de daño con movimientos de tipo Agua.","+8 % de daño con movimientos de tipo Eléctrico.","+8 % de daño con movimientos de tipo Planta.","+8 % de daño con movimientos de tipo Hielo.","+8 % de daño con movimientos de tipo Lucha.","+8 % de daño con movimientos de tipo Veneno.","+8 % de daño con movimientos de tipo Tierra.","+8 % de daño con movimientos de tipo Volador.","+8 % de daño con movimientos de tipo Psíquico.","+8 % de daño con movimientos de tipo Bicho.","+8 % de daño con movimientos de tipo Roca.","+8 % de daño con movimientos de tipo Fantasma.","+8 % de daño con movimientos de tipo Dragón.","+8 % de daño con movimientos de tipo Siniestro.","+8 % de daño con movimientos de tipo Acero.","+8 % de daño con movimientos de tipo Hada."};
 // [habilidad 1, habilidad 2, oculta]: índice en ABIL + 1 (0 = no tiene)

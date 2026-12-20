@@ -3,7 +3,7 @@
 #include "display_mode.h"
 #include "account.h"
 
-enum State { ST_MENU, ST_DEX, ST_STARTMOVE, ST_LOADOUT, ST_PLAY, ST_PAUSE, ST_LEVELUP, ST_OVER, ST_SHOP, ST_GACHA, ST_BAN, ST_LOADING, ST_LANG, ST_MISSIONS, ST_BOND, ST_ACH, ST_ITEM, ST_COOP, ST_COOPWAIT, ST_KECLEON, ST_BLACK, ST_ONLINE, ST_COOPSEL, ST_OPTIONS, ST_QUIZ, ST_BAG, ST_MUSIC, ST_STATS,ST_DIFFICULTY,ST_ACCOUNT };
+enum State { ST_MENU, ST_DEX, ST_STARTMOVE, ST_LOADOUT, ST_PLAY, ST_PAUSE, ST_LEVELUP, ST_OVER, ST_SHOP, ST_GACHA, ST_BAN, ST_LOADING, ST_LANG, ST_MISSIONS, ST_BOND, ST_ACH, ST_ITEM, ST_COOP, ST_COOPWAIT, ST_KECLEON, ST_BLACK, ST_ONLINE, ST_COOPSEL, ST_OPTIONS, ST_QUIZ, ST_BAG, ST_MUSIC, ST_STATS,ST_DIFFICULTY,ST_ACCOUNT,ST_ROCKET };
 static State gState = ST_MENU;
 static const u32 BTN_KEYS[4] = {KEY_X, KEY_Y, KEY_B, KEY_A};
 static const char* BTN_NAMES[4] = {"X", "Y", "B", "A"};
@@ -229,13 +229,14 @@ static void prepareLoadout() {
     for (int i = 0; i < 4; i++) gOrder[i] = i;
     gSelBtn = 3; gSelMove = -1; gAfterPause = false;
 }
+static int starterChoice(int di){int id=(int)gSave.startItem[di]-1,idx=ItemRules::index(id);return permLvOf(di,PU_STARTITEM)&&ItemRules::purchasable(id)&&gSave.heldBag[idx]>0?id:-1;}
 static void beginRun() {
     if (gCoop) {
         CoopHello h; memset(&h, 0, sizeof h);
         h.di = gSel; h.shiny = gSave.shinyOn[gSel] && gSave.shiny[gSel]; h.nStart = gNStart;
         h.start[0] = gStartChoice[0]; h.start[1] = gStartChoice[1];
         for (int i = 0; i < NPERM; i++) h.perm[i] = (u8)permLvOf(gSel, i);
-        h.look=gSave.look[gSel];h.prestige=gSave.prestige[gSel];h.difficulty=gSave.difficulty;
+        h.winter=winterOn();h.starter=starterChoice(gSel)+1;h.look=gSave.look[gSel];h.prestige=gSave.prestige[gSel];h.difficulty=gSave.difficulty;
         h.nat = (u8)monNature(gSel); h.abil = (s16)monAbil(gSel);
         coopHelloSet(h);
         gCoopErr = 0;
@@ -259,6 +260,11 @@ static void doLoadRun() {
         for (int i = 0; i < 4; i++) keep[i] = gMoves[i];
         for (int i = 0; i < 4; i++) gMoves[i] = keep[gOrder[i]];
     }
+    // Selection screens call playReset too; spend stock only when a run starts.
+    if(gCoop){for(int i=0;i<2;i++)if(gCH[i].starter&&gCH[i].perm[PU_STARTITEM])playStarterEquip(i,gCH[i].starter-1);}
+    else playStarterEquip(0,starterChoice(gSel));
+    int starter=gCoop?(int)gCH[gCoopMe].starter-1:starterChoice(gSel);int stock=ItemRules::index(starter);
+    if(stock>=0&&gSave.heldBag[stock]){gSave.heldBag[stock]--;saveWrite();}
     playPreloadSprites();
     gSave.lastChar = gSel;
     musicPlay(MUS_BATTLE);
@@ -272,7 +278,8 @@ static float gKecFx;                  // destello al comprar
 static u64 gKecFxT;
 static bool kecSkins() { if (hwOn()) return true; for (int k = 0; k < 3; k++) if (gSave.skin[k]) return true; return false; }
 static int kecTmPages() { return (8 + kecPer() - 1) / kecPer(); }
-static int kecPages() { return kecObjPages() + kecTmPages() + (kecSkins() ? (3 + kecPer() - 1) / kecPer() : 0); }
+static int kecHeldPages(){return (22+kecPer()-1)/kecPer();}
+static int kecPages() { return kecObjPages() + kecTmPages() + kecHeldPages() + (kecSkins() ? (3 + kecPer() - 1) / kecPer() : 0); }
 #define SKIN_PRICE 300
 static void kecSkinRow(float y, int k) {
     bool big = gSave.bigUI;
@@ -311,7 +318,7 @@ static void kecRow(float y, const char* name, const char* desc, int price, int o
     snprintf(gTmp, sizeof gTmp, "%d", price);
     if (button(big ? 212 : 228, y + 6, big ? 96 : 80, big ? 48 : 38, gTmp, can ? col : COL(80, 84, 110, 255), 0.5f * (big ? 1.2f : 1), IC_COIN)) {
         gKecSel = id;
-        bool ok = id >= 100 ? shopBuyItem(id - 100) : shopBuyTm(id);
+        bool ok = id>=2000?shopBuyHeld(id-2000):id >= 1000 ? shopBuyItem(id - 1000) : shopBuyTm(id);
         if (ok) { sfxPlay(SFX_LEVEL); gKecFx = 1; gKecFxT = osGetTime(); }
         else { msg("No tienes suficientes Pokémonedas"); sfxPlay(SFX_HURT); }
     }
@@ -329,16 +336,19 @@ static void drawKecleon() {
     int tm[8], n = tmDaily(tm);
     int di = partner();
     int tp = kecTmPages();
-    if (gKecPage >= op + tp) {
+    if (gKecPage >= op + tp+kecHeldPages()) {
         for (int k = 0; k < per; k++) {
-            int i = (gKecPage - op - tp) * per + k; if (i >= 3) break;
+            int i = (gKecPage - op - tp-kecHeldPages()) * per + k; if (i >= 3) break;
             kecSkinRow(30 + k * step, i);
         }
+    } else if(gKecPage>=op+tp){
+        int ids[24],n=0;for(int i=0;i<ItemRules::count;i++)if(ItemRules::purchasable(ItemRules::item(i)))ids[n++]=ItemRules::item(i);
+        for(int k=0;k<per;k++){int i=(gKecPage-op-tp)*per+k;if(i>=n)break;int id=ids[i];kecRow(30+k*step,itemName(id),itemDesc(id),500,gSave.heldBag[ItemRules::index(id)],255,-1,false,COL(70,140,130,255),2000+id);}
     } else if (gKecPage < op) {
         static const u32 bc[3] = {COL(70, 150, 90, 255), COL(70, 110, 190, 255), COL(150, 90, 190, 255)};
         for (int k = 0; k < per; k++) {
             int i = gKecPage * per + k; if (i >= 3) break;
-            kecRow(30 + k * step, BAG_NAME[i], BAG_DESC[i], BAG_PRICE[i], gSave.bag[i], 255, -1, false, bc[i], 100 + i);
+            kecRow(30 + k * step, BAG_NAME[i], BAG_DESC[i], BAG_PRICE[i], gSave.bag[i], 255, -1, false, bc[i], 1000 + i);
         }
     } else {
         for (int k = 0; k < per; k++) {
@@ -351,8 +361,8 @@ static void drawKecleon() {
     }
     if (arrowBtn(6, 198, 40, 36, false, gKecPage > 0)) { gKecPage--; sfxPlay(SFX_UI); }
     if (arrowBtn(52, 198, 40, 36, true, gKecPage < pages - 1)) { gKecPage++; sfxPlay(SFX_UI); }
-    snprintf(gTmp, sizeof gTmp, "%s  %d/%d", gKecPage < op ? T("Objetos") : gKecPage < op + tp ? T("MT del día") : T("Disfraces"), gKecPage + 1, pages);
-    if (gKecPage >= op + tp) { snprintf(gTmp + strlen(gTmp), 40, "  (%u)", (unsigned)gSave.candy); }
+    snprintf(gTmp, sizeof gTmp, "%s  %d/%d", gKecPage < op ? T("Objetos") : gKecPage < op + tp ? T("MT del día") : gKecPage<op+tp+kecHeldPages()?T("Objeto inicial"):T("Disfraces"), gKecPage + 1, pages);
+    if (gKecPage >= op + tp+kecHeldPages()) { snprintf(gTmp + strlen(gTmp), 40, "  (%u)", (unsigned)gSave.candy); }
     text(gTmp, 100, 200, 0.42f, GOLD);
     if (gMsgT > 0) text(gMsg, 100, 218, 0.34f, COL(255, 120, 120, 255));
     if (button(232, 198, 82, 36, "Volver", COL(180, 80, 80, 255), 0.5f)) gState = ST_MENU;
@@ -1103,17 +1113,28 @@ static void drawMonBottom(int di) {
         textWrap("Se reinician las mejoras permanentes de este Pokémon. Conserva su colección y gana +0,2% de estadísticas por prestigio.",12,60,296,.5f,WHITE);
         if(button(30,150,260,40,"Confirmar prestigio",COL(170,90,40,255),.5f)){if(prestigeClaim(di)){sfxPlay(SFX_RARE);gMonMode=7;}else msg("No se pudo guardar");}
     } else if(gMonMode==5) {
-        int ids[NFORMS+1],n=1;ids[0]=-1;
+        int ids[NFORMS+2],n=1;ids[0]=-1;if(DEX_NUM[di]==150&&(gSave.rocketFlags&2))ids[n++]=-2;
         for(int i=0;i<NFORMS;i++)if(FORMS[i].species==DEX_NUM[di]&&FORMS[i].kind==0&&sprHas(FORMS[i].sprite))ids[n++]=i;
         int per=gSave.bigUI?2:3,pages=(n+per-1)/per;gMonPage=gMonPage<pages?gMonPage:0;
         for(int k=0;k<per;k++){int idx=gMonPage*per+k;if(idx>=n)break;int f=ids[idx];
-            const char* label=f<0?T("Aspecto original"):T(FORMS[f].name);
-            if(button(10,49+k*(gSave.bigUI?70:48),300,gSave.bigUI?64:44,label,gSave.look[di]==f+1?COL(100,130,60,255):EDGE,gSave.bigUI?.58f:.48f)){
+            const char* label=f==-2?T("Mewtwo Obsidiana"):f<0?T("Aspecto original"):T(FORMS[f].name);
+            if(button(10,49+k*(gSave.bigUI?70:48),300,gSave.bigUI?64:44,label,gSave.look[di]==(u16)(f+1)?COL(100,130,60,255):EDGE,gSave.bigUI?.58f:.48f)){
                 gSave.look[di]=f+1;saveWrite();sfxPlay(SFX_UI);
             }
         }
         if(arrowBtn(6,204,50,30,false,gMonPage>0))gMonPage--;
         if(arrowBtn(60,204,50,30,true,gMonPage<pages-1))gMonPage++;
+        if(button(116,204,88,30,"Objeto inicial",COL(100,130,90,255),.34f)){gMonMode=10;gMonPage=0;}
+    } else if(gMonMode==10){
+        if(!permLvOf(di,PU_STARTITEM)){textWrap(T("Desbloquea Objeto inicial en Mejoras"),12,66,296,.6f,WHITE);}
+        else{
+          int ids[25],n=1;ids[0]=-1;for(int i=0;i<ItemRules::count;i++)if(gSave.heldBag[i]&&ItemRules::purchasable(ItemRules::item(i)))ids[n++]=ItemRules::item(i);
+          int per=gSave.bigUI?2:3,pages=(n+per-1)/per;if(gMonPage>=pages)gMonPage=0;
+          for(int k=0;k<per;k++){int i=gMonPage*per+k;if(i>=n)break;int id=ids[i];char label[120];if(id<0)snprintf(label,sizeof label,"%s",T("Ninguno"));else snprintf(label,sizeof label,"%s ×%u",itemName(id),(unsigned)gSave.heldBag[ItemRules::index(id)]);
+            if(button(10,49+k*(gSave.bigUI?70:48),300,gSave.bigUI?64:44,label,gSave.startItem[di]==id+1?COL(100,130,60,255):EDGE,gSave.bigUI?.58f:.48f)){gSave.startItem[di]=id+1;saveWrite();sfxPlay(SFX_UI);}
+          }
+          if(arrowBtn(6,204,50,30,false,gMonPage>0))gMonPage--;if(arrowBtn(60,204,50,30,true,gMonPage<pages-1))gMonPage++;
+        }
     } else {
         text("Elige la MT a enseñar", 160, 44, 0.42f, GOLD, true);
         int l[NTM], n = 0;
@@ -1145,8 +1166,9 @@ static void drawDexTop(u64 ms) {
     text(gTmp, 200, 2, 0.6f, GOLD, true);
     if (own && gDexTop == 1) {
         if(gMonMode==5){int f=gSave.look[gDexSel]-1;bool valid=f>=0&&f<NFORMS;
-            text(valid?T(FORMS[f].name):T("Aspecto original"),200,40,.6f,GOLD,true);
-            sprDraw(valid?FORMS[f].sprite:DEX_NUM[gDexSel],0,ms,true,200,165,nullptr,2,gSave.shinyOn[gDexSel]);
+            bool rocket=gSave.look[gDexSel]==65535&&DEX_NUM[gDexSel]==150;C2D_ImageTint tint;if(rocket)C2D_PlainImageTint(&tint,COL(38,25,60,255),.75f);
+            text(rocket?T("Mewtwo Obsidiana"):valid?T(FORMS[f].name):T("Aspecto original"),200,40,.6f,GOLD,true);
+            sprDraw(valid?FORMS[f].sprite:DEX_NUM[gDexSel],0,ms,true,200,165,rocket?&tint:nullptr,2,gSave.shinyOn[gDexSel]);
         }else drawDexMoves(gDexSel);return;
     }
     panel(14, 28, 160, 196, WHITE, COL(26, 49, 112, 255));
@@ -1351,7 +1373,7 @@ static void drawPlayBottom() {
     panel(8, 30, 304, 46, EDGE, PANEL);
     text("Objeto equipado", 16, 31, 0.38f, COL(170, 195, 245, 255));
     if(!playHeldCount())text("Ninguno",16,48,.5f,WHITE);
-    for(int slot=0;slot<playHeldCount();slot++)text(itemName(playHeldItem(slot)),16+slot*100,49,playHeldCount()>1?.32f:.5f,WHITE);
+    for(int slot=0;slot<4;slot++)if(playHeldItem(slot)>=0){const char* label=itemName(playHeldItem(slot));float size=playHeldCount()>1?.32f:.5f;float width=playHeldCount()>1?140:204;while(size>.22f&&textW(label,size)>width)size-=.01f;text(label,16+(slot%2)*148,45+(slot/2)*14,size,WHITE);}
     if (playItem() >= 11 && playItem() <=12 &&playHeldCount()==1) text(T("SELECT: Mega"), 224, 48, 0.38f, GOLD);
     if (gCoop) {
         text("Orbes no disponibles en cooperativo", 160, 120, 0.4f, COL(170, 195, 245, 255), true);
@@ -1459,7 +1481,7 @@ static void drawOver() {
 }
 
 // ---------------------------------------------------------------- mejoras permanentes
-static const u8 PERM_ICON[NPERM] = {IC_HEART, IC_FIST, IC_BOOT, IC_CLOCK, IC_SHIELD, IC_SPROUT, IC_MAGNET, IC_BOOK, IC_COIN, IC_CARDS, IC_STAR, IC_UP, IC_BAN, IC_CURSOR, IC_CURSOR};
+static const u8 PERM_ICON[NPERM] = {IC_HEART, IC_FIST, IC_BOOT, IC_CLOCK, IC_SHIELD, IC_SPROUT, IC_MAGNET, IC_BOOK, IC_COIN, IC_CARDS, IC_STAR, IC_UP, IC_BAN, IC_CURSOR, IC_CURSOR,IC_CARDS,IC_CROWN,IC_STAR,IC_CURSOR};
 static int gUpgList[DEX_N], gUpgN, gUpgI;
 static int pokeLevels(int di) { int t = 0; for (int i = 0; i < NPERM; i++) t += permLvOf(di, i); return t; }
 // Cada Pokémon tiene sus mejoras: el compañero va primero, luego los que ya tienen niveles.
@@ -2009,9 +2031,9 @@ static void drawGachaTop(u64 ms) {
 static void drawBan() {
     bgFill();
     int di = gDexSel, cap = permLvOf(di, PU_BAN);
-    if (cap > 3) cap = 3;
+    if (cap > 5) cap = 5;
     int used = 0;
-    for (int k = 0; k < 3; k++) used += gSave.pban[di][k] != 0;
+    for (int k = 0; k < 5; k++) used += savedBan(gSave,di,k) != 0;
     snprintf(gTmp, sizeof gTmp, T("Vetar movimientos %d/%d"), used, cap);
     headerBar(gTmp, IC_BAN);
     int pages = (NMOVES + 11) / 12;
@@ -2024,9 +2046,9 @@ static void drawBan() {
         if (moveBanned(di, m)) icon(IC_BAN, x + 126, y - 2, 0.75f);
         if (tapIn(x, y, 154, 26)) {
             int slot = -1;
-            for (int k = 0; k < 3; k++) if (gSave.pban[di][k] == m + 1) slot = k;
-            if (slot >= 0) gSave.pban[di][slot] = 0;
-            else if (used < cap) { for (int k = 0; k < 3; k++) if (!gSave.pban[di][k]) { gSave.pban[di][k] = (u16)(m + 1); break; } }
+            for (int k = 0; k < 5; k++) if (savedBan(gSave,di,k) == m + 1) slot = k;
+            if (slot >= 0) savedBan(gSave,di,slot) = 0;
+            else if (used < cap) { for (int k = 0; k < 5; k++) if (!savedBan(gSave,di,k)) { savedBan(gSave,di,k) = (u16)(m + 1); break; } }
             else msg("Sin vetos libres");
             saveWrite();
         }
@@ -2036,6 +2058,8 @@ static void drawBan() {
     if (button(220, 206, 94, 28, "Volver", COL(180, 80, 80, 255), 0.5f)) { gState = ST_DEX; gDexTop = 1; gMonMode = 0; sprFreeAll(); }
     if (gMsgT > 0) text(gMsg, 160, 190, 0.4f, COL(255, 120, 120, 255), true);
 }
+
+#include "menu_rocket.inc"
 
 int main() {
     osSetSpeedupEnable(true);   // New 3DS: CPU a 804 MHz (no afecta a la Old 3DS)
@@ -2148,8 +2172,10 @@ int main() {
             if (playState() == PS_LEVELUP) { playBuildCards(gCards); gCardPage = 0; gState = ST_LEVELUP; }
             else if (playState() == PS_BOND) { gState = ST_BOND; for (int i = 0; i < 4; i++) gBondSel[i] = false; }
             else if (playState() == PS_ITEM) { gState = ST_ITEM; }
+            else if(playState()==PS_CASINO){rocketBegin();gState=ST_ROCKET;}
             else if (playState() == PS_OVER || playState() == PS_WIN) { finishRun(); gState = ST_OVER; }
         }
+        if(gState==ST_ROCKET)rocketStep(dt);
         audioUpdate();
         if (gState == ST_GACHA) slotUpdate(dt);
 
@@ -2191,6 +2217,7 @@ int main() {
             case ST_BLACK: drawBlackTop(now); break;
             case ST_ONLINE: drawOnlineTop(); break;
             case ST_ACCOUNT: drawAccountTop(); break;
+            case ST_ROCKET:drawRocketTop(now);break;
             case ST_GACHA: drawGachaTop(now); break;
             case ST_BAN: topBg(); text("Elige los movimientos que no quieres ver", 200, 100, 0.5f, WHITE, true); break;
             case ST_QUIZ: drawQuizTop(now); break;
@@ -2223,6 +2250,7 @@ int main() {
             case ST_BLACK: drawBlack(); break;
             case ST_ONLINE: drawOnline(); break;
             case ST_ACCOUNT: drawAccount(); break;
+            case ST_ROCKET:drawRocket();break;
             case ST_GACHA: drawGacha(); break;
             case ST_BAN: drawBan(); break;
             case ST_QUIZ: drawQuiz(); break;

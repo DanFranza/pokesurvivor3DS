@@ -69,7 +69,10 @@ struct Save : SaveLayout<DEX_N, 256, uint16_t> {
     uint16_t look[DEX_N]; // cosmetic form index + 1
     uint16_t prestigeHave[DEX_N][3],prestigeTarget[DEX_N];
     EggSave eggs[6];uint8_t eggPacks[10];uint32_t eggSeq;
+    uint8_t rocketFlags;uint32_t rocketFor;uint16_t pbanExtra[DEX_N][2]; // append-only: trail, Obsidian Mewtwo, last visit
 };
+
+inline uint16_t& savedBan(Save& s,int di,int slot){return slot<3?s.pban[di][slot]:s.pbanExtra[di][slot-3];}
 
 template<typename Old> inline void migrateSave(Save& dst, const Old& src) {
 #define SC(f) dst.f = src.f

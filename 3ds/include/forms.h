@@ -1,6 +1,6 @@
 // Generated from the served official forms catalogue; sprite IDs are append-only.
 #pragma once
-#define NFORMS 331
+#define NFORMS 332
 struct FormDef { short sprite, species; unsigned char kind,t1,t2; float hp,spd,pa,sa,df,sd; const char *name,*key; };
 static const FormDef FORMS[NFORMS] = {
 {4000,3,0,4,7,106,112,1.15,1.25,83,100,"Hembra","female"},
@@ -334,4 +334,5 @@ static const FormDef FORMS[NFORMS] = {
 {4328,1017,1,4,2,106,124,1.36,1.03,84,96,"Máscara Fuente","wellspring-mask"},
 {4329,1024,2,0,255,142,114,1.28,1.42,110,110,"Forma Astral","stellar"},
 {4330,1024,2,0,255,113,114,1.22,1.28,110,110,"Forma Teracristal","terastal"},
+{4331,658,3,2,15,102,133,1.5,1.54,67,71,"Greninja Ash","ash"},
 };

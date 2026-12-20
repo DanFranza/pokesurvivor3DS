@@ -34,7 +34,7 @@ include $(DEVKITARM)/3ds_rules
 TARGET		:=	pokesurvivor3ds
 APP_TITLE	:=	PokeSurvivor 3DS
 APP_DESCRIPTION	:=	Survivor-like para Old/New 3DS
-APP_AUTHOR	:=	PokeSurvivor
+APP_AUTHOR	:=	Dan Franza
 BUILD		:=	build
 SOURCES		:=	source
 DATA		:=	data
