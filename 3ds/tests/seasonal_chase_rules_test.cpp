@@ -1,0 +1,3 @@
+#include "../source/seasonal_chase_rules.h"
+#include <cassert>
+int main(){using namespace SeasonalChase;State s;s.begin();assert(s.lives==3&&s.stage==0&&s.sack==4050);assert(s.step(.1f,false,false)==Running);assert(s.hit(-1)==Running);for(int i=0;i<5;i++){assert(s.stage==i);assert(s.hit(1e9)==Portal);assert(s.step(1,false,true)==Portal);assert(s.enterPortal());assert(s.lives==3);}assert(s.stage==5&&s.phase==1);assert(s.hit(1e9)==Running&&s.phase==2);assert(s.hit(1e9)==Running&&s.phase==3);assert(s.hit(1e9)==Victory);assert(s.endless()&&s.stage==0&&s.loop==1&&s.lives==3);assert(s.step(.1f,true,false)==LifeLost&&s.lives==2);assert(s.step(.1f,false,true)==LifeLost&&s.lives==1);assert(s.step(.1f,true,false)==GameOver&&s.lives==0);assert(!s.enterPortal());}

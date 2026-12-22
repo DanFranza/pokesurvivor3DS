@@ -1,0 +1,78 @@
+[
+  {
+    "id": "pueblo",
+    "name": "Pueblo Nevado",
+    "duration": 85,
+    "mobs": [
+      225,
+      361,
+      613,
+      459,
+      220
+    ],
+    "sack": 45
+  },
+  {
+    "id": "lago",
+    "name": "Lago Helado",
+    "duration": 85,
+    "mobs": [
+      363,
+      86,
+      712,
+      220,
+      124
+    ],
+    "sack": 95
+  },
+  {
+    "id": "cueva",
+    "name": "Cueva de Cristal",
+    "duration": 85,
+    "mobs": [
+      615,
+      703,
+      698,
+      712,
+      524
+    ],
+    "sack": 165
+  },
+  {
+    "id": "fabrica",
+    "name": "Fábrica de Juguetes",
+    "duration": 85,
+    "mobs": [
+      81,
+      599,
+      137,
+      225,
+      436
+    ],
+    "sack": 340
+  },
+  {
+    "id": "cumbre",
+    "name": "Cumbre de la Ventisca",
+    "duration": 85,
+    "mobs": [
+      215,
+      582,
+      362,
+      221,
+      87
+    ],
+    "sack": 250
+  },
+  {
+    "id": "taller",
+    "name": "Taller del Polo Norte",
+    "duration": 130,
+    "mobs": [
+      225,
+      361,
+      613
+    ],
+    "sack": 800
+  }
+]

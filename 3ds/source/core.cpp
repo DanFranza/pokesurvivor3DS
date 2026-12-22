@@ -3,6 +3,7 @@
 #include "game.h"
 #include "account_storage.h"
 #include <time.h>
+#include "calendar_rules.h"
 #include <initializer_list>
 #include <sys/stat.h>
 
@@ -56,7 +57,7 @@ bool charmHas(int gen) {
     for (int i = 0; i < DEX_N; i++) if (DEX[i].gen == gen) { n++; if (!gSave.owned[i]) return false; }
     return n > 0;
 }
-float shinyRate(int gen) { return gen == 10 || charmHas(gen) ? SHINY_RATE * 2 : SHINY_RATE; }
+float shinyRate(int gen) { return BannerRules::shiny(SHINY_RATE,charmHas(gen),gen); }
 const char* typeName(int t) {
     static const char* N[18] = {"Normal", "Fuego", "Agua", "Eléctrico", "Planta", "Hielo", "Lucha", "Veneno", "Tierra", "Volador", "Psíquico", "Bicho", "Roca", "Fantasma", "Dragón", "Siniestro", "Acero", "Hada"};
     return t >= 0 && t < 18 ? T(N[t]) : "";
@@ -212,10 +213,19 @@ bool vfxDraw(int shape, int pal, int frame, float x, float y, float z, float ang
 }
 
 // ---------------------------------------------------------------- iconos
-static C2D_SpriteSheet gIcons;
+static C2D_SpriteSheet gIcons,gBoxIcons;
 void iconsLoad() {
     gIcons = C2D_SpriteSheetLoad("romfs:/gfx/icons.t3x");
+    gBoxIcons=C2D_SpriteSheetLoad("romfs:/gfx/reward_boxes.t3x");
+    if(gBoxIcons){C2D_Image im=C2D_SpriteSheetGetImage(gBoxIcons,0);C3D_TexSetFilter(im.tex,GPU_NEAREST,GPU_NEAREST);}
     if (gIcons) { C2D_Image im = C2D_SpriteSheetGetImage(gIcons, 0); C3D_TexSetFilter(im.tex, GPU_NEAREST, GPU_NEAREST); }
+}
+void iconsFree(){if(gIcons)C2D_SpriteSheetFree(gIcons);if(gBoxIcons)C2D_SpriteSheetFree(gBoxIcons);gIcons=gBoxIcons=nullptr;}
+void boxIcon(int rarity,float x,float y,float scale){
+    if(!gBoxIcons||rarity<0||rarity>=5)return;
+    C2D_Image image=C2D_SpriteSheetGetImage(gBoxIcons,0);Tex3DS_SubTexture st;
+    st.width=38;st.height=44;st.left=rarity*48/256.f;st.right=(rarity*48+38)/256.f;st.top=1;st.bottom=1-44/64.f;image.subtex=&st;
+    stereoWorldImage(image,floorf(x),floorf(y),.6f,nullptr,scale);
 }
 // sc = 1 → celda de 32 px (cada píxel del arte, 2 px de pantalla)
 void icon(int ic, float x, float y, float sc, u32 tint, float z) {
@@ -292,78 +302,7 @@ void saveWrite() {
 int permCost(int id, int lvl) { return (int)(floorf(PERM[id].base * powf(PERM[id].grow, (float)lvl) / 10.0f + 0.5f) * 10); }
 
 // ---------------------------------------------------------------- gacha
-const char* GACHA_GEN_NAMES[10] = {"Kanto", "Johto", "Hoenn", "Sinnoh", "Teselia", "Kalos", "Alola", "Galar", "Paldea", "Noche Espectral"};
-// banner 10 (Halloween): los Pokémon Fantasma de todas las regiones
-static bool inBanner(int i, int gen) { return gen == 10 ? (DEX[i].t1 == 13 || DEX[i].t2 == 13) : DEX[i].gen == gen; }
-const float GACHA_RATES[5] = {45, 30, 17, 6.5f, 1.5f};
-#define RATES GACHA_RATES
-static const int REFUND[6] = {0, 15, 30, 60, 120, 300};
-
-static int rollRarity(int min) {
-    float total = 0;
-    for (int r = min; r <= 5; r++) total += RATES[r - 1];
-    float x = frand() * total;
-    for (int r = min; r <= 5; r++) { x -= RATES[r - 1]; if (x <= 0) return r; }
-    return 5;
-}
-static int pickInBanner(int gen, int rarity, int* outRarity) {
-    static short list[DEX_N];
-    for (int d : {0, -1, 1, -2, 2, -3, 3, -4, 4}) {
-        int r = rarity + d;
-        if (r < 1 || r > 5) continue;
-        int n = 0;
-        for (int i = 0; i < DEX_N; i++)
-            if (inBanner(i, gen) && DEX[i].rarity == r && sprHas(DEX_NUM[i])) list[n++] = i;
-        if (n) { *outRarity = r; return list[rnd() % n]; }
-    }
-    *outRarity = rarity;
-    return STARTERS_IDX[0];
-}
-int gachaPull(int gen, int n, PullResult* out, bool useT10) {
-    if (n == 10 && useT10) { if (gSave.t10 >= 1) gSave.t10--; else return 0; }     // ticket violeta = 10 normales
-    else if (n == 10) { if (gSave.t1 >= 10) gSave.t1 -= 10; else return 0; }
-    else { if (gSave.t1 < n) return 0; gSave.t1 -= n; }
-    int g = gen - 1;
-    bool has4 = false;
-    for (int i = 0; i < n; i++) {
-        gSave.pity[gen]++;
-        int want;
-        if (gSave.pity[gen] >= 70) want = 5;
-        else if (n == 10 && i == n - 1 && !has4) want = rollRarity(4);
-        else want = rollRarity(1);
-        int rar;
-        int idx = pickInBanner(gen, want, &rar);
-        if (rar == 5) gSave.pity[gen] = 0;
-        if (rar >= 4) has4 = true;
-        PullResult& r = out[i];
-        r.dex = idx; r.rarity = rar; r.shiny = false;
-        // 1% de shiny; si ya lo tienes se busca otro de la misma rareza al que le falte
-        if (frand() * 100 < shinyRate(gen) && sprHasShiny(DEX_NUM[idx])) {
-            r.shiny = true;
-            if (gSave.shiny[idx]) {
-                static short alt[DEX_N]; int na = 0;
-                for (int k = 0; k < DEX_N; k++)
-                    if (inBanner(k, gen) && DEX[k].rarity == rar && !gSave.shiny[k] && sprHasShiny(DEX_NUM[k])) alt[na++] = k;
-                if (na) { idx = alt[rnd() % na]; r.dex = idx; }
-            }
-        }
-        r.isNew = !gSave.owned[idx];
-        r.refund = 0;
-        if (r.isNew) gSave.owned[idx] = 1;
-        if (r.shiny) {
-            if (gSave.shiny[idx]) r.refund = REFUND[rar] * 3;
-            gSave.shiny[idx] = 1;
-            r.isNew = r.isNew || r.refund == 0;
-        } else if (!r.isNew) r.refund = REFUND[rar];
-        gSave.coins += r.refund;
-    }
-    if(n==10)eggOnGacha(gen);
-    (void)g;
-    gSave.stat[SB_PULLS] += n;
-    achCheck();
-    saveWrite();
-    return n;
-}
+#include "gacha.inc"
 
 // ---------------------------------------------------------------- Halloween (hora de la consola)
 static time_t hwStart(int year) { struct tm t; memset(&t, 0, sizeof t); t.tm_year = year - 1900; t.tm_mon = 9; t.tm_mday = 30; t.tm_isdst = -1; return mktime(&t); }
@@ -371,6 +310,8 @@ static time_t hwEnd(int year) { struct tm t; memset(&t, 0, sizeof t); t.tm_year 
 const int SKIN_BASE[3] = {94, 25, 197};
 int skinNum(int di) {
     int d = DEX_NUM[di];
+    int cosmetic=cosmeticSprite(di,d);if(gSave.cosmeticMigration||cosmetic!=d)return cosmetic;
+    for(int k=0;k<7;k++)if(d==RewardBoxes::species[k]&&(gSave.winterSkins&gSave.winterSkinOn&(1u<<k))&&sprHas(RewardBoxes::sprite(k)))return RewardBoxes::sprite(k);
     for (int k = 0; k < 3; k++) if (d == SKIN_BASE[k] && gSave.skin[k] && gSave.skinOn[k] && sprHas(3900 + k)) return 3900 + k;
     return d;
 }
@@ -393,6 +334,8 @@ bool hwCountdown(char* out, int n) {
 }
 
 #include "eggs.inc"
+#include "reward_boxes.inc"
+#include "advent.inc"
 
 bool saveImport(const Save& candidate){
  if(saveReadOnly())return false;

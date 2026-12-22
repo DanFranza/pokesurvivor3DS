@@ -14,12 +14,36 @@ node tools/export_game.js      # datos del juego web -> include/gamedata.h (movi
 node tools/export_music.js     # partituras -> include/music.h
 python3 tools/make_sprites.py  # romfs/gfx/pNNNN.t3x + include/spritemeta.h (Pokémon de base)
 python3 tools/make_modern_sprites.py # formas regionales y megaevoluciones
+python3 tools/make_forms.py
+python3 tools/make_power_sprites.py
+python3 tools/make_primal_sprites.py
+python3 tools/make_seasonal_sprites.py
+python3 tools/make_cosmetics.py
+python3 tools/export_cosmetics.py
+python3 tools/make_reward_boxes.py
+python3 tools/make_icons.py
+python3 tools/make_vfx.py
 python3 tools/make_tiles.py    # romfs/gfx/tilesNN.t3x + include/tiles.h (21 biomas)
 make                           # -> pokesurvivor3ds.3dsx
 ```
 
+Para compilar el CIA después de `make`, desde `3ds`:
+
+```sh
+makerom -f cia -o distribution/pokesurvivor3ds.cia -elf pokesurvivor3ds.elf -rsf tools/cia.rsf -icon pokesurvivor3ds.smdh -banner assets/cia/banner.bnr -target t
+```
+
 `romfs/gfx/` se genera (no está en git). Prueba: Azahar o `3dslink pokesurvivor3ds.3dsx` a la consola.
 Para oír la música en consola real hace falta `sdmc:/3ds/dspfirm.cdc` (DSP1); sin él el juego va en silencio.
+
+## v0.4.0 — cosméticos y servicios online
+
+- Vestidor por páginas: 126 skins, 111 marcos y 63 estelas, compras y equipo guardado. Se conservan las variantes de evolución y mega cuando existen; las partículas se adaptan al motor nativo.
+- Fotos de perfil: búsqueda por número de Pokédex, expresiones disponibles y variantes shiny. Se descargan de la web oficial mediante Wi-Fi y quedan en la SD para usarlas sin conexión.
+- Cuenta web: importación de cosméticos y fotos. **Opciones → Cuenta PokéSurvivor → Servicios online** permite consultar el buzón, recoger regalos y canjear códigos. Los premios van a la cuenta web y se importan a 3DS con confirmación. Las partidas nativas no se envían a los rankings oficiales; la cooperación comunitaria nativa sigue siendo para dos jugadores y usa salas distintas de la web.
+- Cajas locales, calendario de adviento de 2026, persecución estacional en solitario, desafío semanal local, Regresiones Primigenias y habilidades/climas de las megas. Los premios e intentos locales son independientes de los de la web. Compras de 1–99 objetos/MT y mejora máxima con precio total antes de confirmar.
+
+Se mantiene Old 3DS con modo Legacy y memoria estándar. Pruebas automáticas y compilación correctas; esta versión no se ha probado en una consola física.
 
 ## Actualización de gameplay v0.3.0
 

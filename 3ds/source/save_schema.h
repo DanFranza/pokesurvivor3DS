@@ -69,7 +69,10 @@ struct Save : SaveLayout<DEX_N, 256, uint16_t> {
     uint16_t look[DEX_N]; // cosmetic form index + 1
     uint16_t prestigeHave[DEX_N][3],prestigeTarget[DEX_N];
     EggSave eggs[6];uint8_t eggPacks[10];uint32_t eggSeq;
-    uint8_t rocketFlags;uint32_t rocketFor;uint16_t pbanExtra[DEX_N][2]; // append-only: trail, Obsidian Mewtwo, last visit
+    uint8_t rocketFlags;uint32_t rocketFor;uint16_t pbanExtra[DEX_N][2];uint32_t weeklyReward,weeklyBestKey,weeklyBestSeconds;uint32_t chaseBestSeconds,chaseWins;uint8_t chaseFlags;
+    alignas(8) uint16_t boxes[5];uint32_t boxSeq;uint8_t winterSkins,winterSkinOn,boxFrames,cosmeticOff,profileFrame; // append-only local reward inventory
+    int seasonalPity[2];uint8_t winterEggPacks,adventFirst;uint32_t adventClaimed;
+    alignas(8) uint64_t cosmeticSkins[2],cosmeticTrails,cosmeticFrames[2];uint16_t cosmeticSkin[DEX_N];uint8_t cosmeticTrail[DEX_N];uint8_t cosmeticFrame,cosmeticMigration;uint16_t cosmeticPhoto;uint8_t cosmeticExpr,cosmeticPhotoShiny;uint64_t cosmeticPhotos[1025];
 };
 
 inline uint16_t& savedBan(Save& s,int di,int slot){return slot<3?s.pban[di][slot]:s.pbanExtra[di][slot-3];}

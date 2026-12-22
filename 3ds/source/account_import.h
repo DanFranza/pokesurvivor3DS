@@ -3,6 +3,7 @@
 #include "../include/save_layout.h"
 #include "account_ids.h"
 #include "account_json.h"
+#include "../include/cosmetics.h"
 #include <algorithm>
 #include <climits>
 
@@ -12,7 +13,7 @@ using AccountJson::Doc;
 inline int amount(double v, int max = INT_MAX) { return v <= 0 ? 0 : v >= max ? max : (int)v; }
 inline int dex(int number) { for (int i = 0; i < DEX_N; ++i) if (DEX_NUM[i] == number) return i; return -1; }
 inline int dexKey(const std::string& s) {
-    if (s.empty() || s.size() > 5) return -1;
+    if (s.empty() || s.size() > 6) return -1;
     int n = 0; for (char c : s) { if (c < '0' || c > '9') return -1; n = n * 10 + c - '0'; }
     return dex(n);
 }
@@ -133,6 +134,21 @@ inline bool apply(const Doc& d, Save& out) {
         out.lastChar = chosen; out.shinyOn[chosen] = d.flag(d.field(s, "partnerShiny")) && out.shiny[chosen];
         out.quizPending = 0;
     }
+    for(int i=0;i<NSKIN;i++)if(d.num(d.field(d.field(s,"skins"),COS_SKINS[i].key))>0)out.cosmeticSkins[i/64]|=1ull<<(i%64);
+    for(int i=0;i<NTRAIL;i++)if(d.num(d.field(d.field(s,"trails"),COS_TRAILS[i].key))>0)out.cosmeticTrails|=1ull<<i;
+    int profile=d.field(s,"profile");std::string frame=d.string(d.field(profile,"frame"));
+    for(int i=0;i<NFRAME;i++){
+        if(d.num(d.field(d.field(s,"marcos"),COS_FRAMES[i].key))>0||(*COS_FRAMES[i].achievement&&d.flag(d.field(d.field(s,"ach"),COS_FRAMES[i].achievement))))out.cosmeticFrames[i/64]|=1ull<<(i%64);
+        if(frame==COS_FRAMES[i].key&&(out.cosmeticFrames[i/64]&(1ull<<(i%64))))out.cosmeticFrame=i+1;
+    }
+    entries(d,d.field(s,"pskin"),[&](const std::string& key,int node){int di=dexKey(key),a=d.arr(node);if(di<0||a<0)return;std::string id=d.string(d.first(a));for(int i=0;i<NSKIN;i++)if(id==COS_SKINS[i].key&&(out.cosmeticSkins[i/64]&(1ull<<(i%64))))out.cosmeticSkin[di]=i+1;});
+    auto photo=[&](const std::string& key,bool equip){
+        size_t dot=key.find('.');if(dot==std::string::npos||dot>4)return;int number=0;for(size_t i=0;i<dot;i++){if(key[i]<'0'||key[i]>'9')return;number=number*10+key[i]-'0';}if(number<1||number>1025)return;
+        std::string expression=key.substr(dot+1);bool shiny=expression.size()>2&&expression.substr(expression.size()-2)==".s";if(shiny)expression.resize(expression.size()-2);
+        for(int e=0;e<20;e++)if(expression==COS_EXPR[e]&&(COS_PHOTOS[number][shiny]&(1u<<e))){out.cosmeticPhotos[number-1]|=1ull<<(e+20*shiny);if(equip){out.cosmeticPhoto=number;out.cosmeticExpr=e;out.cosmeticPhotoShiny=shiny;}break;}
+    };
+    entries(d,d.field(s,"fotos"),[&](const std::string& key,int node){if(d.num(node)>0)photo(key,false);});photo(d.string(d.field(profile,"photo")),true);
+    out.cosmeticMigration=1;
     out.pupgMig = 1;
     return true;
 }

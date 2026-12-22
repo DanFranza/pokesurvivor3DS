@@ -150,7 +150,8 @@ bool accountHttpsRequest(const std::string& url, const std::string* body, const 
     size_t slash = url.find('/', 8);
     if (slash == std::string::npos) { failure = "Adresse de connexion invalide."; return false; }
     std::string host = url.substr(8, slash - 8);
-    if (host != "identitytoolkit.googleapis.com" && host != "firestore.googleapis.com") { failure = "Service de connexion non autorisé."; return false; }
+    if (host != "identitytoolkit.googleapis.com" && host != "firestore.googleapis.com" && host != "pokesurvivor.com" && host != "ice.pokesurvivor.com") { failure = "Service de connexion non autorisé."; return false; }
+    if(host=="pokesurvivor.com"&&(body||bearer||url.substr(slash).find("/assets/tienda/fotos-perfil/")!=0)){failure="Adresse de photo invalide.";return false;}
     std::unique_ptr<Tls> tls(new(std::nothrow) Tls);
     if (!tls || !tls->connect(host)) { failure = "Connexion TLS impossible. Vérifie le Wi-Fi et la date de la console."; return false; }
     std::string request = std::string(body ? "POST " : "GET ") + url.substr(slash) + " HTTP/1.1\r\nHost: " + host + "\r\nConnection: close\r\nAccept: application/json\r\nAccept-Encoding: identity\r\n";

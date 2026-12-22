@@ -39,6 +39,10 @@ static void conversion(const fs::path& fixture) {
     Save s{}; s.magic = 0x50533344; s.coins = 9999; s.best = 500; s.vol = .7f; s.lang = 2;
     s.musicChoice = 3; s.quizPending = 1; s.lastChar = 3; s.owned[0] = 1; s.pupg[dex(25)][0] = 5;
     assert(apply(doc, s));
+    int skin=-1;for(int i=0;i<NSKIN;i++)if(std::string(COS_SKINS[i].key)=="neon-zygarde")skin=i;
+    assert(skin>=0&&(s.cosmeticSkins[skin/64]&(1ull<<(skin%64))));
+    assert((s.cosmeticTrails&1)&&(s.cosmeticFrames[0]&1)&&s.cosmeticFrame==1);
+    assert((s.cosmeticPhotos[0]&(1ull<<1))&&s.cosmeticPhoto==1&&s.cosmeticExpr==1);
     assert(s.coins == 1234 && s.t1 == 7 && s.t10 == 2 && s.best == 500 && s.bestLevel == 44 && s.kills == 900);
     int pika = dex(25), mewtwo = dex(150);
     assert(s.owned[0] && s.owned[pika] && s.owned[mewtwo] && s.shiny[pika] && s.shinyOn[pika]);

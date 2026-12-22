@@ -13,3 +13,5 @@ AccountPreview accountPreview();
 bool accountApply();
 void accountLogout();
 void accountExit();
+
+bool accountInbox();bool accountClaimGift(int index);bool accountRedeemCode(const char* code);int accountMailCount();const char* accountMailText(int index);bool accountMailGift(int index);

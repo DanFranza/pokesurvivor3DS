@@ -305,6 +305,10 @@ out.push('static const char* PERM_IDS[NPERM] = {' + UPG.map(u => S(u.id)).join('
   }
   out.push('};');
   out.push('static const char* GENERIC_DESC[NTYPES] = {' + TYPES.map(t => S(G.AbilityFX.of('x', { types: [t] }).d)).join(',') + '};');
+  const megaAbilities=JSON.parse(fs.readFileSync(path.join(__dirname,'mega_abilities.json'),'utf8'));
+  if(megaAbilities.length!==megas.length)throw Error('Mega ability count');
+  out.push('static const short MEGA_ABILITY[NMEGAS] = {'+megaAbilities.map(x=>(AI[x.ability]||0)-1).join(',')+'};');
+  out.push('static const unsigned char MEGA_WEATHER[NMEGAS] = {'+megaAbilities.map(x=>['','sun','rain','sand','snow'].indexOf(x.weather)).join(',')+'};');
   out.push('// [habilidad 1, habilidad 2, oculta]: índice en ABIL + 1 (0 = no tiene)',
     'static const unsigned short DEX_ABIL[DEX_N][3] = {' + dexList.map(p => { const a = G.DEX_ABIL[p.dex] || [0, 0, 0]; return '{' + [0, 1, 2].map(i => (a[i] ? AI[a[i]] || 0 : 0)).join(',') + '}'; }).join(',') + '};');
 }

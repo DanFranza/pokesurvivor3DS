@@ -16,7 +16,7 @@ bool eggGive(int gen) {
  if(di<0)return false;static const u16 steps[5]={500,1000,2000,4000,8000};
  gSave.eggs[slot]={u16(di+1),0,steps[rarity-1],u8(sprHasShiny(DEX_NUM[di])&&(eggRandom()%32==0))};return true;
 }
-void eggOnGacha(int gen){if(gen<1||gen>10)return;if(++gSave.eggPacks[gen-1]>=10){gSave.eggPacks[gen-1]=0;eggGive(gen);}}
+void eggOnGacha(int gen){if(gen<1||gen>11)return;u8& packs=gen==11?gSave.winterEggPacks:gSave.eggPacks[gen-1];if(++packs>=10){packs=0;eggGive(gen);}}
 void eggOnRift(int gen){if(eggRandom()%100<5)eggGive(gen);}
 int eggHatch(int slot) {
  if(slot<0||slot>=3||!gSave.eggs[slot].mon||gSave.eggs[slot].done<gSave.eggs[slot].need||saveReadOnly())return -1;

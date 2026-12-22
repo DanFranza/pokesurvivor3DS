@@ -2,8 +2,10 @@
 #include "game.h"
 #include "display_mode.h"
 #include "account.h"
+#include "calendar_rules.h"
+#include <time.h>
 
-enum State { ST_MENU, ST_DEX, ST_STARTMOVE, ST_LOADOUT, ST_PLAY, ST_PAUSE, ST_LEVELUP, ST_OVER, ST_SHOP, ST_GACHA, ST_BAN, ST_LOADING, ST_LANG, ST_MISSIONS, ST_BOND, ST_ACH, ST_ITEM, ST_COOP, ST_COOPWAIT, ST_KECLEON, ST_BLACK, ST_ONLINE, ST_COOPSEL, ST_OPTIONS, ST_QUIZ, ST_BAG, ST_MUSIC, ST_STATS,ST_DIFFICULTY,ST_ACCOUNT,ST_ROCKET };
+enum State { ST_MENU, ST_DEX, ST_STARTMOVE, ST_LOADOUT, ST_PLAY, ST_PAUSE, ST_LEVELUP, ST_OVER, ST_SHOP, ST_GACHA, ST_BAN, ST_LOADING, ST_LANG, ST_MISSIONS, ST_BOND, ST_ACH, ST_ITEM, ST_COOP, ST_COOPWAIT, ST_KECLEON, ST_BLACK, ST_ONLINE, ST_COOPSEL, ST_OPTIONS, ST_QUIZ, ST_BAG, ST_MUSIC, ST_STATS,ST_DIFFICULTY,ST_ACCOUNT,ST_ROCKET,ST_WEEKLY,ST_CHASE_WIN,ST_BOX_RESULT,ST_WARDROBE,ST_KBUY,ST_MAX_UPGRADE,ST_ADVENT,ST_COSMETIC_DETAIL,ST_CONNECTED };
 static State gState = ST_MENU;
 static const u32 BTN_KEYS[4] = {KEY_X, KEY_Y, KEY_B, KEY_A};
 static const char* BTN_NAMES[4] = {"X", "Y", "B", "A"};
@@ -18,6 +20,8 @@ static bool gPick2;
 static int gMisPage;
 static int gStatsPage,gItemPage;
 static State gStatsReturn = ST_PAUSE;
+static int gBuyId,gBuyQty,gAdventPage;
+static BoxResult gLastBox;static int gWardPage,gWardCat,gCosID;
 static int gBagTab, gBagPage, gMusicPage, gOptionsPage;
 static int gKecPage, gKecSel = -1;
 static int partner();
@@ -229,7 +233,7 @@ static void prepareLoadout() {
     for (int i = 0; i < 4; i++) gOrder[i] = i;
     gSelBtn = 3; gSelMove = -1; gAfterPause = false;
 }
-static int starterChoice(int di){int id=(int)gSave.startItem[di]-1,idx=ItemRules::index(id);return permLvOf(di,PU_STARTITEM)&&ItemRules::purchasable(id)&&gSave.heldBag[idx]>0?id:-1;}
+static int starterChoice(int di){if(playWeeklyActive())return -1;int id=(int)gSave.startItem[di]-1,idx=ItemRules::index(id);return permLvOf(di,PU_STARTITEM)&&ItemRules::purchasable(id)&&gSave.heldBag[idx]>0?id:-1;}
 static void beginRun() {
     if (gCoop) {
         CoopHello h; memset(&h, 0, sizeof h);
@@ -264,7 +268,7 @@ static void doLoadRun() {
     if(gCoop){for(int i=0;i<2;i++)if(gCH[i].starter&&gCH[i].perm[PU_STARTITEM])playStarterEquip(i,gCH[i].starter-1);}
     else playStarterEquip(0,starterChoice(gSel));
     int starter=gCoop?(int)gCH[gCoopMe].starter-1:starterChoice(gSel);int stock=ItemRules::index(starter);
-    if(stock>=0&&gSave.heldBag[stock]){gSave.heldBag[stock]--;saveWrite();}
+    if(!playChaseActive()&&stock>=0&&gSave.heldBag[stock]){gSave.heldBag[stock]--;saveWrite();}
     playPreloadSprites();
     gSave.lastChar = gSel;
     musicPlay(MUS_BATTLE);
@@ -276,12 +280,24 @@ static int kecPer() { return gSave.bigUI ? 2 : 3; }
 static int kecObjPages() { return (3 + kecPer() - 1) / kecPer(); }
 static float gKecFx;                  // destello al comprar
 static u64 gKecFxT;
-static bool kecSkins() { if (hwOn()) return true; for (int k = 0; k < 3; k++) if (gSave.skin[k]) return true; return false; }
+static bool kecSkins() { if (hwOn()||winterOn()||(gSave.winterSkins&64)) return true; for (int k = 0; k < 3; k++) if (gSave.skin[k]) return true; return false; }
 static int kecTmPages() { return (8 + kecPer() - 1) / kecPer(); }
 static int kecHeldPages(){return (22+kecPer()-1)/kecPer();}
-static int kecPages() { return kecObjPages() + kecTmPages() + kecHeldPages() + (kecSkins() ? (3 + kecPer() - 1) / kecPer() : 0); }
+static int kecSkinCount(){return winterOn()||(gSave.winterSkins&64)?4:3;}
+static int kecPages() { return kecObjPages() + kecTmPages() + kecHeldPages() + (kecSkins() ? (kecSkinCount() + kecPer() - 1) / kecPer() : 0); }
 #define SKIN_PRICE 300
 static void kecSkinRow(float y, int k) {
+    if(k==3){
+        int santa=COS_OLD_WINTER[6],santaDex=dexIndexOf(143);bool have=cosmeticOwned(0,santa)||(gSave.winterSkins&64),on=have&&santaDex>=0&&gSave.cosmeticSkin[santaDex]==santa+1,big=gSave.bigUI;
+        float h=big?76:50;panel(6,y,308,h,on?GOLD:EDGE,PANEL);
+        textWrap(T("Snorlax Papá Noel"),12,y+2,198,big?.58f:.48f,WHITE);
+        text(have?(on?"Equipado":"Disponible"):"200 caramelos",12,y+(big?48:30),big?.44f:.35f,GOLD);
+        if(button(216,y+6,92,h-12,have?(on?"Quitar":"Poner"):"Comprar",EDGE,big?.48f:.4f)){
+            if(!have){if(!shopBuyWinterSkin())msg("Compra no disponible");else{cosmeticsSync();if(!cosmeticEquip(0,santa))msg("No se pudo guardar");else sfxPlay(SFX_LEVEL);}}
+            else{if(!cosmeticEquip(0,santa))msg("No se pudo guardar");else sfxPlay(SFX_UI);}
+        }
+        return;
+    }
     bool big = gSave.bigUI;
     float h = big ? 76 : 50, f = big ? 1.3f : 1.0f;
     int di = dexIndexOf(SKIN_BASE[k]);
@@ -296,10 +312,10 @@ static void kecSkinRow(float y, int k) {
         if (button(bx, y + 6, bw, bh, gTmp, can ? COL(230, 120, 30, 255) : COL(80, 84, 110, 255), 0.5f)) {
             if (!hwOn()) { msg("Sólo durante Halloween"); sfxPlay(SFX_HURT); }
             else if (gSave.candy < SKIN_PRICE) { msg("No tienes suficientes Caramelos"); sfxPlay(SFX_HURT); }
-            else { gSave.candy -= SKIN_PRICE; gSave.skin[k] = gSave.skinOn[k] = 1; saveWrite(); sfxPlay(SFX_LEVEL); gKecFx = 1; gKecFxT = osGetTime(); }
+            else { gSave.candy -= SKIN_PRICE; gSave.skin[k] = gSave.skinOn[k] = 1;cosmeticsSync();if(di>=0)gSave.cosmeticSkin[di]=COS_OLD_HALLOWEEN[k]+1; saveWrite(); sfxPlay(SFX_LEVEL); gKecFx = 1; gKecFxT = osGetTime(); }
         }
     } else if (button(bx, y + 6, bw, bh, gSave.skinOn[k] ? "Quitar" : "Poner", gSave.skinOn[k] ? COL(150, 90, 90, 255) : COL(70, 150, 90, 255), 0.5f)) {
-        gSave.skinOn[k] ^= 1; saveWrite(); sfxPlay(SFX_UI);
+        gSave.skinOn[k] ^= 1;if(di>=0)gSave.cosmeticSkin[di]=gSave.skinOn[k]?COS_OLD_HALLOWEEN[k]+1:0; saveWrite(); sfxPlay(SFX_UI);
     }
 }
 
@@ -318,9 +334,7 @@ static void kecRow(float y, const char* name, const char* desc, int price, int o
     snprintf(gTmp, sizeof gTmp, "%d", price);
     if (button(big ? 212 : 228, y + 6, big ? 96 : 80, big ? 48 : 38, gTmp, can ? col : COL(80, 84, 110, 255), 0.5f * (big ? 1.2f : 1), IC_COIN)) {
         gKecSel = id;
-        bool ok = id>=2000?shopBuyHeld(id-2000):id >= 1000 ? shopBuyItem(id - 1000) : shopBuyTm(id);
-        if (ok) { sfxPlay(SFX_LEVEL); gKecFx = 1; gKecFxT = osGetTime(); }
-        else { msg("No tienes suficientes Pokémonedas"); sfxPlay(SFX_HURT); }
+        gBuyId=id;gBuyQty=1;gState=ST_KBUY;
     }
 }
 static void drawKecleon() {
@@ -338,7 +352,7 @@ static void drawKecleon() {
     int tp = kecTmPages();
     if (gKecPage >= op + tp+kecHeldPages()) {
         for (int k = 0; k < per; k++) {
-            int i = (gKecPage - op - tp-kecHeldPages()) * per + k; if (i >= 3) break;
+            int i = (gKecPage - op - tp-kecHeldPages()) * per + k; if (i >= kecSkinCount()) break;
             kecSkinRow(30 + k * step, i);
         }
     } else if(gKecPage>=op+tp){
@@ -739,6 +753,7 @@ static void drawAccount() {
         if (button(164, 101, 142, 32, "Se déconnecter", EDGE, 0.4f) && !busy) accountLogout();
     }
     if (accountHasPreview() && button(14, 141, 292, 34, "Importer la progression", COL(60, 170, 80, 255), 0.47f)) gAccountConfirm = true;
+    if(accountLoggedIn()&&button(10,208,198,26,"Services connectés",EDGE,.4f)&&!busy)gState=ST_CONNECTED;
     if (!busy) textWrap(accountMessage(), 14, 178, 292, 0.33f, WHITE);
     if (button(214, 208, 94, 26, "Volver", COL(180, 80, 80, 255), 0.45f) && !busy) { gState = ST_MENU; gOptionsPage = 0; }
 }
@@ -890,16 +905,24 @@ static void startRunReady() {                       // «Jugar»: sale con el co
     else { prepareLoadout(); gState = ST_LOADOUT; }
     sfxPlay(SFX_UI);
 }
-static void startRun(){gState=ST_DIFFICULTY;}
+static void startRun(){playWeeklyConfigure({});playChaseConfigure(false);gState=ST_DIFFICULTY;}
 static void drawDifficulty(){
  bgFill();headerBar("Dificultad",IC_BALL);
  for(int i=0;i<3;i++) {
   bool unlocked=i<=gSave.unlockDifficulty;
   float y=40+i*49;
-  if(button(10,y,300,44,unlocked?DIFFICULTY[i].name:"Derrota a Eternatus para desbloquear",unlocked?COL(70+i*40,110,150-i*35,255):EDGE,unlocked?.6f:.36f)&&unlocked){gSave.difficulty=i;saveWrite();startRunReady();}
+  if(button(10,y,300,44,unlocked?DIFFICULTY[i].name:"Derrota a Eternatus para desbloquear",unlocked?COL(70+i*40,110,150-i*35,255):EDGE,unlocked?.6f:.36f)&&unlocked){gSave.difficulty=i;playChaseConfigure(false);saveWrite();startRunReady();}
  }
- text("Recompensas: x1 / x1,5 / x2",160,190,.42f,GOLD,true);
+ if(!gCoop&&button(10,187,145,23,"Desafío semanal",COL(100,90,170,255),.36f))gState=ST_WEEKLY;
+ if(!gCoop&&winterOn()&&button(161,187,149,23,"Persecución navideña",COL(150,60,70,255),.32f)){playChaseConfigure(true);startRunReady();}
  if(button(100,211,120,25,"Volver",EDGE,.45f)){if(gCoop)coopCancel();else gState=ST_MENU;}
+}
+static WeeklyRules::Config weeklyConfig(){time_t now=time(nullptr);int ids[DEX_N],n=0;for(int i=0;i<DEX_N;i++)if(!DEX[i].leg&&DEX[i].rarity>=2&&DEX[i].rarity<=4&&sprHas(DEX_NUM[i]))ids[n++]=i;auto c=WeeklyRules::select(CalendarRules::madridWeek(now),n);c.species=n?ids[c.species]:-1;return c;}
+static void drawWeekly(){bgFill();headerBar("Desafío semanal",IC_CROWN);auto c=weeklyConfig();static const char* names[]={"Siempre llueve","Sol abrasador","Niebla","Nevada","Tormenta de arena","Enemigos veloces","Cañón de cristal","Sin curaciones","Noche cerrada","Un solo tipo"};if(c.species<0)return;
+ text(pname(c.species),160,38,.7f,WHITE,true);text(T(names[c.condition]),160,75,.6f,GOLD,true);if(c.type>=0)text(typeName(c.type),160,100,.5f,WHITE,true);text(T(c.noItems?"Sin objetos":"Objetos permitidos"),160,125,.5f,WHITE,true);
+ textWrap(T("Un intento por semana. Aguanta 3 minutos: un ticket x10. Variante local 3DS."),12,149,296,.4f,WHITE);
+ bool used=gSave.weeklyAttempt==c.week;if(button(10,195,195,36,used?"Ya intentado":"Empezar desafío",used?EDGE:GOLD_BTN,.5f)&&!used){uint32_t old=gSave.weeklyAttempt;gSave.weeklyAttempt=c.week;saveWrite();if(!saveLastWriteOK()){gSave.weeklyAttempt=old;return;}playChaseConfigure(false);playWeeklyConfigure(c);gCoop=false;gSel=c.species;gNStart=1;gStartChoice[0]=DEX[gSel].start;gStartChoice[1]=-1;for(int i=0;i<4;i++)gOrder[i]=i;gState=ST_LOADING;}
+ if(button(215,195,95,36,"Volver",EDGE,.5f))gState=ST_DIFFICULTY;
 }
 static bool missionClaimable() {
     for (int i = 0; i < 3; i++) if (!gSave.md[i].claimed && missionDone(gSave.md[i], false)) return true;
@@ -925,9 +948,15 @@ static void drawMenu() {
     if (button(20, 210, 280, 24, "Compte PokéSurvivor - TEST 0.1.2", COL(40, 160, 170, 255), 0.48f)) { gAccountConfirm = false; gState = ST_ACCOUNT; sfxPlay(SFX_UI); }
 }
 static void drawMenuTop(u64 ms) {
+    adventObserve();cosmeticsSync();
+    if(gSave.cosmeticPhoto&&!profilePhotoCurrent(gSave.cosmeticPhoto,gSave.cosmeticExpr,gSave.cosmeticPhotoShiny))profilePhotoLoad(gSave.cosmeticPhoto,gSave.cosmeticExpr,gSave.cosmeticPhotoShiny);
     topBg();
     tileBg();
     if (hwOn()) C2D_DrawRectSolid(0, 0, 0.02f, TOP_W, TOP_H, COL(40, 10, 70, 120));
+    if(gSave.profileFrame==1&&(gSave.chaseFlags&1))panel(6,5,388,230,GOLD,COL(0,0,0,0));
+    if(gSave.profileFrame==2&&(gSave.boxFrames&1))panel(6,5,388,230,COL(145,220,255,255),COL(0,0,0,0));
+    if(gSave.cosmeticFrame)cosmeticFrameDraw(gSave.cosmeticFrame-1,18,95,96);
+    profilePhotoDraw(34,111,64);
     logo(200, 8, 1.3f);
     text("MUNDO MISTERIOSO", 200, 52, 0.5f, COL(255, 255, 255, 255), true);
     int di = partner();
@@ -1437,6 +1466,7 @@ static void drawLevelUp() {
 
 static void finishRun() {
     gRun = playStats();
+    if(playWeeklyActive()){auto week=playWeeklyKey();if(gSave.weeklyBestKey!=week){gSave.weeklyBestKey=week;gSave.weeklyBestSeconds=0;}if(gRun.time>gSave.weeklyBestSeconds)gSave.weeklyBestSeconds=(u32)gRun.time;if(gRun.time>=180&&gSave.weeklyReward!=week){gSave.weeklyReward=week;gSave.t10++;}}
     gNewBest = (int)gRun.time > gSave.best;
     gSave.coins += gRun.coins;
     gSave.t1 += gRun.t1;
@@ -1517,8 +1547,16 @@ static void drawShop() {
     float f = big ? 1.3f : 1.0f, rh = big ? 70 : 47, step = big ? 74 : 49;
     for (int k = 0; k < per; k++) {
         int i = gShopPage * per + k;
-        if (i >= NPERM) break;
+        if (i > NPERM) break;
         float y = 55 + k * step;
+        if(i==NPERM){
+            uint64_t cost=permMaxCost(di);panel(6,y,308,rh,EDGE,PANEL);
+            text("Mejora máxima",14,y+3,.5f*f,WHITE);
+            snprintf(gTmp,sizeof gTmp,"%llu",(unsigned long long)cost);
+            text(gTmp,14,y+25,.4f*f,GOLD);
+            if(button(205,y+5,103,rh-10,"Ver precio",cost&&cost<=gSave.coins?GOLD_BTN:EDGE,.4f*f))gState=ST_MAX_UPGRADE;
+            continue;
+        }
         int lv = permLvOf(di, i);
         bool locked = (i == PU_START2 && !permLvOf(di, PU_MOVES))||(i==PU_ITEM3&&!permLvOf(di,PU_ITEM2));   // el segundo movimiento inicial necesita Repertorio
         bool maxed = lv >= PERM[i].max;
@@ -1550,7 +1588,7 @@ static void drawShop() {
             C2D_DrawRectSolid(px + 1, y + rh - 11, 0.35f, pw - 2, 4, q < lv ? COL(255, 210, 63, 255) : COL(46, 60, 110, 255));
         }
     }
-    int pages = (NPERM + per - 1) / per;
+    int pages = (NPERM + 1 + per - 1) / per;
     if (gShopPage >= pages) gShopPage = pages - 1;
     if (arrowBtn(6, 204, 60, 30, false, gShopPage > 0)) { gShopPage--; sfxPlay(SFX_UI); }
     snprintf(gTmp, sizeof gTmp, "%d/%d", gShopPage + 1, pages);
@@ -1577,11 +1615,12 @@ static void drawShopTop(u64 ms) {
 static u32 rarCol(int r) { return rarityColor(r); }
 static void drawGacha() {
     bgFill();
-    bool hw = hwOn();
-    if (!hw && gGen == 10) gGen = 1;
-    for (int g = 1; g <= (hw ? 10 : 9); g++) {
-        static const char* ab[10] = {"Kan", "Joh", "Hoe", "Sin", "Tes", "Kal", "Alo", "Gal", "Pal", "👻"};
-        if (button(4 + (g - 1) * (hw ? 31 : 34), 2, hw ? 29 : 32, 20, g == 10 ? "HW" : ab[g - 1], g == gGen ? GOLD_BTN : g == 10 ? COL(120, 60, 170, 255) : EDGE, 0.34f) && g != gGen && !slotBusy()) { gGen = g; sfxPlay(SFX_UI); }
+    bool hw=hwOn(),winter=winterOn();
+    if((!hw&&gGen==10)||(!winter&&gGen==11))gGen=1;
+    int banners[11],count=0;for(int g=1;g<=9;g++)banners[count++]=g;if(hw)banners[count++]=10;if(winter)banners[count++]=11;
+    static const char* ab[11]={"Kan","Joh","Hoe","Sin","Tes","Kal","Alo","Gal","Pal","HW","NO"};
+    for(int k=0;k<count;k++){int g=banners[k],width=312/count;
+        if(button(4+k*width,2,width-2,20,ab[g-1],g==gGen?GOLD_BTN:g==10?COL(120,60,170,255):g==11?COL(40,140,190,255):EDGE,.34f)&&g!=gGen&&!slotBusy()){gGen=g;sfxPlay(SFX_UI);}
     }
     // tickets que tienes
     panel(6, 26, 308, 24, EDGE, COL(20, 36, 84, 255));
@@ -1615,11 +1654,12 @@ static void drawGacha() {
     snprintf(gTmp, sizeof gTmp, "%.0f%%", shinyRate(gGen));
     text(gTmp, 190, 59 + 75 - 3, 0.36f, COL(255, 130, 130, 255), true);
     int own = 0, tot = 0;
-    for (int i = 0; i < DEX_N; i++) if (gGen == 10 ? (DEX[i].t1 == 13 || DEX[i].t2 == 13) : DEX[i].gen == gGen) { tot++; if (gSave.owned[i]) own++; }
+    for (int i = 0; i < DEX_N; i++) if (BannerRules::contains(DEX[i].t1,DEX[i].t2,DEX[i].gen,gGen)) { tot++; if (gSave.owned[i]) own++; }
     text("Poseídos", 252, 62, 0.4f, COL(170, 200, 255, 255), true);
     snprintf(gTmp, sizeof gTmp, "%d/%d", own, tot);
     text(gTmp, 252, 78, 0.5f, WHITE, true);
-    if (gGen == 10) text("Sólo en Halloween: shiny ×2", 252, 96, 0.3f, COL(255, 150, 50, 255), true);
+    if(gGen==11)textWrap("Hielo de todas las regiones · Shiny ×3",211,99,94,.29f,COL(140,225,255,255));
+    else if (gGen == 10) text("Sólo en Halloween: shiny ×2", 252, 96, 0.3f, COL(255, 150, 50, 255), true);
     else if (charmHas(gGen)) {
         icon(IC_SHINY, 207, 99, 0.45f);
         const char* charm = T("Amuleto Cromático");
@@ -1889,6 +1929,9 @@ static void drawMusic() {
     if (button(204, 212, 108, 24, "Volver", COL(180, 80, 80, 255), 0.45f)) { musicPlay(MUS_MENU); gOptionsPage = 1; gState = ST_OPTIONS; sfxPlay(SFX_UI); }
 }
 
+#include "menu_connected.inc"
+#include "menu_rewards.inc"
+
 // ---------------------------------------------------------------- mochila
 static void drawBagTop(u64 now) {
     topBg(); tileBg();
@@ -1905,16 +1948,16 @@ static void drawBagTop(u64 now) {
 }
 static void drawBag() {
     bgFill();
-    static const char* tabs[4] = {"Objetos", "MT", "Amuletos", "Huevos"};
-    for (int i = 0; i < 4; i++) {
-        if (button(4 + i * 79, 2, 76, 22, tabs[i], i == gBagTab ? GOLD_BTN : EDGE, 0.44f)) {
+    static const char* tabs[5] = {"Objetos", "MT", "Amuletos", "Huevos", "Cajas"};
+    for (int i = 0; i < 5; i++) {
+        if (button(3 + i * 63, 2, 61, 22, tabs[i], i == gBagTab ? GOLD_BTN : EDGE, 0.44f)) {
             if (gBagTab != i) { gBagTab = i; gBagPage = 0; sfxPlay(SFX_UI); }
         }
     }
     int tm[NTM], n = 0;
     if (gBagTab == 0) n = 3;
     else if (gBagTab == 1) { for (int i = 0; i < NTM; i++) if (gSave.tms[i]) tm[n++] = i; }
-    else if(gBagTab==2)n=9;else n=eggCount();
+    else if(gBagTab==2)n=9;else if(gBagTab==3)n=eggCount();else n=6;
     bool big = gSave.bigUI;
     int per = big ? 2 : 3, pages = (n + per - 1) / per;
     if (pages < 1) pages = 1;
@@ -1941,6 +1984,15 @@ static void drawBag() {
             snprintf(value,sizeof value,"%u/%u",e.done,e.need);
             desc=T(idx>=3?"En espera":ready?"Toca para eclosionar":"Incubando: derrota Pokémon");
             if(ready&&tapIn(6,y,308,rh)){int born=eggHatch(idx);if(born>=0){snprintf(gTmp,sizeof gTmp,"¡Ha nacido %s!",pname(born));msg(gTmp);sfxPlay(SFX_RARE);}return;}
+        } else if(gBagTab==4&&idx==5){
+            name=T("Calendario de adviento");desc=T("Cajas locales · Diciembre de 2026");value[0]=0;
+            if(tapIn(6,y,308,rh)){gAdventPage=0;sprFreeAll();gState=ST_ADVENT;return;}
+        } else if(gBagTab==4){
+            name=T(RewardBoxes::boxNames[idx]);desc=T(boxCount(idx)?"Toca para abrir":"Consigue cajas en Navidad");
+            snprintf(value,sizeof value,"×%d",boxCount(idx));
+            if(boxCount(idx)&&tapIn(6,y,308,rh)){
+                if(boxOpen(idx,gLastBox)){sprFreeAll();gState=ST_BOX_RESULT;sfxPlay(SFX_RARE);}else msg("No se pudo abrir la caja");return;
+            }
         } else {
             int gen = idx + 1, have = 0, total = 0;
             for (int i = 0; i < DEX_N; i++) if (DEX[i].gen == gen) { total++; have += !!gSave.owned[i]; }
@@ -1950,18 +2002,21 @@ static void drawBag() {
             desc = detail;
             snprintf(value, sizeof value, "%d/%d", have, total);
         }
+        float tx=gBagTab==4?(big?66:52):14;
+        if(gBagTab==4&&idx<5)boxIcon(idx,12,y+6,big?1.2f:.8f);
         float scale = 0.50f * f;
-        while (scale > 0.30f && textW(name, scale) > 212) scale -= 0.02f;
-        text(name, 14, y + 2, scale, WHITE);
+        while (scale > 0.30f && textW(name, scale) > 226-tx) scale -= 0.02f;
+        text(name, tx, y + 2, scale, WHITE);
         text(value, 306 - textW(value, 0.45f * f), y + 2, 0.45f * f, GOLD);
-        textWrap(desc, 14, y + 20 * f, 288, 0.34f * f, COL(190, 215, 255, 255));
+        textWrap(desc, tx, y + 20 * f, 302-tx, 0.34f * f, COL(190, 215, 255, 255));
     }
-    if(gBagTab==3&&gMsgT>0)text(gMsg,160,174,.38f,GOLD,true);
+    if((gBagTab==3||gBagTab==4)&&gMsgT>0)text(gMsg,160,174,.38f,GOLD,true);
     if (arrowBtn(6, 188, 48, 22, false, gBagPage > 0)) { gBagPage--; sfxPlay(SFX_UI); }
     if (arrowBtn(58, 188, 48, 22, true, gBagPage + 1 < pages)) { gBagPage++; sfxPlay(SFX_UI); }
     snprintf(gTmp, sizeof gTmp, "%d/%d", gBagPage + 1, pages);
     text(gTmp, 130, 188, 0.45f, WHITE, true);
-    if (button(8, 213, 138, 23, "Colección", EDGE, 0.42f)) {
+    if(gBagTab==4){if(button(8,213,138,23,"Vestidor",EDGE,.48f)){gWardPage=0;sprFreeAll();gState=ST_WARDROBE;}}
+    else if (button(8, 213, 138, 23, "Colección", EDGE, 0.42f)) {
         gDexSel = partner(); gDexGen = DEX[gDexSel].gen; gDexPage = 0; gDexTop = 0;
         sprFreeAll(); gState = ST_DEX; sfxPlay(SFX_UI);
     }
@@ -2170,6 +2225,7 @@ int main() {
             readJoy(jx, jy, held);
             playUpdate(dt, down, held, jx, jy);
             if (playState() == PS_LEVELUP) { playBuildCards(gCards); gCardPage = 0; gState = ST_LEVELUP; }
+            else if(playState()==PS_CHASE_WIN){gState=ST_CHASE_WIN;}
             else if (playState() == PS_BOND) { gState = ST_BOND; for (int i = 0; i < 4; i++) gBondSel[i] = false; }
             else if (playState() == PS_ITEM) { gState = ST_ITEM; }
             else if(playState()==PS_CASINO){rocketBegin();gState=ST_ROCKET;}
@@ -2207,6 +2263,9 @@ int main() {
         switch (gState) {
             case ST_MENU: drawMenuTop(now); break;
             case ST_BAG: drawBagTop(now); break;
+            case ST_COSMETIC_DETAIL:case ST_BOX_RESULT:case ST_WARDROBE:drawRewardTop(now);break;
+            case ST_KBUY:case ST_ADVENT:drawBagTop(now);break;
+            case ST_MAX_UPGRADE:drawShopTop(now);break;
             case ST_MUSIC: drawMusicTop(now); break;
             case ST_DEX: drawDexTop(now); break;
             case ST_MISSIONS: drawMissionsTop(); break;
@@ -2216,7 +2275,8 @@ int main() {
             case ST_KECLEON: drawKecleonTop(now); break;
             case ST_BLACK: drawBlackTop(now); break;
             case ST_ONLINE: drawOnlineTop(); break;
-            case ST_ACCOUNT: drawAccountTop(); break;
+            case ST_CONNECTED:case ST_ACCOUNT: drawAccountTop(); break;
+            case ST_WEEKLY:case ST_CHASE_WIN:topBg();logo(200,70,1.3f);break;
             case ST_ROCKET:drawRocketTop(now);break;
             case ST_GACHA: drawGachaTop(now); break;
             case ST_BAN: topBg(); text("Elige los movimientos que no quieres ver", 200, 100, 0.5f, WHITE, true); break;
@@ -2239,7 +2299,15 @@ int main() {
             case ST_MENU: drawMenu(); break;
             case ST_STATS: drawRunStats(); break;
             case ST_BAG: drawBag(); break;
+            case ST_BOX_RESULT:drawBoxResult();break;
+            case ST_KBUY:drawQuantityBuy();break;
+            case ST_ADVENT:drawAdvent();break;
+            case ST_MAX_UPGRADE:drawMaxBuy();break;
+            case ST_WARDROBE:drawWardrobe();break;
+            case ST_COSMETIC_DETAIL:drawCosmeticDetail();break;
             case ST_DIFFICULTY:drawDifficulty();break;
+            case ST_WEEKLY:drawWeekly();break;
+            case ST_CHASE_WIN:bgFill();if(gSave.chaseFlags&1)panel(4,4,312,232,GOLD,PANEL);text(T("¡Victoria!"),160,45,.8f,GOLD,true);if(button(10,100,300,45,"Continuar sin fin",GOLD_BTN,.6f)){playChaseEndless();gState=ST_PLAY;}if(button(10,165,300,45,"Terminar la carrera",EDGE,.6f)){playSetState(PS_WIN);finishRun();gState=ST_OVER;}break;
             case ST_MUSIC: drawMusic(); break;
             case ST_DEX: drawDex(now); break;
             case ST_MISSIONS: drawMissions(); break;
@@ -2250,6 +2318,7 @@ int main() {
             case ST_BLACK: drawBlack(); break;
             case ST_ONLINE: drawOnline(); break;
             case ST_ACCOUNT: drawAccount(); break;
+            case ST_CONNECTED:drawConnected();break;
             case ST_ROCKET:drawRocket();break;
             case ST_GACHA: drawGacha(); break;
             case ST_BAN: drawBan(); break;
@@ -2282,12 +2351,15 @@ int main() {
         if (gState == ST_COOP && gJoining && coopMode() == CN_OFF) { coopScanStep(); last = osGetTime(); }
     }
     coopClose();
+    profilePhotoExit();
     accountExit();
     onlineExit();
     saveWrite();
     audioExit();
     sprFreeAll();
     tilesFree();
+    cosmeticFree();
+    iconsFree();
     C2D_Fini();
     C3D_Fini();
     romfsExit();

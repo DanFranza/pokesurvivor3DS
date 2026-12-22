@@ -121,11 +121,11 @@ enum { BAG_MINT, BAG_CAP, BAG_CAPH };
 extern const int BAG_PRICE[3];
 extern const char* const BAG_NAME[3];
 extern const char* const BAG_DESC[3];
-bool shopBuyItem(int id);
-bool shopBuyHeld(int id);
+bool shopBuyItem(int id,int quantity=1);
+bool shopBuyHeld(int id,int quantity=1);
 #include "item_rules.h"
 void playStarterEquip(int player,int item);
-bool shopBuyTm(int tm);
+bool shopBuyTm(int tm,int quantity=1);
 
 // ---------- gacha (core.cpp) ----------
 struct PullResult { int dex; int rarity; bool isNew; int refund; bool shiny; };
@@ -161,7 +161,7 @@ void slotUpdate(float dt);
 void slotDraw(u64 ms);                            // pantalla superior
 void slotSkip();
 u32 rarityColor(int r);
-extern const char* GACHA_GEN_NAMES[10];
+extern const char* GACHA_GEN_NAMES[11];
 
 // ---------- audio (audio.cpp) ----------
 void audioInit();
@@ -174,7 +174,7 @@ enum { MUS_MENU, MUS_BATTLE, MUS_BOSS, MUS_N };
 enum { SFX_HIT, SFX_KILL, SFX_PICK, SFX_LEVEL, SFX_HURT, SFX_SHOOT, SFX_BOOM, SFX_BOSS, SFX_UI, SFX_GACHA, SFX_RARE, SFX_OVER, SFX_BEAM, SFX_N };
 
 // ---------- mundo (play.cpp) ----------
-enum PlayState { PS_RUN, PS_LEVELUP, PS_OVER, PS_WIN, PS_BOND, PS_ITEM,PS_CASINO };
+enum PlayState { PS_RUN, PS_LEVELUP, PS_OVER, PS_WIN, PS_BOND, PS_ITEM,PS_CASINO,PS_CHASE_WIN };
 struct MoveInst {
     short id;                                    // índice en MOVES
     u8 lvl, grp;                                 // grp: grupo fusionado (los del mismo grupo se lanzan a la vez)
@@ -323,3 +323,32 @@ void eggOnKill();int eggCount();bool eggGive(int gen);void eggOnGacha(int gen);v
 int playDifficulty();
 
 int playHeldItem(int slot);int playHeldCount();void playItemChooseSlot(int slot);
+
+#include "weekly_rules.h"
+void playWeeklyConfigure(const WeeklyRules::Config& config);bool playWeeklyActive();uint32_t playWeeklyKey();
+
+void playChaseConfigure(bool enabled);bool playChaseActive();void playChaseEndless();
+
+#include "reward_box_rules.h"
+struct BoxResult {int from,rarity,kind,amount,mon,skin,cosmeticSkin;bool shiny,duplicate;};
+int boxCount(int rarity);int boxSeasonalDrop();bool boxOpen(int rarity,BoxResult& result);
+
+uint64_t permMaxCost(int di);bool permBuyMax(int di);
+
+void boxIcon(int rarity,float x,float y,float scale);void iconsFree();
+
+bool shopBuyWinterSkin();
+
+#include "banner_rules.h"
+
+#include "advent_rules.h"
+void adventObserve();int adventState(int day);bool adventClaim(int day);
+
+#include "cosmetics.h"
+void cosmeticsSync();bool cosmeticOwned(int cat,int id);bool cosmeticEquip(int cat,int id);bool cosmeticBuy(int cat,int id,bool candy=false);int cosmeticSprite(int di,int base,int startDi=-1);int cosmeticWeek();bool cosmeticAvailable(int cat,int id);void cosmeticFrameDraw(int id,float x,float y,float size);void cosmeticFree();
+
+bool profilePhotoLoad(int dex,int expression,bool shiny);void profilePhotoDraw(float x,float y,float size);void profilePhotoPoll();void profilePhotoExit();int profilePhotoState();
+
+int cosmeticPrice(int cat,int id,bool candy);
+
+bool profilePhotoCurrent(int dex,int expression,bool shiny);

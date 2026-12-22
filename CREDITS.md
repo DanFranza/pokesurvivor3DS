@@ -212,3 +212,20 @@ Los 59 Pokémon que faltaban (Simisear, Zarude, Miraidon, Pecharunt…) y las me
 Les sprites des formes alternatives, de combat et d’apparence proviennent des ressources servies par [PokéSurvivor](https://pokesurvivor.com/). Les crédits existants de SpriteCollab (CC BY-NC 4.0) et de Pokémon Edición Reloaded, F3R et ses artistes, notamment Jhony_Ryu, s’appliquent aux ressources correspondantes. Le jeu original crédite également SrYena pour Butterfree et Venusaur Gigamax et les formes de Calyrex. Les noms français, anglais et italiens des formes sont complétés par les données publiques de [PokéAPI](https://github.com/PokeAPI/pokeapi/tree/master/data/v2/csv).
 
 Les ressources Gigamax et Amphinobi Sacha de la mise à jour v0.3.0 viennent également des ressources publiques servies par [PokéSurvivor](https://pokesurvivor.com/), avec les attributions et conditions des ressources correspondantes décrites ci-dessus. Les noms multilingues des attaques sont complétés à partir des tables publiques de [PokéAPI](https://github.com/PokeAPI/pokeapi/tree/master/data/v2/csv).
+
+Le sprite officiel de Ronflex Père Noël (papanoel-snorlax), normal et chromatique, est crédité à **SrYena** par le jeu web. Il est repris des feuilles publiques correspondantes de PokéSurvivor pour la poursuite saisonnière.
+
+Les six apparences du modèle public des boîtes de l’Avent (Tiplouf à bonnet, Givrali et Cerfrousse de Noël, Oratoria Rodolphe, Lockpin Mère Noël et Tropius céleste), ainsi que le sprite chromatique de Blizzeval, proviennent des feuilles publiques de [PokéSurvivor](https://pokesurvivor.com/). Les illustrations des cinq boîtes sont reproduites à partir du dessinateur du jeu web servi le 18 décembre 2026 ; les conditions du code et les attributions de ressources décrites ci-dessus restent applicables.
+
+## Catalogue cosmétique et photos de profil
+
+Les 126 apparences (136 variantes), 111 cadres et données des 63 traînées proviennent du catalogue public de [PokéSurvivor](https://pokesurvivor.com/), version du site `5b0575a351`. Les traînées sont adaptées au moteur natif avec un nombre fixe de particules. Les photos de profil publiques sont chargées à la demande depuis le site officiel et mises en cache sur la SD. Les attributions renseignées par le catalogue sont conservées dans `3ds/tools/cosmetics.json`.
+
+Le décodeur PNG **stb_image**, de Sean Barrett et ses contributeurs, est utilisé sous sa licence MIT ; le texte complet de la licence figure à la fin de `3ds/third_party/stb/stb_image.h`.
+
+| Artiste crédité par le jeu original | Apparences |
+| --- | --- |
+| SrYena | Zygarde neón vivo, Psyduck de fiesta, Abomasnow Papá Noel, Rayquaza navideño, Gholdengo Papá Noel, Reshiram navideño, Psyduck navideño, Snorlax Papá Noel, Eternatus navideño, Mewtwo navideño, Onix de hielo, Bulbasaur navideño, Charmander navideño, Squirtle navideño, Pikachu navideño, Eevee navideño, Chikorita navideño, Cyndaquil navideño, Totodile navideño, Treecko navideño, Torchic navideño, Mudkip navideño, Turtwig navideño, Chimchar navideño, Piplup navideño, Snivy navideño, Tepig navideño, Oshawott navideño, Chespin navideño, Fennekin navideño, Froakie navideño, Rowlet navideño, Litten navideño, Popplio navideño, Grookey navideño, Scorbunny navideño, Sobble navideño, Sprigatito navideño, Fuecoco navideño, Quaxly navideño |
+| Frisma32 | Yveltal acuático, Centiskorch fuego azul, Pangoro nocturno, Huntail abisal, Groudon abisal, Groudon desértico, Groudon diamante, Groudon esmeralda, Groudon espacial, Groudon playero, Groudon selvático |
+| Chell | Línea Fennekin de hielo, Tinkaton martillo de caramelo, Xurkitree árbol de Navidad, Zapdos de Galar invernal, Kabutops fósil |
+| Joseezz & SrYena | Snorlax guardián del bosque |

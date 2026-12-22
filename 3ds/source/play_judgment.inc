@@ -27,13 +27,13 @@ static void judgeAdvancedStep(float dt) {
    }
   }
  }
- for(int lane=0;lane<2;lane++) {
+ for(int lane=0;lane<3;lane++) {
   float x[12],y[12];int n=JudgmentRules::spokes(lane,gJT,gArenaX,gArenaY,x,y);
-  if(gJT<(lane?420:300)+2.4f)continue;
+  if(gJT<(lane==2?540:lane?420:300)+2.4f)continue;
   for(int pi=0;pi<gNP;pi++)if(!gC[pi].dead) {Sc sc(pi);
    for(int k=0;k<n;k++)if(distf(P.x,P.y,x[k],y[k])<36) {
     hurtPlayer(P.maxHp*.35f,1,-1,true);float dx=P.x-gArenaX,dy=P.y-gArenaY,d=sqrtf(dx*dx+dy*dy);
-    if(d>1){float r=(lane?384:608)+(d>(lane?384:608)?56:-56);P.x=gArenaX+dx/d*r;P.y=gArenaY+dy/d*r;}P.invuln=fmaxf(P.invuln,1.f);break;
+    if(d>1){float r=(lane==2?736:lane?384:608)+(d>(lane==2?736:lane?384:608)?56:-56);P.x=gArenaX+dx/d*r;P.y=gArenaY+dy/d*r;}P.invuln=fmaxf(P.invuln,1.f);break;
    }
   }
  }
@@ -63,8 +63,8 @@ static void judgeAdvancedCast(const Ctx& target) {
 }
 static void judgeAdvancedDraw(float cx,float cy) {
  if(gJ!=2)return;
- for(int lane=0;lane<2;lane++) {
-  float x[12],y[12];int n=JudgmentRules::spokes(lane,gJT,gArenaX,gArenaY,x,y);int alpha=gJT<(lane?420:300)+2.4f?100:230;
+ for(int lane=0;lane<3;lane++) {
+  float x[12],y[12];int n=JudgmentRules::spokes(lane,gJT,gArenaX,gArenaY,x,y);int alpha=gJT<(lane==2?540:lane?420:300)+2.4f?100:230;
   for(int i=0;i<n;i++){circle(x[i]-cx,y[i]-cy,40,rgbA(0xffd25e,alpha),.35f);ringDraw(x[i]-cx,y[i]-cy,30,3,rgbA(0xfff3b0,alpha),.36f);}
  }
 }

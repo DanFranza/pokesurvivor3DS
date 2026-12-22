@@ -6,6 +6,15 @@ A native Nintendo 3DS port by **Dan Franza**, based on the original game by JPTE
 
 **Coming soon:** a launcher-updater to start the game and make updates easier.
 
+## v0.4.0 — cosmetics and online services
+
+- Paged wardrobe with 126 outfits, 111 frames and 63 trails, purchases and saved equipment. Available evolution and Mega outfit variants are retained; trails use bounded native particles.
+- Profile photos: search by Pokédex number, available expressions and shiny variants. Images download from the official website over Wi-Fi and remain cached on the SD card for later offline use.
+- Web account: import owned cosmetics and photos. **Options → PokéSurvivor account → Online services** provides the inbox, gift claims and gift codes. The official server grants rewards to the web account; importing them to 3DS still requires confirmation. Native runs are not submitted to official rankings; native community co-op remains two-player, separate from web rooms.
+- Local reward boxes, 2026 Advent calendar, solo seasonal chase, local weekly challenge, Primal Reversions and Mega abilities/weather. Local rewards and attempts remain separate from the website. Bulk purchases support 1–99 items/TMs and a quoted maximum-upgrade purchase.
+
+The Old 3DS Legacy/standard-memory target is preserved. Automated tests and compilation pass; this release has not been tested on physical hardware.
+
 ## Gameplay update v0.3.0
 
 - 24 ordinary held items, two Mega Stones, consumables and a rare fourth slot. Buy starting items from Kecleon for 500 coins (experience items excluded), then choose one in Pokémon → Details → Appearance → Starting item after unlocking the upgrade.
@@ -26,11 +35,26 @@ node tools/export_game.js      # web game data → include/gamedata.h
 node tools/export_music.js     # scores → include/music.h
 python3 tools/make_sprites.py  # sprites → romfs/gfx/ and include/spritemeta.h
 python3 tools/make_modern_sprites.py # new forms and Mega Evolutions
+python3 tools/make_forms.py
+python3 tools/make_power_sprites.py
+python3 tools/make_primal_sprites.py
+python3 tools/make_seasonal_sprites.py
+python3 tools/make_cosmetics.py
+python3 tools/export_cosmetics.py
+python3 tools/make_reward_boxes.py
+python3 tools/make_icons.py
+python3 tools/make_vfx.py
 python3 tools/make_tiles.py    # terrain → romfs/gfx/ and include/tiles.h
 make                           # produces pokesurvivor3ds.3dsx
 ```
 
 `romfs/gfx/` is generated and is not stored in Git. Test using Azahar or send the file to a console with `3dslink pokesurvivor3ds.3dsx`. On real hardware, music requires `sdmc:/3ds/dspfirm.cdc` (DSP1); without it, the game runs without sound.
+
+To build the CIA after `make`, from `3ds`, run:
+
+```sh
+makerom -f cia -o distribution/pokesurvivor3ds.cia -elf pokesurvivor3ds.elf -rsf tools/cia.rsf -icon pokesurvivor3ds.smdh -banner assets/cia/banner.bnr -target t
+```
 
 ## Features
 

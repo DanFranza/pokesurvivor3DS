@@ -1729,6 +1729,44 @@
       "sa": 1.28,
       "df": 117,
       "sd": 101
+    },
+    {
+      "base": 382,
+      "slot": 0,
+      "sprite": 4632,
+      "own": true,
+      "stone": "Orbe Azul",
+      "name": "Kyogre Primigenio",
+      "types": [
+        2,
+        -1
+      ],
+      "hp": 115,
+      "spd": 116,
+      "atk": 1.69,
+      "pa": 1.52,
+      "sa": 1.69,
+      "df": 90,
+      "sd": 160
+    },
+    {
+      "base": 383,
+      "slot": 0,
+      "sprite": 4633,
+      "own": true,
+      "stone": "Orbe Rojo",
+      "name": "Groudon Primigenio",
+      "types": [
+        8,
+        1
+      ],
+      "hp": 115,
+      "spd": 116,
+      "atk": 1.69,
+      "pa": 1.69,
+      "sa": 1.52,
+      "df": 160,
+      "sd": 90
     }
   ]
 }

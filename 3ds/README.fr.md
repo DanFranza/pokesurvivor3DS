@@ -6,6 +6,16 @@ Portage natif pour Nintendo 3DS réalisé par **Dan Franza**, à partir du jeu o
 
 **À venir :** un launcher-updater pour lancer le jeu et faciliter ses mises à jour.
 
+## Mise à jour v0.4.0 — catalogue et services
+
+- Vestiaire paginé : 126 apparences, 111 cadres et 63 traînées ; équipement, achats et conservation des récompenses déjà obtenues. Les noms du catalogue sont disponibles en français. Les variantes liées aux évolutions et Méga-évolutions sont conservées lorsqu’elles existent. Les traînées utilisent des particules adaptées au moteur natif.
+- Photos de profil : recherche par numéro de Pokédex, choix des expressions disponibles et variante chromatique. Les images se chargent avec le Wi-Fi depuis le site officiel, puis restent en cache sur la SD pour les prochaines utilisations hors connexion.
+- Compte web : import des apparences, cadres, traînées et photos possédés. Dans **Options → Compte PokéSurvivor → Services connectés**, consultation de la boîte de réception, récupération des cadeaux et saisie des codes. Le serveur officiel attribue les récompenses au compte web ; leur import vers la 3DS demande toujours une confirmation. Les parties natives ne sont pas envoyées aux classements officiels. La coopération communautaire native reste à deux joueurs, distincte des salles web.
+- Boîtes locales, calendrier de l’Avent 2026, poursuite saisonnière en solo, défi hebdomadaire local, Primo-Résurgences et talents/météos des Méga-évolutions. Le calendrier et le défi local ne consomment pas les récompenses ni les tentatives du site web.
+- Achats de 1 à 99 objets ou CT et achat de tous les niveaux d’amélioration restants avec le prix total avant confirmation. Corrections des compteurs saisonniers du gacha et du passage à la nouvelle semaine à l’heure de Madrid.
+
+La cible Old 3DS reste en mode Legacy et mémoire standard, avec des ressources chargées à la demande. Les tests automatiques et la compilation passent ; aucun essai de cette version sur console réelle n’est revendiqué.
+
 ## Mise à jour gameplay v0.3.0
 
 - 24 objets ordinaires, deux méga-gemmes, consommables et quatrième emplacement rare. Achat des objets de départ chez Kecleon (500 pièces, hors objets d’expérience), puis choix dans Pokémon → Détails → Aspect → Objet de départ, après déblocage de l’amélioration correspondante.
@@ -32,11 +42,26 @@ node tools/export_game.js      # données du jeu web → include/gamedata.h
 node tools/export_music.js     # partitions → include/music.h
 python3 tools/make_sprites.py  # sprites → romfs/gfx/ et include/spritemeta.h
 python3 tools/make_modern_sprites.py # nouvelles formes et méga-évolutions
+python3 tools/make_forms.py
+python3 tools/make_power_sprites.py
+python3 tools/make_primal_sprites.py
+python3 tools/make_seasonal_sprites.py
+python3 tools/make_cosmetics.py
+python3 tools/export_cosmetics.py
+python3 tools/make_reward_boxes.py
+python3 tools/make_icons.py
+python3 tools/make_vfx.py
 python3 tools/make_tiles.py    # décors → romfs/gfx/ et include/tiles.h
 make                           # produit pokesurvivor3ds.3dsx
 ```
 
 Le répertoire `romfs/gfx/` est généré et n'est pas inclus dans Git. Pour tester le jeu, utiliser Azahar ou envoyer le fichier sur la console avec `3dslink pokesurvivor3ds.3dsx`. Sur console réelle, la musique nécessite `sdmc:/3ds/dspfirm.cdc` (DSP1) ; sans ce fichier, le jeu fonctionne sans son.
+
+Pour produire le CIA après `make`, depuis `3ds`, utiliser :
+
+```sh
+makerom -f cia -o distribution/pokesurvivor3ds.cia -elf pokesurvivor3ds.elf -rsf tools/cia.rsf -icon pokesurvivor3ds.smdh -banner assets/cia/banner.bnr -target t
+```
 
 ## Musique de partie
 

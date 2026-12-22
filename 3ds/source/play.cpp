@@ -24,6 +24,12 @@ static int gDifficulty;
 #define PI_F   3.14159265f
 
 // ---------------------------------------------------------------- tipos de datos
+static WeeklyRules::Config gWeekly;
+void playWeeklyConfigure(const WeeklyRules::Config& c){gWeekly=c;}
+bool playWeeklyActive(){return gWeekly.week!=0;}uint32_t playWeeklyKey(){return gWeekly.week;}
+#include "seasonal_chase_rules.h"
+static bool gChaseWanted=false,gChaseActive=false;static SeasonalChase::State gChase;static int gChaseSlot=-1;static float gChaseThrow,gChaseMob,gChaseReset;
+void playChaseConfigure(bool enabled){gChaseWanted=enabled;}bool playChaseActive(){return gChaseActive;}
 struct Enemy {
     bool on, boss, moving, legend, judge, shiny,gold, fury, binit, arceus, eterna, ecore;
     u8 bmode, bst, batk, bside; float bcd, bmodeT, bt, bax, bay, bdx, bdy;
@@ -71,12 +77,12 @@ struct Player {
     float slowT, liqT,slowImmunity,altarT[4];bool berries[3];int munchCarry;
     float restT, screenT[2], screenK[2];
     int rerolls;
-    int mega; float megaT, megaCd, megaHp, megaRegen, megaAtk, megaSpd, megaCdScale, megaArmor;
+    int mega,megaPreviousAbility; float megaT, megaCd, megaHp, megaRegen, megaAtk, megaSpd, megaCdScale, megaArmor;
     SpeciesProgress::State evolution;
     float baseHp;
     int power,powerForm,powerPreviousForm,powerType,powerMegaSlot,gmax;float gmaxTick;bool zExclusive; bool powerOn; float powerT, powerCd, powerHp, powerTick;
     float gainAmt[6], gainT[6];
-    unsigned castN[4],rampN[4];float rampAt[4],abilityMoxie,abilityWeatherT,abilitySashT,abilityMoodT,abilityShedT;int abilityMood;bool abilityAngry,abilityBoomed;
+    unsigned castN[4],rampN[4],escapeN[4];float rampAt[4],abilityMoxie,abilityWeatherT,abilitySashT,abilityMoodT,abilityShedT;int abilityMood;bool abilityAngry,abilityBoomed;
     float orbA[4];
     int actK, actDir; float actS, actD;   // animación de ataque en curso (0 = ninguna)
 };
@@ -357,7 +363,7 @@ static void fxBolt(float x, float y, float x2, float y2, u32 rgb) {
 static void banner(const char* s, float t = 2.8f) { snprintf(gBanner, sizeof gBanner, "%s", T(s)); gBannerT = t; }
 
 // ---------------------------------------------------------------- mundo procedural
-static u32 wseed() { return (u32)gSet * 7919u + 13u; }
+static u32 wseed() { return (u32)gSet * 7919u + (playWeeklyActive()?gWeekly.seed:13u); }
 static float vnoise(float x, float y, u32 seed) {
     int xi = (int)floorf(x), yi = (int)floorf(y);
     float fx = x - xi, fy = y - yi;
@@ -491,7 +497,7 @@ static float atkBase(const MoveDef& d) {
 }
 static float xpFor(int lv) { return WebBalance::xpFor(lv); }
 
-static void healPlayer(float v,bool raw=false) {if(!raw){int ext=abilityExt();v*=ext==AX_GLUTTONY?1.4f:ext==AX_HARVEST?1.3f:1;}P.hp = fminf(P.maxHp, P.hp + v); }
+static void healPlayer(float v,bool raw=false) {if(playWeeklyActive()&&gWeekly.condition==7)return;if(!raw){int ext=abilityExt();v*=ext==AX_GLUTTONY?1.4f:ext==AX_HARVEST?1.3f:1;}P.hp = fminf(P.maxHp, P.hp + v); }
 
 #include "play_consumables.inc"
 
@@ -502,7 +508,7 @@ static void slotPlace(int mid) {
     for (int k = 0; k < 4; k++) {
         int b = order[k];
         if (gMoves[b].id < 0) {
-            gMoves[b].id = mid; gMoves[b].lvl = 1; gMoves[b].evo = false; gMoves[b].grp = ++gGrpN; gMoves[b].cd = 0.3f; gMoves[b].dealt = 0; moveRecompute(gMoves[b]);
+            P.escapeN[b]=0;gMoves[b].id = mid; gMoves[b].lvl = 1; gMoves[b].evo = false; gMoves[b].grp = ++gGrpN; gMoves[b].cd = 0.3f; gMoves[b].dealt = 0; moveRecompute(gMoves[b]);
             if (gActive < 0 || gMoves[gActive].id < 0) gActive = b;
             return;
         }
@@ -511,7 +517,7 @@ static void slotPlace(int mid) {
 static bool ownsMove(int mid) { for (int b = 0; b < 4; b++) if (gMoves[b].id == mid) return true; return false; }
 static int nMoves() { int n = 0; for (int b = 0; b < 4; b++) if (gMoves[b].id >= 0) n++; return n; }
 
-void playSwapSlots(int a, int b) { MoveInst t = gMoves[a]; gMoves[a] = gMoves[b]; gMoves[b] = t; }
+void playSwapSlots(int a, int b) { MoveInst t = gMoves[a]; gMoves[a] = gMoves[b]; gMoves[b] = t;unsigned uses=P.escapeN[a];P.escapeN[a]=P.escapeN[b];P.escapeN[b]=uses; }
 
 // ---------------------------------------------------------------- enemigos: tablas de reparto
 static float baseHp(const DexE& p) { return (p.hp - 70) / 0.45f; }
@@ -547,11 +553,11 @@ static Def defFor(int di, int ti) {
 }
 static bool candidate(int i, int ti) {
     const DexE& p = DEX[i];
-    return p.rarity < 5 && !p.leg && p.bst >= TIERS[ti].bstLo && p.bst <= TIERS[ti].bstHi && sprHas(DEX_NUM[i]);
+    return (!playWeeklyActive()||gWeekly.type<0||p.t1==gWeekly.type||p.t2==gWeekly.type)&&p.rarity < 5 && !p.leg && p.bst >= TIERS[ti].bstLo && p.bst <= TIERS[ti].bstHi && sprHas(DEX_NUM[i]);
 }
 // bonbons: 1,25 por minuto de partida como mucho; los fantasmas sueltan con más facilidad
 static bool takeCandy(int need) {
-    if (!gHwRun || (int)(gTime / 60 * 1.25f) - gCandyDrop < need) return false;
+    if ((!gHwRun&&!gWinterRun) || (int)(gTime / 60 * 1.25f) - gCandyDrop < need) return false;
     gCandyDrop++;
     return true;
 }
@@ -600,8 +606,8 @@ static void rollRun() {
     for (int s = 0; s < 5; s++) {
         int n = 0;
         for (int i = 0; i < DEX_N; i++)
-            if (!DEX[i].leg && sprHas(DEX_NUM[i]) && !used[i] && DEX[i].bst >= BOSS_SLOTS[s].bstLo && DEX[i].bst <= BOSS_SLOTS[s].bstHi) all[n++] = i;
-        if (!n) for (int i = 0; i < DEX_N; i++) if (!DEX[i].leg && sprHas(DEX_NUM[i]) && !used[i] && DEX[i].bst >= 580) all[n++] = i;
+            if ((!playWeeklyActive()||gWeekly.type<0||DEX[i].t1==gWeekly.type||DEX[i].t2==gWeekly.type)&&!DEX[i].leg && sprHas(DEX_NUM[i]) && !used[i] && DEX[i].bst >= BOSS_SLOTS[s].bstLo && DEX[i].bst <= BOSS_SLOTS[s].bstHi) all[n++] = i;
+        if (!n) for (int i = 0; i < DEX_N; i++) if ((!playWeeklyActive()||gWeekly.type<0||DEX[i].t1==gWeekly.type||DEX[i].t2==gWeekly.type)&&!DEX[i].leg && sprHas(DEX_NUM[i])) all[n++] = i;
         int di = all[rnd() % n]; used[di] = true;
         Def& d = gBossDef[s]; memset(&d, 0, sizeof d);
         d.di = di; d.hp = BOSS_SLOTS[s].hp * 1.35f; d.spd = clampf(40 + baseSpd(DEX[di]) * 0.5f, 40, 100);
@@ -643,6 +649,7 @@ static int itemRoll() {
 static void dropPick(u8 kind, float x, float y, float val);
 static void orbDrop(float x, float y, float chance);
 static void dropPick(u8 kind, float x, float y, float val) {
+    if(kind==5&&playWeeklyActive()&&gWeekly.noItems){kind=1;val=30;}
     for (int i = 0; i < MAXP; i++)
         if (!gP[i].on) { gP[i] = {true, kind, x, y, val, 0}; return; }
     if (kind == 0) { P.xp += val * P.xpMul; }
@@ -673,6 +680,7 @@ static int spawnEnemy(const Def& d, float x, float y, bool boss, bool elite, flo
       if(d.dmg>0)e.shotDmg=e.dmg*d.shotDmg/d.dmg;
     }
     if(boss)for(int i=0;i<5;i++)if(&d==&gBossDef[i]){e.maxHp=e.hp=WebBalance::bossHP(t,i,gNP,DIFFICULTY[gDifficulty].boss);e.dmg=1.6f*WebBalance::curve(WebBalance::damage,t)*DIFFICULTY[gDifficulty].damage;if(d.dmg>0)e.shotDmg=e.dmg*d.shotDmg/d.dmg;}
+    if(playWeeklyActive()&&gWeekly.condition==5)e.spd*=1.3f;
     if(e.gold)e.xp*=2;
     if (elite) { e.maxHp = e.hp = e.hp * 1.6f; e.dmg *= 1.25f; e.xp = roundf(e.xp * 1.6f); }
     const PokeSpr& s = POKE_SPR[DEX_NUM[d.di]];
@@ -747,7 +755,7 @@ static void killEnemy(Enemy& e) {
         gShake = 0.5f;
     } else {
         if (frand() < 1.0f / 400) dropPick(3, e.x + frange(-6, 6), e.y, 1);
-        if (gHwRun) { bool gh = DEX[e.di].t1 == 13 || DEX[e.di].t2 == 13; if (takeCandy(gh ? 1 : 3)) dropPick(8, e.x, e.y - 6, 1); }
+        if (gHwRun||gWinterRun) {int type=gWinterRun?5:13; bool gh = DEX[e.di].t1 == type || DEX[e.di].t2 == type; if (takeCandy(gh ? 1 : 3)) dropPick(8, e.x, e.y - 6, 1); }
         if (r < 0.10f) dropPick(1, e.x + frange(-6, 6), e.y + frange(-4, 4), 1);
         else if (r < 0.115f) dropPick(2, e.x, e.y, 1);
         else if (r < 0.12f) dropPick(4, e.x, e.y, 1);
@@ -757,6 +765,9 @@ static void killEnemy(Enemy& e) {
 }
 
 static void damageEnemyRaw(Enemy& e, float dmg) {
+    if(gChaseActive&&gChaseSlot>=0&&&e==&gE[gChaseSlot]){gChase.hit(dmg);e.hp=gChase.sack;e.flash=.12f;return;}
+
+    if(e.beh==98)return;
     if (e.eterna) {
         bool cores=false;for(const Enemy& core:gE)if(core.on&&core.ecore)cores=true;
         dmg=BossRules::phaseDamage(e.ephase,e.hp,e.maxHp,dmg,cores);
@@ -847,6 +858,7 @@ static void hitEnemy(Enemy& e, float dmg, int type, int cat, float burn, float p
     float before = e.hp;
     bool arceus = e.arceus;
     damageEnemyRaw(e, d);
+    if(P.powerOn&&P.power==1&&mid>=0)for(Enemy& other:gE)if(other.on&&&other!=&e&&distf(other.x,other.y,e.x,e.y)<48+other.r)damageEnemyRaw(other,d*.3f);
     float actual = fmaxf(0, before - fmaxf(0, e.hp));
     if (mid >= 0 && mid < NMOVES) {
         gCur->damage[mid] += actual;
@@ -1449,6 +1461,7 @@ static void hurtPlayer(float dmg, int cat, int srcDi, bool tru = false,int attac
         fxRing(P.x, P.y - 8, 6, 70, 0xff9a3d, 0.5f, 4);
         return;
     }
+    if(P.hp<=0&&gChaseActive){P.hp=0;gChaseReset=.01f;return;}
     if (P.hp <= 0) {
         if (gArena && !gJ) {
             P.hp = 1; P.invuln = 99; gCur->adead = true;
@@ -1621,6 +1634,7 @@ static void bossAI(Enemy& e, float dt, float dx, float dy, float dist, float ux,
 }
 static bool giftThiefStep(Enemy& e,float dt);
 static void enemyAI(Enemy& e, float dt) {
+    if(gChaseActive&&gChaseSlot>=0&&&e==&gE[gChaseSlot])return;
     DamageSourceScope damageSource(gDamageSource,DEX[e.di].t1,enemyCat(e),e.di);
     if(e.beh==98){giftThiefStep(e,dt);return;}
     if (e.ecore) {
@@ -2209,6 +2223,7 @@ static void itemApply(int id, bool on) {
 }
 #include "play_forms.inc"
 
+static void abilityStartTerms(int ability,bool on){if(ability<0||ability>=NABIL)return;const AbilE& a=ABIL[ability];for(int i=0;i<a.nt;i++){const AbTerm& t=a.t[i];float k=on?t.k:1/fmaxf(.001f,t.k);switch(t.op){case AO_SPEED:P.spdMul*=k;break;case AO_CRIT:P.crit+=on?t.k:-t.k;break;case AO_MAGNET:P.magnet*=k;break;case AO_COINS:P.coinMul*=k;break;case AO_CD:P.cdMul*=k;break;default:break;}}}
 static void megaEnd() {
     if (P.mega < 0) return;
     P.atkMul /= P.megaAtk;
@@ -2218,6 +2233,7 @@ static void megaEnd() {
 
     P.maxHp = fmaxf(1, P.maxHp - P.megaHp);
     P.hp = fminf(P.hp, P.maxHp);
+    abilityStartTerms(gCur->abil,false);gCur->abil=P.megaPreviousAbility;abilityStartTerms(gCur->abil,true);P.abilityWeatherT=0;
     P.mega = -1; P.megaT = 0;
     if (P.power == 0) { P.powerOn = false; P.powerCd = 90; P.megaCd = 0; }
     else P.megaCd = P.power == 4 ? 35 : 40;
@@ -2232,23 +2248,25 @@ static void megaStart() {
     if (k < 0) return;
     const MegaDef& m = MEGAS[k];
     const DexE& b = DEX[P.di];
+    P.megaPreviousAbility=gCur->abil;abilityStartTerms(gCur->abil,false);gCur->abil=MEGA_ABILITY[k]>=0?MEGA_ABILITY[k]:P.megaPreviousAbility;abilityStartTerms(gCur->abil,true);P.abilityWeatherT=0;
     P.mega = k;
     size_t len = strlen(m.name);
     bool z = len > 2 && m.name[len - 2] == ' ' && m.name[len - 1] == 'Z';
     P.megaT = fromPower ? 40 : (z ? 15 : 20) + (P.power == 4 ? 10 : 0);
     if (fromPower) P.powerOn = true;
-    P.megaHp = m.hp - b.hp;
+    if(MEGA_WEATHER[k]>0&&MEGA_WEATHER[k]<5){gWx=MEGA_WEATHER[k];gWxT=0;gWxDur=60;P.abilityWeatherT=180;}
+    P.megaHp = 0;
     P.maxHp += P.megaHp;
     P.hp = fminf(P.maxHp, P.hp + fmaxf(0, P.megaHp));
-    P.megaAtk = (z ? 1.4f : 1.25f) * (P.power == 4 ? 1.1f : 1.0f);
-    P.megaSpd = (z ? 1.25f : 1.15f) * m.spd / fmaxf(1, b.spd);
-    P.megaCdScale = z ? 0.65f : 0.75f;
-    P.megaArmor = z ? 0.2f : 0.15f;
+    P.megaAtk = P.power == 4 ? 1.1f : 1;
+    P.megaSpd = m.spd / fmaxf(1, b.spd);
+    P.megaCdScale = 1;
+    P.megaArmor = 0;
     P.atkMul *= P.megaAtk;
     P.spdMul *= P.megaSpd;
     P.cdMul *= P.megaCdScale;
     P.dmgReduce += P.megaArmor;
-    P.megaRegen = z ? .02f : .015f;
+    P.megaRegen = 0;
     P.invuln = fmaxf(P.invuln, 1.2f);
     for (int i = 0; i < 5; i++) fxRing(P.x, P.y - 8, 110 - i * 17, 8, i & 1 ? 0xffd23f : 0xc47bff, 0.6f, 4);
     fxBurst(P.x, P.y - 8, 0xffffff, 22, 190);
@@ -2324,6 +2342,7 @@ static void powerStep(float dt) {
     }
 }
 static void itemOffer(int id) {
+    if(playWeeklyActive()&&gWeekly.noItems){gCoins+=30;return;}
     if (id < 0 || id >= 26) return;
     if (id >= 11 && id<=12 && megaIndex(DEX_NUM[P.di], id - 11) < 0) id = rnd() % 11;
     if(id<16)gSave.items[id]=1;
@@ -2591,6 +2610,9 @@ static void updateMoves(float dt, u32 down) {
 
             if(m.v[K_RAMP]>0){P.rampN[b]=ramp+1;P.rampAt[b]=gTime;}
             P.castN[b]++;
+            if(gJ&&(!strcmp(MOVE_IDS[m.id],"dive")||!strcmp(MOVE_IDS[m.id],"phantom-force")||!strcmp(MOVE_IDS[m.id],"dig")||!strcmp(MOVE_IDS[m.id],"fly"))&&++P.escapeN[b]>=10){
+                m.id=-1;P.escapeN[b]=0;P.restT=0;P.invuln=0;gActive=-1;banner(T("¡Arceus ha roto tu movimiento!"),3);continue;
+            }
             const float* v = m.v;
             if (v[K_GAINAMOUNT] > 0) {
                 int stat = (int)v[K_GAINSTAT];
@@ -2859,7 +2881,7 @@ static bool judgeStart() {
     gJ = 1; gJT = 0; gJN = 0; gJDowns = 0; gJBossT = 5; gJCast = 3; gJTouch = 0; gJLift = 700;
     gJX = gArenaX; gJY = gArenaY - 140; gJDir = 0; gJMoving = false;
     gSave.stat[SB_JUDGE]++;
-    if (gHwRun) gCandy += 60;
+    if (gHwRun||gWinterRun) gCandy += 60;
     banner(gHwRun ? "LA NOCHE ESPECTRAL DE GENGAR" : "LA SENTENCIA DE ARCEUS", 3.2f);
     musicPlay(MUS_BOSS); sfxPlay(SFX_BOSS); gShake = fmaxf(gShake, 0.8f);
     return true;
@@ -3036,6 +3058,7 @@ static void eventsUpdate(float dt) {
         else if (gArenaT > 120) riftExit(false, false);
         return;
     }
+    if(playWeeklyActive()&&WeeklyRules::weather(gWeekly.condition)){gWx=WeeklyRules::weather(gWeekly.condition);gWxT=3;gWxDur=WIN_TIME+3600;}
     worldEventStep(dt);
     trapsUpdate();
     bigChestUpdate(dt);
@@ -3131,16 +3154,18 @@ static void retireEternatus() {
         if (gE[i].on && (gE[i].eterna || gE[i].ecore)) gE[i].on = false;
 }
 
+#include "play_chase.inc"
+
 void playUpdate(float dt, u32 down, u32 held, int jx, int jy) {
     (void)held;
     fxStep(dt);
     if (gPS != PS_RUN) return;
     gTime += dt;
-    if (gTime >= WIN_TIME && !gJ && !gArena && gArenaEnd <= 0) {
+    if (!gChaseActive&&gTime >= WIN_TIME && !gJ && !gArena && gArenaEnd <= 0) {
         unsigned serial=gSave.stat[SB_JUDGE]+1;
-        if(serial%3==0&&gSave.rocketFor!=serial){gSave.rocketFor=serial;saveWrite();gPS=PS_CASINO;return;}
+        if(!playWeeklyActive()&&serial%3==0&&gSave.rocketFor!=serial){gSave.rocketFor=serial;saveWrite();gPS=PS_CASINO;return;}
         retireEternatus();
-        if (judgeStart()) return;
+        if (judgeStart()) {if(gWinterRun&&!playWeeklyActive())boxSeasonalDrop();return;}
         gPS = PS_WIN; sfxPlay(SFX_LEVEL); return;
     }
     if (!gJ) {
@@ -3152,7 +3177,7 @@ void playUpdate(float dt, u32 down, u32 held, int jx, int jy) {
         }
     }
 
-    biomeStep();
+    if(!gChaseActive)biomeStep();
     if (gNP == 1) {
         if (down & KEY_SELECT) { if (P.power >= 0 && P.power != 4) powerStart(); else megaStart(); }
         if (down & KEY_R) orbUse(gOrbBind[1]);
@@ -3167,14 +3192,14 @@ void playUpdate(float dt, u32 down, u32 held, int jx, int jy) {
     updateMoves(dt, down);
     orbitsUpdate(dt);
     orbitsCool(dt);
-    if (!gArena) spawnWave(dt);
+    if(gChaseActive)chaseStep(dt);else if (!gArena) spawnWave(dt);
     updateEnemies(dt);
     updateShots(dt);
     updateFields(dt);
     updateHazards(dt);
     updatePickups(dt);
     levelUpCheck();
-    eventsUpdate(dt);
+    if(!gChaseActive)eventsUpdate(dt);
     bossMusicStep();
 }
 
@@ -3279,7 +3304,7 @@ static void resetWorld(int charIdx) {
     gArena = gArenaDead = gPortal = false; gThiefN = 0; gThiefT = frange(120, 240); gLost.on = false; gLostT = frange(150, 210); gRiftChk = 30; gRiftMiss = 0;
     gJ = 0; ARENA_H = 320; gJNs = 0; gJSecT = 0; gHazTru = false;
     gWx = 0; gWxChk = 60; gWxChip = 2;
-    gHwRun = gNP <= 1 && hwOn(); gCandy = gCandyDrop = 0;
+    gHwRun = !playWeeklyActive()&&gNP <= 1 && hwOn(); gCandy = gCandyDrop = 0;
     gChar = charIdx; gSet = gHwRun ? 21 : 0;
 }
 #include "play_species.inc"
@@ -3319,7 +3344,7 @@ static void ctxInit(int ci, int di, const u8* perm, const int* startMoves, int n
     }
     if(abilityExt()==AX_IMPOSTER){gCur->ms.pa=gCur->ms.sa=gCur->ms.atk=fmaxf(gCur->ms.atk,1.12f);gCur->ms.df=fmaxf(gCur->ms.df,72);gCur->ms.sd=fmaxf(gCur->ms.sd,72);}
     float bonus=1+.002f*clampf(prestige,0,100);
-    P.maxHp*=bonus;P.hp=P.maxHp;P.atkMul*=bonus;P.spdMul*=bonus;P.cdMul/=bonus;P.magnet*=bonus;P.xpMul*=bonus;P.coinMul*=bonus;
+    P.maxHp*=bonus;P.hp=P.maxHp;P.atkMul*=bonus;P.spdMul*=bonus;P.cdMul/=bonus;P.magnet*=bonus;P.xpMul*=bonus;P.coinMul*=bonus;P.regen*=bonus;P.dmgReduce*=bonus;P.crit*=bonus;gCur->critPower*=bonus;
     for (int b = 0; b < 4; b++) { gMoves[b].id = -1; gMoves[b].cd = 0; gMoves[b].grp = 0; }
     for (int i = 0; i < nStart && i < 4; i++) slotPlace(startMoves[i]);
     if(look>0&&look<=NFORMS&&FORMS[look-1].species==DEX_NUM[di]&&FORMS[look-1].kind==0) {P.lookForm=look-1;formWear(look-1);}
@@ -3333,17 +3358,20 @@ static void finishReset() {
     banner(T(TILESET_NAMES[gSet]), 3.0f);
 }
 void playReset(int charIdx, const int* startMoves, int nStart) {
-    gDifficulty=difficultyClamp(gSave.difficulty,gSave.unlockDifficulty);
+    if(playWeeklyActive())rngSet(gWeekly.seed);
+    gDifficulty=playWeeklyActive()?0:difficultyClamp(gSave.difficulty,gSave.unlockDifficulty);
     for (int i = 0; i < 4; i++) { gOrbT[i] = -1; gOrbN[i] = 0; } gOrbBind[0] = gOrbBind[1] = -1; gOrbFocusT = gOrbLightT = 0; gZoom = 1; gVW = TOP_W; gVH = TOP_H;
     gNP = 1; gLoc = 0; gCur = &gC[0]; gCi = 0; gMovesL = gC[0].moves;
     memset(gC, 0, sizeof gC);
-    resetWorld(charIdx);gWinterRun=winterOn();
-    u8 perm[NPERM]; for (int i = 0; i < NPERM; i++) perm[i] = (u8)permLvOf(charIdx, i);
-    ctxInit(0, charIdx, perm, startMoves, nStart, gSave.shinyOn[charIdx] && gSave.shiny[charIdx], monNature(charIdx), monAbil(charIdx),gSave.look[charIdx],gSave.prestige[charIdx]);
-    finishReset();
+    resetWorld(charIdx);gWinterRun=!playWeeklyActive()&&winterOn();
+    u8 perm[NPERM]; for (int i = 0; i < NPERM; i++) perm[i] = playWeeklyActive()?0:(u8)permLvOf(charIdx, i);
+    ctxInit(0, charIdx, perm, startMoves, nStart, !playWeeklyActive()&&gSave.shinyOn[charIdx] && gSave.shiny[charIdx], playWeeklyActive()?0:monNature(charIdx), playWeeklyActive()?(int)DEX_ABIL[charIdx][0]-1:monAbil(charIdx),playWeeklyActive()?0:gSave.look[charIdx],playWeeklyActive()?0:gSave.prestige[charIdx]);
+    if(playWeeklyActive()){if(gWeekly.condition==6){P.maxHp=fmaxf(1,roundf(P.maxHp*.5f));P.hp=P.maxHp;P.atkMul*=1.3f;}int weather=WeeklyRules::weather(gWeekly.condition);if(weather){gWx=weather;gWxT=3;gWxDur=WIN_TIME+3600;}}
+    finishReset();gChaseActive=gChaseWanted;if(gChaseActive){gChase.begin();chaseStage();}
 }
 // cooperativo: el anfitrión (0) define personaje/mundo; todo se genera con la misma semilla en las dos consolas
 void playResetCoop(int me, const CoopHello* h, u32 seed) {
+    gWeekly={};gChaseActive=gChaseWanted=false;
     gDifficulty=h[0].difficulty<3?h[0].difficulty:0;
     gNP = 2; gLoc = me; gCur = &gC[me]; gCi = me; gMovesL = gC[me].moves;
     memset(gC, 0, sizeof gC);
@@ -3435,13 +3463,13 @@ void playBuildCards(CardSet& cs) {
         const NaturalRef& natural = NATURAL_REF[P.di];
         for (int i = 0; i < natural.n; i++) {
             int mid = NATURAL_ALL[natural.off + i];
-            if (seen[mid] || ownsMove(mid) || moveBanned(P.di, mid) || MOVE_ONLY[mid][0]) continue;
+            if (seen[mid] || ownsMove(mid) || (!playWeeklyActive()&&moveBanned(P.di, mid)) || MOVE_ONLY[mid][0]) continue;
             seen[mid] = true; c[n++] = {0, mid, 6};
         }
         if (P.level >= 10) {
             int dex = DEX_NUM[P.di];
             for (int mid = 0; mid < NMOVES; mid++) {
-                if (!MOVE_ONLY[mid][0] || seen[mid] || ownsMove(mid) || moveBanned(P.di, mid)) continue;
+                if (!MOVE_ONLY[mid][0] || seen[mid] || ownsMove(mid) || (!playWeeklyActive()&&moveBanned(P.di, mid))) continue;
                 for (int k = 0; k < 3; k++) if (MOVE_ONLY[mid][k] == dex) {
                     seen[mid] = true;
                     if (n < NMOVES) c[n++] = {0, mid, 30};
@@ -3449,9 +3477,9 @@ void playBuildCards(CardSet& cs) {
                 }
             }
         }
-        if (gNP == 1) {     // MT enseñadas (en cooperativo no: las dos consolas deben ver las mismas cartas)
+        if (gNP == 1&&!playWeeklyActive()) {     // MT enseñadas (en cooperativo no: las dos consolas deben ver las mismas cartas)
             int tg[NTM], nt = monTaughtMoves(P.di, tg);
-            for (int i = 0; i < nt; i++) { int mid = tg[i]; if (seen[mid] || ownsMove(mid) || moveBanned(P.di, mid)) continue; seen[mid] = true; if (n < NMOVES) c[n++] = {0, mid, 6}; }
+            for (int i = 0; i < nt; i++) { int mid = tg[i]; if (seen[mid] || ownsMove(mid) || (!playWeeklyActive()&&moveBanned(P.di, mid))) continue; seen[mid] = true; if (n < NMOVES) c[n++] = {0, mid, 6}; }
         }
     }
     if(gCur->itemCapacity==3&&playHeldCount()==3)c[n++]={2,10,1};
@@ -3990,6 +4018,8 @@ static void drawEvents(float cx, float cy) {
     if (gArenaEnd <= 0) text(b, gVW - 40, 12, 0.5f, COL(220, 170, 255, 255));
 }
 
+#include "cosmetic_trails.inc"
+
 void playDraw(u64 ms, float eye) {
     gMs = ms;
     // Reuse the same shake in both eyes so the two views stay in sync.
@@ -4059,7 +4089,7 @@ void playDraw(u64 ms, float eye) {
                 circle(x, y - 12, e.r + 4, COL(80, 15, 30, 255), 0.5f);
                 circle(x, y - 12, e.r, COL(255, 80, 115, 255), 0.51f);
                 ringDraw(x, y - 12, e.r + 6, 2, COL(255, 150, 180, 220), 0.52f);
-            } else sprDraw(e.eterna && sprHas(3800) ? 3800 : DEX_NUM[e.di], e.dir, gMs, e.moving, x, y, tinted ? &tint : nullptr, e.eterna ? 0.85f : sc, e.shiny);
+            } else sprDraw(gChaseActive&&gChaseSlot==di.idx&&sprHas(4634)?4634:e.eterna && sprHas(3800) ? 3800 : DEX_NUM[e.di], e.dir, gMs, e.moving, x, y, tinted ? &tint : nullptr, e.eterna ? 0.85f : sc, e.shiny);
             if (e.shield > 0) ringDraw(x, y - 12 * sc, e.r + 6, 2, COL(120, 180, 255, 220), 0.7f);
             if (e.beh >= B_HEALER && e.beh <= B_SUMMONER && !e.boss) {}
             if (e.boss) {
@@ -4078,6 +4108,8 @@ void playDraw(u64 ms, float eye) {
             float x = PP.x - cx, y = PP.y - cy;
             C2D_DrawEllipseSolid(x - 10, y - 4, 0.4f, 20, 8, COL(0, 0, 0, 90));
             StereoLayer playerBody(y, 12);
+            if(di.idx==gLoc&&PP.moving&&gSave.cosmeticTrail[pc.startDi]&&cosmeticOwned(1,gSave.cosmeticTrail[pc.startDi]-1))cosmeticTrailDraw(gSave.cosmeticTrail[pc.startDi]-1,x,y,PP.vx,PP.vy,gTime);
+            if(di.idx==gLoc&&!gSave.cosmeticTrail[pc.startDi]&&(gSave.chaseFlags&2)&&!(gSave.cosmeticOff&1)&&PP.moving)for(int tail=1;tail<=3;tail++){float tx=x-PP.vx*.12f*tail,ty=y-PP.vy*.12f*tail;circle(tx,ty,3,rgbA(0xe4f7ff,180-tail*35),.42f);circle(tx+7,ty-3,3,rgbA(0xe4f7ff,180-tail*35),.42f);}
             if(di.idx==gLoc&&(gSave.rocketFlags&1)&&PP.moving)for(int tail=1;tail<=3;tail++)text("R",x-PP.vx*.12f*tail,y-PP.vy*.12f*tail-10,.3f,rgbA(0xff3d55,190-tail*40),true);
             if(gSave.mastery[pc.startDi]>=100000&&di.idx==gLoc)ringDraw(x,y-8,20+2*sinf(gTime*3),2,rgbA(0xffd23f,180),.45f);
             if (PP.invuln <= 0 || ((int)(gTime * 14) & 1)) {
@@ -4085,8 +4117,9 @@ void playDraw(u64 ms, float eye) {
                 if(pc.rocketSkin&&PP.form<0&&PP.mega<0&&!PP.powerOn){C2D_PlainImageTint(&tint,COL(38,25,60,255),.75f);t=true;}
                 if (PP.flash > 0) { C2D_PlainImageTint(&tint, COL(255, 80, 80, 255), 0.7f); t = true; }
                 float at = PP.actK ? (gTime - PP.actS) / PP.actD : 2;
-                if (!(!(PP.powerOn&&PP.power==1&&PP.gmax>=0) && PP.form<0 && PP.mega < 0 && at >= 0 && at < 1 && (di.idx != gLoc || skinNum(PP.di) == DEX_NUM[PP.di]) && actDraw(DEX_NUM[PP.di], PP.actK - 1, PP.actDir, at, x, y, t ? &tint : nullptr, PP.powerOn && PP.power == 1 ? 1.8f : 1.0f, pc.shiny))) {
+                if (!(!(PP.powerOn&&PP.power==1&&PP.gmax>=0) && PP.form<0 && PP.mega < 0 && at >= 0 && at < 1 && (di.idx != gLoc || skinNum(PP.di) == DEX_NUM[PP.di]&&cosmeticSprite(PP.di,DEX_NUM[PP.di],pc.startDi)==DEX_NUM[PP.di]) && actDraw(DEX_NUM[PP.di], PP.actK - 1, PP.actDir, at, x, y, t ? &tint : nullptr, PP.powerOn && PP.power == 1 ? 1.8f : 1.0f, pc.shiny))) {
                     int sn = PP.powerOn&&PP.power==1&&PP.gmax>=0?GMAX[PP.gmax].sprite:PP.mega >= 0 && MEGAS[PP.mega].own ? MEGAS[PP.mega].sprite : PP.form>=0 ? FORMS[PP.form].sprite : di.idx == gLoc ? skinNum(PP.di) : DEX_NUM[PP.di];
+                    if(di.idx==gLoc)sn=cosmeticSprite(PP.di,sn,pc.startDi);
                     sprDraw(sn, PP.dir, gMs, PP.moving, x, y, t ? &tint : nullptr, PP.powerOn && PP.power == 1 ? 1.8f : 1.0f, pc.shiny);
                 }
             }
@@ -4137,7 +4170,9 @@ void playDraw(u64 ms, float eye) {
     drawFx(cx, cy, true);
     drawEvents(cx, cy);worldEventDraw(cx,cy);giftEventDraw(cx,cy);
 
-    stereoEnd();radarDraw();
+    stereoEnd();chaseDraw(cx,cy);
+    if(playWeeklyActive()&&gWeekly.condition==8){float x=gC[gLoc].p.x-cx,y=gC[gLoc].p.y-cy;u32 dark=COL(4,6,20,225);C2D_DrawRectSolid(0,0,.86f,TOP_W,fmaxf(0,y-80),dark);C2D_DrawRectSolid(0,y+80,.86f,TOP_W,fmaxf(0,TOP_H-y-80),dark);C2D_DrawRectSolid(0,fmaxf(0,y-80),.86f,fmaxf(0,x-95),160,dark);C2D_DrawRectSolid(x+95,fmaxf(0,y-80),.86f,fmaxf(0,TOP_W-x-95),160,dark);}
+    radarDraw();
     if (gHwRun) C2D_DrawRectSolid(0, 0, 0.72f, TOP_W, TOP_H, COL(14, 6, 40, 110));   // noche
     // HUD superior mínimo
     float bx = TOP_W / 2;

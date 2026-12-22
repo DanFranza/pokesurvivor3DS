@@ -10,7 +10,7 @@ const web = f => { const w = { PS_LANG_Q: [] }; new Function('window', fs.readFi
 const wf = web('fr.js'), wi = web('it.js'), wp = web('pt-BR.js'), wzs = web('zh-Hans.js'), wzt = web('zh-Hant.js');
 const xit = rd('lang_it.json'), xpt = rd('lang_pt.json');
 const keys = Object.keys(todo).sort((a, b) => Buffer.compare(Buffer.from(a), Buffer.from(b)));
-const q = s => '"' + s.replace(/\\/g, '\\\\').replace(/"/g, '\\"').replace(/\n/g, '\\n') + '"';
+const q = s => JSON.stringify(s);
 const miss = { en: [], fr: [] };
 const clean = v => (v && !/\{x\}|\{[a-z]+\}/.test(v) ? v : '');
 const rows = keys.map(k => {

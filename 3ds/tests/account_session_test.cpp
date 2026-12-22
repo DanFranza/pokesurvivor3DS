@@ -65,6 +65,11 @@ int main(int argc, char** argv) {
     reset({{200, auth}, {200, fixture}});
     assert(accountLogin("Player", "synthetic")); accountPoll(); clockNow += 3600001;
     assert(!accountLoggedIn() && !accountRefresh() && requests.size() == 2);
+    reset({{200,auth},{200,fixture},{200,"{\"items\":[{\"id\":\"gift-1\",\"texto\":\"Test message\",\"gift\":{\"coins\":100}}]}"},{200,"{\"ok\":true}"},{200,fixture}});
+    assert(accountLogin("Player","synthetic"));accountPoll();assert(accountInbox());accountPoll();assert(accountMailCount()==1&&std::string(accountMailText(0))=="Test message"&&accountMailGift(0));
+    assert(!accountClaimGift(-1)&&!accountClaimGift(64));assert(accountClaimGift(0));accountPoll();assert(accountHasPreview()&&imports==0);assert(requests[3].url=="https://ice.pokesurvivor.com/v1/d/buzon/recoger");assert(requests[3].headers["Authorization"]=="Bearer synthetic-token");
+    reset({{200,auth},{200,fixture},{200,"{\"ok\":true}"},{200,fixture}});assert(accountLogin("Player","synthetic"));accountPoll();assert(!accountRedeemCode("bad/code")&&!accountRedeemCode(""));assert(accountRedeemCode("TEST-ONLY_123"));accountPoll();assert(accountHasPreview()&&imports==0&&requests[2].url=="https://ice.pokesurvivor.com/v1/d/codes/redeem");
+    reset({{200,auth},{200,fixture},{200,"{\"ok\":false,\"error\":\"none\"}"}});assert(accountLogin("Player","synthetic"));accountPoll();assert(accountRedeemCode("UNKNOWN"));accountPoll();assert(accountState()==ACCOUNT_ERROR&&!accountHasPreview()&&requests.size()==3);
     reset({}); assert(!accountLogin("x", "p") && requests.empty());
     accountExit(); assert(inits == 0);
     std::cout << "PASS: account.cpp with synthetic HTTP responses (login, preview, explicit import, logout, expiry, failure cleanup)\n";

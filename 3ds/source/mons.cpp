@@ -141,24 +141,8 @@ const char* const BAG_NAME[3] = {"Menta", "Cápsula Habilidad", "Parche Habilida
 const char* const BAG_DESC[3] = {"Cambia la naturaleza de un Pokémon por la que tú elijas.",
                                  "Cambia la habilidad de un Pokémon por otra de las suyas (no la oculta).",
                                  "Cambia la habilidad de un Pokémon por cualquiera de las suyas, también la oculta."};
-bool shopBuyItem(int id) {
-    if (id < 0 || id > 2 || gSave.coins < BAG_PRICE[id]) return false;
-    gSave.coins -= BAG_PRICE[id];
-    if (gSave.bag[id] < 999) gSave.bag[id]++;
-    saveWrite();
-    return true;
-}
-bool shopBuyTm(int tm) {
-    if (tm < 0 || tm >= NTM || gSave.coins < TM_PRICE[tm]) return false;
-    gSave.coins -= TM_PRICE[tm];
-    if (gSave.tms[tm] < 999) gSave.tms[tm]++;
-    saveWrite();
-    return true;
-}
-
 #include "progression.inc"
 
-bool shopBuyHeld(int id){
- int i=ItemRules::index(id);if(!ItemRules::purchasable(id)||gSave.coins<500||gSave.heldBag[i]>=999||saveReadOnly())return false;
- gSave.coins-=500;gSave.heldBag[i]++;saveWrite();if(!saveLastWriteOK()){gSave.coins+=500;gSave.heldBag[i]--;return false;}return true;
-}
+#include "shop_transactions.inc"
+
+#include "cosmetics.inc"

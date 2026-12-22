@@ -1,0 +1,374 @@
+[
+  {
+    "ability": "thick-fat",
+    "weather": ""
+  },
+  {
+    "ability": "tough-claws",
+    "weather": ""
+  },
+  {
+    "ability": "drought",
+    "weather": "sun"
+  },
+  {
+    "ability": "mega-launcher",
+    "weather": ""
+  },
+  {
+    "ability": "adaptability",
+    "weather": ""
+  },
+  {
+    "ability": "no-guard",
+    "weather": ""
+  },
+  {
+    "ability": "",
+    "weather": ""
+  },
+  {
+    "ability": "electric-surge",
+    "weather": ""
+  },
+  {
+    "ability": "magic-bounce",
+    "weather": ""
+  },
+  {
+    "ability": "trace",
+    "weather": ""
+  },
+  {
+    "ability": "innards-out",
+    "weather": ""
+  },
+  {
+    "ability": "shell-armor",
+    "weather": ""
+  },
+  {
+    "ability": "shadow-tag",
+    "weather": ""
+  },
+  {
+    "ability": "parental-bond",
+    "weather": ""
+  },
+  {
+    "ability": "huge-power",
+    "weather": ""
+  },
+  {
+    "ability": "aerilate",
+    "weather": ""
+  },
+  {
+    "ability": "mold-breaker",
+    "weather": ""
+  },
+  {
+    "ability": "tough-claws",
+    "weather": ""
+  },
+  {
+    "ability": "multiscale",
+    "weather": ""
+  },
+  {
+    "ability": "steadfast",
+    "weather": ""
+  },
+  {
+    "ability": "insomnia",
+    "weather": ""
+  },
+  {
+    "ability": "mega-sol",
+    "weather": ""
+  },
+  {
+    "ability": "dragonize",
+    "weather": ""
+  },
+  {
+    "ability": "mold-breaker",
+    "weather": ""
+  },
+  {
+    "ability": "sand-force",
+    "weather": ""
+  },
+  {
+    "ability": "technician",
+    "weather": ""
+  },
+  {
+    "ability": "skill-link",
+    "weather": ""
+  },
+  {
+    "ability": "stalwart",
+    "weather": ""
+  },
+  {
+    "ability": "solar-power",
+    "weather": ""
+  },
+  {
+    "ability": "sand-stream",
+    "weather": ""
+  },
+  {
+    "ability": "lightning-rod",
+    "weather": ""
+  },
+  {
+    "ability": "speed-boost",
+    "weather": ""
+  },
+  {
+    "ability": "swift-swim",
+    "weather": ""
+  },
+  {
+    "ability": "pixilate",
+    "weather": ""
+  },
+  {
+    "ability": "magic-bounce",
+    "weather": ""
+  },
+  {
+    "ability": "huge-power",
+    "weather": ""
+  },
+  {
+    "ability": "filter",
+    "weather": ""
+  },
+  {
+    "ability": "pure-power",
+    "weather": ""
+  },
+  {
+    "ability": "intimidate",
+    "weather": ""
+  },
+  {
+    "ability": "strong-jaw",
+    "weather": ""
+  },
+  {
+    "ability": "sheer-force",
+    "weather": ""
+  },
+  {
+    "ability": "pixilate",
+    "weather": ""
+  },
+  {
+    "ability": "prankster",
+    "weather": ""
+  },
+  {
+    "ability": "levitate",
+    "weather": ""
+  },
+  {
+    "ability": "magic-bounce",
+    "weather": ""
+  },
+  {
+    "ability": "sharpness",
+    "weather": ""
+  },
+  {
+    "ability": "refrigerate",
+    "weather": ""
+  },
+  {
+    "ability": "aerilate",
+    "weather": ""
+  },
+  {
+    "ability": "tough-claws",
+    "weather": ""
+  },
+  {
+    "ability": "levitate",
+    "weather": ""
+  },
+  {
+    "ability": "levitate",
+    "weather": ""
+  },
+  {
+    "ability": "delta-stream",
+    "weather": ""
+  },
+  {
+    "ability": "contrary",
+    "weather": ""
+  },
+  {
+    "ability": "scrappy",
+    "weather": ""
+  },
+  {
+    "ability": "sand-force",
+    "weather": ""
+  },
+  {
+    "ability": "levitate",
+    "weather": ""
+  },
+  {
+    "ability": "adaptability",
+    "weather": ""
+  },
+  {
+    "ability": "aura-guard",
+    "weather": ""
+  },
+  {
+    "ability": "snow-warning",
+    "weather": ""
+  },
+  {
+    "ability": "inner-focus",
+    "weather": ""
+  },
+  {
+    "ability": "snow-warning",
+    "weather": ""
+  },
+  {
+    "ability": "",
+    "weather": ""
+  },
+  {
+    "ability": "",
+    "weather": ""
+  },
+  {
+    "ability": "mold-breaker",
+    "weather": ""
+  },
+  {
+    "ability": "piercing-drill",
+    "weather": ""
+  },
+  {
+    "ability": "healer",
+    "weather": ""
+  },
+  {
+    "ability": "shell-armor",
+    "weather": ""
+  },
+  {
+    "ability": "intimidate",
+    "weather": ""
+  },
+  {
+    "ability": "eelevate",
+    "weather": ""
+  },
+  {
+    "ability": "infiltrator",
+    "weather": ""
+  },
+  {
+    "ability": "unseen-fist",
+    "weather": ""
+  },
+  {
+    "ability": "bulletproof",
+    "weather": ""
+  },
+  {
+    "ability": "levitate",
+    "weather": ""
+  },
+  {
+    "ability": "protean",
+    "weather": ""
+  },
+  {
+    "ability": "fairy-aura",
+    "weather": ""
+  },
+  {
+    "ability": "trace",
+    "weather": ""
+  },
+  {
+    "ability": "contrary",
+    "weather": ""
+  },
+  {
+    "ability": "tough-claws",
+    "weather": ""
+  },
+  {
+    "ability": "regenerator",
+    "weather": ""
+  },
+  {
+    "ability": "no-guard",
+    "weather": ""
+  },
+  {
+    "ability": "",
+    "weather": ""
+  },
+  {
+    "ability": "magic-bounce",
+    "weather": ""
+  },
+  {
+    "ability": "iron-fist",
+    "weather": ""
+  },
+  {
+    "ability": "",
+    "weather": ""
+  },
+  {
+    "ability": "berserk",
+    "weather": ""
+  },
+  {
+    "ability": "",
+    "weather": ""
+  },
+  {
+    "ability": "",
+    "weather": ""
+  },
+  {
+    "ability": "spicy-spray",
+    "weather": ""
+  },
+  {
+    "ability": "adaptability",
+    "weather": ""
+  },
+  {
+    "ability": "",
+    "weather": ""
+  },
+  {
+    "ability": "thermal-exchange",
+    "weather": ""
+  },
+  {
+    "ability": "primordial-sea",
+    "weather": "rain"
+  },
+  {
+    "ability": "desolate-land",
+    "weather": "sun"
+  }
+]

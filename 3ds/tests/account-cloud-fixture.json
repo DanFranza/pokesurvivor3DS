@@ -342,6 +342,9 @@
                 },
                 "bruja-pikachu": {
                   "integerValue": "11"
+                },
+                "neon-zygarde": {
+                  "integerValue": "1"
                 }
               }
             }
@@ -372,6 +375,45 @@
                       }
                     ]
                   }
+                }
+              }
+            }
+          },
+          "trails": {
+            "mapValue": {
+              "fields": {
+                "bubble": {
+                  "integerValue": "1"
+                }
+              }
+            }
+          },
+          "marcos": {
+            "mapValue": {
+              "fields": {
+                "tipo_fuego": {
+                  "integerValue": "1"
+                }
+              }
+            }
+          },
+          "fotos": {
+            "mapValue": {
+              "fields": {
+                "1.happy": {
+                  "integerValue": "1"
+                }
+              }
+            }
+          },
+          "profile": {
+            "mapValue": {
+              "fields": {
+                "frame": {
+                  "stringValue": "tipo_fuego"
+                },
+                "photo": {
+                  "stringValue": "1.happy"
                 }
               }
             }

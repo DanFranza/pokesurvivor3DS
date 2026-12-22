@@ -28,7 +28,7 @@ static bool giftThiefStep(Enemy& e,float dt){
 }
 static void giftEventStep(float dt){
  gGiftThiefT-=dt;if(gGiftThiefT<=0){gGiftThiefT=999;int di=dexIndexOf(215);if(di>=0)for(int j=0;j<4;j++){float a=j*1.570796f;Def d=defFor(di,gTierNow);d.beh=98;spawnEnemy(d,gWorldX+cosf(a)*900,gWorldY+sinf(a)*760,false,false,gTime);}}
- for(int pi=0;pi<gNP;pi++)if(!gC[pi].dead){Sc sc(pi);for(auto& gift:gGifts)if(gift.state<=1&&distf(P.x,P.y,gift.x,gift.y)<29){if(gift.state==1)for(Enemy& e:gE)if(e.on&&e.id==gift.carrier)e.on=false;gift.state=2;gGiftsGot++;P.xp+=defFor(dexIndexOf(215),gTierNow).xp*8;fxRing(gift.x,gift.y,5,45,0xffd23f,.4f,3);}}
+ for(int pi=0;pi<gNP;pi++)if(!gC[pi].dead){Sc sc(pi);for(auto& gift:gGifts)if(gift.state<=1&&distf(P.x,P.y,gift.x,gift.y)<29){if(gift.state==1)for(Enemy& e:gE)if(e.on&&e.id==gift.carrier)e.on=false;gift.state=2;gGiftsGot++;gCandy++;P.xp+=defFor(dexIndexOf(215),gTierNow).xp*8;fxRing(gift.x,gift.y,5,45,0xffd23f,.4f,3);}}
  bool complete=true;for(const auto& gift:gGifts)if(gift.state<2)complete=false;
  if(complete||gWorldDuration<=0){int got=gGiftsGot;worldEventEnd();if(got>=3){for(int pi=0;pi<gNP;pi++){Sc sc(pi);itemOffer(itemRoll());if(got==6)treatTake(0);}banner(T("¡Delibird te da las gracias!"),3);}else banner(T("¡Sneasel se ha llevado los regalos!"),3);}
 }
@@ -54,7 +54,7 @@ static void worldEventStep(float dt){
  int next;do{int r=rnd()%(gWinterRun?6:4);next=r<4?r+1:5;}while(next==gWorldLast);gWorldLast=next;
  if(next==4){lostSpawn();gWorldClock=frange(240,300);return;}
  gWorldKind=next;gWorldDuration=next==3?120:next==5?75:30;
- if(next==1){gWorldType=rnd()%18;gHordeCount=0;for(int di=0;di<DEX_N;di++)if(!DEX[di].leg&&DEX[di].rarity<5&&(DEX[di].t1==gWorldType||DEX[di].t2==gWorldType)&&sprHas(DEX_NUM[di]))gHordePool[gHordeCount++]=di;banner(T("¡Horda de un tipo!"),3);}
+ if(next==1){gWorldType=playWeeklyActive()&&gWeekly.type>=0?gWeekly.type:rnd()%18;gHordeCount=0;for(int di=0;di<DEX_N;di++)if(!DEX[di].leg&&DEX[di].rarity<5&&(DEX[di].t1==gWorldType||DEX[di].t2==gWorldType)&&sprHas(DEX_NUM[di]))gHordePool[gHordeCount++]=di;banner(T("¡Horda de un tipo!"),3);}
  if(next==2){for(Enemy& e:gE)if(e.on&&!e.boss&&!e.gold){e.gold=true;e.xp*=2;}banner(T("¡Hora dorada!"),3);}
  if(next==3){gWorldX=P.x+100;gWorldY=P.y+50;pushOut(gWorldX,gWorldY,10);gWorldBerry=rnd()%3;gWorldBerries=0;
   for(int i=0;i<10;i++){float a=i*6.283185f/10;gWorldBushes[i]={gWorldX+cosf(a)*(110+i%3*35),gWorldY+sinf(a)*(100+i%3*30),false,i<4?gWorldBerry:(gWorldBerry+1+(int)(rnd()%2))%3};}for(int pi=0;pi<gNP;pi++)gC[pi].p.munchCarry=0;

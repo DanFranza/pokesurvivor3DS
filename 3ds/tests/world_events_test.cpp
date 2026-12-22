@@ -3,7 +3,7 @@
 #include <cstdio>
 #include <cstdint>
 #include "../source/world_event_rules.h"
-using u32=uint32_t;
+using u32=uint32_t;struct{int type=-1;}gWeekly;bool playWeeklyActive(){return false;}
 const int DEX_N=4,MAXE=8,TS=32,PR_NONE=0,TOP_W=400,WIN_TIME=1800;
 struct Player{float x=0,y=0,hp=100,maxHp=100,altarT[4]{},xp=0;int munchCarry=0;};
 struct Ctx{Player p;bool dead=false;};Ctx gC[2];int gNP=2,ci=0;
@@ -14,7 +14,7 @@ struct Pick{bool on=false;int kind=0;float x=0,y=0;};Pick gP[4];
 struct Dex{bool leg=false;int rarity=1,t1=0,t2=255;};Dex DEX[DEX_N];int DEX_NUM[DEX_N]={215,415,446,225};
 struct Def{float xp=10;int beh=0;};
 WorldEventRules::Ledger gAltarLedger;short gHordePool[DEX_N];int gHordeCount=0;
-int gWorldKind=0,gWorldLast=0,gWorldType=0,gWorldBerry=0,gWorldBerries=0,gWorldReplace=0,gGiftsGot=0,gTierNow=0,gJ=0;
+int gWorldKind=0,gWorldLast=0,gWorldType=0,gWorldBerry=0,gWorldBerries=0,gWorldReplace=0,gGiftsGot=0,gCandy=0,gTierNow=0,gJ=0;
 float gWorldClock=0,gWorldDuration=0,gWorldX=0,gWorldY=0,gGiftThiefT=999,gTime=300,gVW=400,gVH=240,gMs=0;
 bool gWinterRun=false,gPortal=false;float gPortalX=0,gPortalY=0;struct{bool on=false;float x=0,y=0;}gLost;
 struct WorldObject{bool used;int tx,ty;float x,y,charge,timer;int kind,effect;};WorldObject gWorldObjects[24]{};
