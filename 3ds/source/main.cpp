@@ -5,7 +5,7 @@
 #include "calendar_rules.h"
 #include <time.h>
 
-enum State { ST_MENU, ST_DEX, ST_STARTMOVE, ST_LOADOUT, ST_PLAY, ST_PAUSE, ST_LEVELUP, ST_OVER, ST_SHOP, ST_GACHA, ST_BAN, ST_LOADING, ST_LANG, ST_MISSIONS, ST_BOND, ST_ACH, ST_ITEM, ST_COOP, ST_COOPWAIT, ST_KECLEON, ST_BLACK, ST_ONLINE, ST_COOPSEL, ST_OPTIONS, ST_QUIZ, ST_BAG, ST_MUSIC, ST_STATS,ST_DIFFICULTY,ST_ACCOUNT,ST_ROCKET,ST_WEEKLY,ST_CHASE_WIN,ST_BOX_RESULT,ST_WARDROBE,ST_KBUY,ST_MAX_UPGRADE,ST_ADVENT,ST_COSMETIC_DETAIL,ST_CONNECTED };
+enum State { ST_MENU, ST_DEX, ST_STARTMOVE, ST_LOADOUT, ST_PLAY, ST_PAUSE, ST_LEVELUP, ST_OVER, ST_SHOP, ST_GACHA, ST_BAN, ST_LOADING, ST_LANG, ST_MISSIONS, ST_BOND, ST_ACH, ST_ITEM, ST_COOP, ST_COOPWAIT, ST_KECLEON, ST_BLACK, ST_ONLINE, ST_COOPSEL, ST_OPTIONS, ST_QUIZ, ST_BAG, ST_MUSIC, ST_STATS,ST_DIFFICULTY,ST_ACCOUNT,ST_ROCKET,ST_WEEKLY,ST_CHASE_WIN,ST_BOX_RESULT,ST_WARDROBE,ST_KBUY,ST_MAX_UPGRADE,ST_ADVENT,ST_COSMETIC_DETAIL,ST_CONNECTED,ST_TM_REFRESH };
 static State gState = ST_MENU;
 static const u32 BTN_KEYS[4] = {KEY_X, KEY_Y, KEY_B, KEY_A};
 static const char* BTN_NAMES[4] = {"X", "Y", "B", "A"};
@@ -343,6 +343,7 @@ static void drawKecleon() {
     icon(IC_COIN, 232, 3, 0.5f);
     snprintf(gTmp, sizeof gTmp, "%d", gSave.coins);
     text(gTmp, 252, 1, 0.5f, GOLD);
+    if(button(124,0,96,24,"Cambiar MT",EDGE,.36f))gState=ST_TM_REFRESH;
     int pages = kecPages(), per = kecPer(), op = kecObjPages();
     float step = gSave.bigUI ? 82 : 52;
     if (gKecPage < 0) gKecPage = 0;
@@ -917,8 +918,8 @@ static void drawDifficulty(){
  if(!gCoop&&winterOn()&&button(161,187,149,23,"Persecución navideña",COL(150,60,70,255),.32f)){playChaseConfigure(true);startRunReady();}
  if(button(100,211,120,25,"Volver",EDGE,.45f)){if(gCoop)coopCancel();else gState=ST_MENU;}
 }
-static WeeklyRules::Config weeklyConfig(){time_t now=time(nullptr);int ids[DEX_N],n=0;for(int i=0;i<DEX_N;i++)if(!DEX[i].leg&&DEX[i].rarity>=2&&DEX[i].rarity<=4&&sprHas(DEX_NUM[i]))ids[n++]=i;auto c=WeeklyRules::select(CalendarRules::madridWeek(now),n);c.species=n?ids[c.species]:-1;return c;}
-static void drawWeekly(){bgFill();headerBar("Desafío semanal",IC_CROWN);auto c=weeklyConfig();static const char* names[]={"Siempre llueve","Sol abrasador","Niebla","Nevada","Tormenta de arena","Enemigos veloces","Cañón de cristal","Sin curaciones","Noche cerrada","Un solo tipo"};if(c.species<0)return;
+static WeeklyRules::Config weeklyConfig(){time_t now=time(nullptr);int ids[DEX_N],n=0;for(auto num:WEEKLY_SPECIES){int di=dexIndexOf(num);if(di>=0&&sprHas(num))ids[n++]=di;}auto c=WeeklyRules::select(CalendarRules::madridWeek(now),n);c.species=n?ids[c.species]:-1;return c;}
+static void drawWeekly(){bgFill();headerBar("Desafío semanal",IC_CROWN);auto c=weeklyConfig();static const char* names[]={"Siempre llueve","Sol abrasador","Niebla","Nevada","Tormenta de arena","Enemigos veloces","Cañón de cristal","Sin curaciones","Noche cerrada","Un solo tipo","Sin objetos"};if(c.species<0)return;
  text(pname(c.species),160,38,.7f,WHITE,true);text(T(names[c.condition]),160,75,.6f,GOLD,true);if(c.type>=0)text(typeName(c.type),160,100,.5f,WHITE,true);text(T(c.noItems?"Sin objetos":"Objetos permitidos"),160,125,.5f,WHITE,true);
  textWrap(T("Un intento por semana. Aguanta 3 minutos: un ticket x10. Variante local 3DS."),12,149,296,.4f,WHITE);
  bool used=gSave.weeklyAttempt==c.week;if(button(10,195,195,36,used?"Ya intentado":"Empezar desafío",used?EDGE:GOLD_BTN,.5f)&&!used){uint32_t old=gSave.weeklyAttempt;gSave.weeklyAttempt=c.week;saveWrite();if(!saveLastWriteOK()){gSave.weeklyAttempt=old;return;}playChaseConfigure(false);playWeeklyConfigure(c);gCoop=false;gSel=c.species;gNStart=1;gStartChoice[0]=DEX[gSel].start;gStartChoice[1]=-1;for(int i=0;i<4;i++)gOrder[i]=i;gState=ST_LOADING;}
@@ -955,7 +956,7 @@ static void drawMenuTop(u64 ms) {
     if (hwOn()) C2D_DrawRectSolid(0, 0, 0.02f, TOP_W, TOP_H, COL(40, 10, 70, 120));
     if(gSave.profileFrame==1&&(gSave.chaseFlags&1))panel(6,5,388,230,GOLD,COL(0,0,0,0));
     if(gSave.profileFrame==2&&(gSave.boxFrames&1))panel(6,5,388,230,COL(145,220,255,255),COL(0,0,0,0));
-    if(gSave.cosmeticFrame)cosmeticFrameDraw(gSave.cosmeticFrame-1,18,95,96);
+    if(gSave.masteryFrame)masteryFrameDraw(18,95,96);else if(gSave.cosmeticFrame)cosmeticFrameDraw(gSave.cosmeticFrame-1,18,95,96);
     profilePhotoDraw(34,111,64);
     logo(200, 8, 1.3f);
     text("MUNDO MISTERIOSO", 200, 52, 0.5f, COL(255, 255, 255, 255), true);
@@ -964,6 +965,7 @@ static void drawMenuTop(u64 ms) {
     C2D_DrawEllipseSolid(156, 180, 0.31f, 88, 18, COL(255, 255, 255, 40));
     { int sn = skinNum(di); sprLoad(sn); sprDraw(sn, 0, ms, true, 200, 182, nullptr, 2.0f, sn == DEX_NUM[di] && gSave.shinyOn[di] && gSave.shiny[di]); }
     text(pname(di), 200, 190, 0.5f, WHITE, true);
+    text(progressionTitle(),200,204,.33f,GOLD,true);
     int own = 0;
     for (int i = 0; i < DEX_N; i++) own += gSave.owned[i];
     snprintf(gTmp, sizeof gTmp, T("Mejor tiempo %02d:%02d · Partidas %d · Colección %d/%d"), gSave.best / 60, gSave.best % 60, gSave.runs, own, DEX_N);
@@ -1116,11 +1118,16 @@ static void drawMonBottom(int di) {
         int per=gSave.bigUI?2:3,pages=(10+per-1)/per;gMonPage=gMonPage<pages?gMonPage:0;
         for(int k=0;k<per;k++){int n=gMonPage*per+k;if(n>=10)break;float y=49+k*(gSave.bigUI?70:48);
             panel(10,y,300,gSave.bigUI?64:44,EDGE,COL(24,38,78,255));
-            text(labels[n],22,y+4,gSave.bigUI?.58f:.48f,GOLD);snprintf(gTmp,sizeof gTmp,"%u",(unsigned)values[n]);text(gTmp,22,y+(gSave.bigUI?30:22),gSave.bigUI?.7f:.52f,WHITE);
+            if(n==1&&button(214,y+4,84,gSave.bigUI?56:36,"Ver",EDGE,.45f)){gMonMode=11;gMonPage=0;}
+            text(n==1?"Recompensas":labels[n],22,y+4,gSave.bigUI?.58f:.48f,GOLD);snprintf(gTmp,sizeof gTmp,"%u",(unsigned)values[n]);text(gTmp,22,y+(gSave.bigUI?30:22),gSave.bigUI?.7f:.52f,WHITE);
         }
         if(arrowBtn(6,204,50,30,false,gMonPage>0))gMonPage--;
         if(arrowBtn(60,204,50,30,true,gMonPage<pages-1))gMonPage++;
         if(button(116,204,88,30,"Prestigio",COL(140,90,140,255),.38f)){gMonMode=7;gMonPage=0;}
+    } else if(gMonMode==11){
+        static const char* labels[]={"Foto de maestría","Título de maestro","Marco de maestría","Aura de maestro"};static const unsigned goals[]={10000,25000,50000,100000};int per=gSave.bigUI?2:3,pages=(4+per-1)/per;if(gMonPage>=pages)gMonPage=0;
+        for(int k=0;k<per;k++){int i=gMonPage*per+k;if(i>=4)break;float y=49+k*(gSave.bigUI?70:48),h=gSave.bigUI?64:44;bool have=gSave.mastery[di]>=goals[i];panel(10,y,300,h,have?GOLD:EDGE,PANEL);text(labels[i],18,y+3,gSave.bigUI?.5f:.42f,WHITE);snprintf(gTmp,sizeof gTmp,"%u / %u",gSave.mastery[di],goals[i]);text(gTmp,18,y+24,.36f,GOLD);if(have&&button(218,y+4,84,h-8,i==3?(gSave.masteryAuraOff[di/64]&(1ull<<(di%64))?"Activar":"Desactivar"):"Poner",EDGE,.4f)){if(!progressionEquipMastery(di,i))msg("No se pudo guardar");else sfxPlay(SFX_UI);}}
+        if(arrowBtn(6,204,50,30,false,gMonPage>0))gMonPage--;if(arrowBtn(60,204,50,30,true,gMonPage+1<pages))gMonPage++;if(button(116,204,88,30,"Atrás",EDGE,.42f)){gMonMode=4;gMonPage=0;}
     } else if(gMonMode==7) {
         int stage=gSave.prestige[di],target=prestigeTarget(di);
         snprintf(gTmp,sizeof gTmp,"Prestigio %d / 100",stage);text(gTmp,160,45,.55f,GOLD,true);
@@ -1481,6 +1488,8 @@ static void finishRun() {
     MissionRun mr = playMissionStats();
     gSave.stat[SB_BOSS] += mr.bosses; gSave.stat[SB_EVO] += mr.evolves; gSave.stat[SB_RIFT] += mr.rifts;
     int di=playCharIdx();
+    if(!playWeeklyActive()){
+    if(gCoop)gSave.groupRuns=ProgressRules::add(gSave.groupRuns,1);
     gSave.mastery[di]=ProgressRules::add(gSave.mastery[di],ProgressRules::mastery(gRun.kills,gRun.time));
     MonCareer& career=gSave.career[di];
     career.runs=ProgressRules::add(career.runs,1);career.seconds=ProgressRules::add(career.seconds,(u32)gRun.time);
@@ -1488,6 +1497,7 @@ static void finishRun() {
     career.rifts=ProgressRules::add(career.rifts,mr.rifts);career.eterna=ProgressRules::add(career.eterna,gRun.eterna);
     career.arceus=ProgressRules::add(career.arceus,gRun.won);if(gRun.time>career.bestSeconds)career.bestSeconds=(u32)gRun.time;
     progressRun(di,gRun,mr);
+    }
     missionsReport(mr);
     gAchNew = achCheck();
     saveWrite();
@@ -2275,6 +2285,7 @@ int main() {
             case ST_KECLEON: drawKecleonTop(now); break;
             case ST_BLACK: drawBlackTop(now); break;
             case ST_ONLINE: drawOnlineTop(); break;
+            case ST_TM_REFRESH:drawKecleonTop(now);break;
             case ST_CONNECTED:case ST_ACCOUNT: drawAccountTop(); break;
             case ST_WEEKLY:case ST_CHASE_WIN:topBg();logo(200,70,1.3f);break;
             case ST_ROCKET:drawRocketTop(now);break;
@@ -2319,6 +2330,7 @@ int main() {
             case ST_ONLINE: drawOnline(); break;
             case ST_ACCOUNT: drawAccount(); break;
             case ST_CONNECTED:drawConnected();break;
+            case ST_TM_REFRESH:bgFill();text("Cambiar las MT del día",160,12,.65f,GOLD,true);textWrap(T("Otras 8 MT por 50.000 monedas. Máximo 3 cambios al día."),12,55,296,.55f,WHITE);snprintf(gTmp,sizeof gTmp,"%d / 3",shopTmRefreshes());text(gTmp,160,119,.7f,WHITE,true);if(button(10,166,146,38,"Confirmar",GOLD_BTN,.5f)){if(shopRefreshTms()){gKecPage=kecObjPages();gState=ST_KECLEON;sfxPlay(SFX_LEVEL);}else msg("Compra no disponible");}if(button(164,166,146,38,"Cancelar",EDGE,.5f))gState=ST_KECLEON;if(gMsgT>0)text(gMsg,160,215,.36f,GOLD,true);break;
             case ST_ROCKET:drawRocket();break;
             case ST_GACHA: drawGacha(); break;
             case ST_BAN: drawBan(); break;

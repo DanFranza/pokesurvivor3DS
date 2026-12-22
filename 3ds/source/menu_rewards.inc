@@ -12,6 +12,7 @@ static void drawRewardTop(u64 now){
     if(sprite>=0){sprLoad(sprite);sprDraw(sprite,0,now,true,200,175,nullptr,2.f,gState==ST_BOX_RESULT&&gLastBox.mon>=0&&gLastBox.skin<0&&!gLastBox.cosmeticSkin&&gLastBox.shiny);}
     else{sprLoad(225);sprDraw(225,0,now,true,200,175,nullptr,2.f);}
     if(gState==ST_COSMETIC_DETAIL&&gWardCat==2)cosmeticFrameDraw(gCosID,152,100,96);
+    else if(gState==ST_WARDROBE&&gWardCat>=2&&gSave.masteryFrame)masteryFrameDraw(152,100,96);
     else if(gState==ST_WARDROBE&&gWardCat>=2&&gSave.cosmeticFrame)cosmeticFrameDraw(gSave.cosmeticFrame-1,152,100,96);
     if(gWardCat>=2)profilePhotoDraw(168,108,64);
     if(gSave.profileFrame==1&&(gSave.chaseFlags&1))panel(6,5,388,230,GOLD,COL(0,0,0,0));
@@ -30,10 +31,25 @@ static void drawBoxResult(){
     if(button(10,203,300,30,"Volver",EDGE,.55f)){sprFreeAll();gState=ST_BAG;}
 }
 static const char* cosLabel(int cat,int id){return cat==0?COS_SKINS[id].name:cat==1?COS_TRAILS[id].name:COS_FRAMES[id].name;}
+static void drawTitles(){
+ int ids[NPROGREWARD+DEX_N+1],n=1;ids[0]=0;
+ for(int i=0;i<NPROGREWARD;i++)if(*PROGRESS_REWARDS[i].title)ids[n++]=i+1;
+ for(int di=0;di<DEX_N;di++)if(gSave.mastery[di]>=25000)ids[n++]=NPROGREWARD+di+1;
+ int per=gSave.bigUI?2:3,pages=(n+per-1)/per;if(gWardPage>=pages)gWardPage=0;
+ for(int k=0;k<per;k++){int at=gWardPage*per+k;if(at>=n)break;int id=ids[at];bool have=id==0||id>NPROGREWARD||progressionDone(PROGRESS_REWARDS[id-1].id);float y=34+k*(gSave.bigUI?76:51),h=gSave.bigUI?70:47;
+  const char* label="Sin título";if(id&&id<=NPROGREWARD)label=T(PROGRESS_REWARDS[id-1].title);else if(id>NPROGREWARD){snprintf(gTmp,sizeof gTmp,T("Maestro de %s"),pname(id-NPROGREWARD-1));label=gTmp;}
+  panel(6,y,308,h,have?GOLD:EDGE,PANEL);textWrap(T(label),12,y+3,204,gSave.bigUI?.49f:.4f,WHITE);
+  if(id&&id<=NPROGREWARD&&!have){auto& r=PROGRESS_REWARDS[id-1];snprintf(gTmp,sizeof gTmp,"%u / %u",progressionValue(r.stat),progressionGoal(id-1));text(gTmp,12,y+h-18,.33f,GOLD);}
+  if(have&&button(222,y+5,86,h-10,gSave.profileTitle==id?"Quitar":"Poner",EDGE,.4f)){if(!progressionEquipTitle(id))msg("No se pudo guardar");}
+ }
+ if(arrowBtn(6,195,48,35,false,gWardPage>0))gWardPage--;if(arrowBtn(58,195,48,35,true,gWardPage+1<pages))gWardPage++;
+ snprintf(gTmp,sizeof gTmp,"%d/%d",gWardPage+1,pages);text(gTmp,138,201,.45f,WHITE,true);if(button(194,195,120,35,"Volver",EDGE,.5f))gState=ST_BAG;
+}
 static void drawWardrobe(){
- bgFill();const char* tabs[]={"Skins","Estelas","Marcos","Fotos"};
- for(int i=0;i<4;i++)if(button(3+i*79,2,77,24,tabs[i],gWardCat==i?GOLD_BTN:EDGE,.42f)){gWardCat=i;gWardPage=0;sprFreeAll();cosmeticFree();}
+ bgFill();const char* tabs[]={"Skins","Estelas","Marcos","Fotos","Títulos"};
+ for(int i=0;i<5;i++)if(button(2+i*64,2,62,24,tabs[i],gWardCat==i?GOLD_BTN:EDGE,.42f)){gWardCat=i;gWardPage=0;sprFreeAll();cosmeticFree();}
  if(gWardCat==3){drawPhotoCatalogue();return;}
+ if(gWardCat==4){drawTitles();return;}
  int n=gWardCat==0?NSKIN:gWardCat==1?NTRAIL:NFRAME,per=gSave.bigUI?2:3,pages=(n+per-1)/per;if(gWardPage>=pages)gWardPage=0;
  for(int k=0;k<per;k++){int id=gWardPage*per+k;if(id>=n)break;float y=34+k*(gSave.bigUI?76:51),h=gSave.bigUI?70:47;
   panel(6,y,308,h,cosmeticOwned(gWardCat,id)?GOLD:EDGE,PANEL);textWrap(T(cosLabel(gWardCat,id)),12,y+2,208,gSave.bigUI?.49f:.4f,WHITE);
@@ -48,6 +64,7 @@ static void drawCosmeticDetail(){
  bool owned=cosmeticOwned(gWardCat,gCosID),available=cosmeticAvailable(gWardCat,gCosID);
  const char* how=gWardCat==0?COS_SKINS[gCosID].how:gWardCat==1?(COS_TRAILS[gCosID].flags&1?"Evento o recompensa":"Rotación semanal de Kecleon"):COS_FRAMES[gCosID].how;
  textWrap(T(how),12,54,296,.46f,WHITE);
+ if(gWardCat==2&&COS_FRAMES[gCosID].achievement&&*COS_FRAMES[gCosID].achievement)for(int i=0;i<NPROGREWARD;i++)if(!strcmp(PROGRESS_REWARDS[i].id,COS_FRAMES[gCosID].achievement)){snprintf(gTmp,sizeof gTmp,"%u / %u",progressionValue(PROGRESS_REWARDS[i].stat),progressionGoal(i));text(gTmp,160,87,.4f,GOLD,true);break;}
  int price=cosmeticPrice(gWardCat,gCosID,false);
  int candy=gWardCat==0?COS_SKINS[gCosID].xm:gWardCat==1?COS_TRAILS[gCosID].candy:COS_FRAMES[gCosID].candy;
  if(owned){if(button(10,113,300,38,"Poner / Quitar",GOLD_BTN,.55f)){if(cosmeticEquip(gWardCat,gCosID))msg("Guardado");else msg("No se pudo guardar");}}

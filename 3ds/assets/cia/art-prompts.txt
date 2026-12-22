@@ -1,0 +1,4 @@
+HOME Menu artwork: generated with the built-in image generation tool, using the launcher icon and banner as visual references. Integrated sources and native-size outputs are in this directory.
+Icon brief: midnight navy square, gold inset border, crisp red/ivory pixel-art Poké Ball, two gold sparkle diamonds; strong silhouette readable at 48x48; no text or updater arrows.
+Banner brief: matching 2:1 navy/gold pixel-art identity; Poké Ball on the left; title POKÉ / SURVIVOR on the right, 3DS badge and credit PORT 3DS : DAN FRANZA; legible at 256x128; no launcher wording.
+Artwork generated for Dan Franza's fan port. Pokémon marks remain with their respective owners; see project credits.

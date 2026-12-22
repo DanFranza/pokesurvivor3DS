@@ -28,7 +28,7 @@ static WeeklyRules::Config gWeekly;
 void playWeeklyConfigure(const WeeklyRules::Config& c){gWeekly=c;}
 bool playWeeklyActive(){return gWeekly.week!=0;}uint32_t playWeeklyKey(){return gWeekly.week;}
 #include "seasonal_chase_rules.h"
-static bool gChaseWanted=false,gChaseActive=false;static SeasonalChase::State gChase;static int gChaseSlot=-1;static float gChaseThrow,gChaseMob,gChaseReset;
+static bool gChaseWanted=false,gChaseActive=false;static SeasonalChase::State gChase;static int gChaseSlot=-1;static float gChaseMob,gChaseReset,gChaseHide,gChasePhasePause;
 void playChaseConfigure(bool enabled){gChaseWanted=enabled;}bool playChaseActive(){return gChaseActive;}
 struct Enemy {
     bool on, boss, moving, legend, judge, shiny,gold, fury, binit, arceus, eterna, ecore;
@@ -667,7 +667,7 @@ static int spawnEnemy(const Def& d, float x, float y, bool boss, bool elite, flo
     for (int i = 0; i < MAXE; i++) if (!gE[i].on) { slot = i; break; }
     if (slot < 0) return -1;
     Enemy& e = gE[slot]; memset(&e, 0, sizeof e);
-    e.tx=-1;e.on = true; e.boss = boss;e.gold=!boss&&gWorldKind==2; e.di = d.di; e.beh = d.beh; e.x = x; e.y = y; e.id = ++gNextId;
+    e.tx=-1;e.on = true; e.boss = boss;e.gold=!boss&&gWorldKind==2; e.di = d.di; if(!playWeeklyActive()&&d.di>=0&&d.di<DEX_N)gSave.seenSpecies[d.di/64]|=1ull<<(d.di%64); e.beh = d.beh; e.x = x; e.y = y; e.id = ++gNextId;
     float hpK, dmgK, spdK;
     if (boss) { hpK = 1 + t / 600; dmgK = 1 + t / 600; spdK = 1; }
     else { hpK = (1 + t / 95) * (3.3f + fminf(1.7f, t / 210)); dmgK = (1 + t / 420) * 2.4f; spdK = 1 + fminf(0.35f, t / 1400); }
@@ -720,6 +720,7 @@ static void killEnemy(Enemy& e) {
         return;
     }
     if(gCur->abil>=0)for(int i=0;i<ABIL[gCur->abil].nt;i++)if(ABIL[gCur->abil].t[i].op==AO_MOXIE)P.abilityMoxie=CombatBalance::moxie(P.abilityMoxie,ABIL[gCur->abil].t[i].k);
+    if(!playWeeklyActive()&&e.di>=0&&e.di<DEX_N)gSave.beatenSpecies[e.di/64]|=1ull<<(e.di%64);
     gKills++;eggOnKill();if(e.gold&&frand()<.4f)dropPick(1,e.x,e.y,2);
     {
         const DexE& dp = DEX[e.di];
@@ -765,7 +766,7 @@ static void killEnemy(Enemy& e) {
 }
 
 static void damageEnemyRaw(Enemy& e, float dmg) {
-    if(gChaseActive&&gChaseSlot>=0&&&e==&gE[gChaseSlot]){gChase.hit(dmg);e.hp=gChase.sack;e.flash=.12f;return;}
+    if(gChaseActive&&gChaseSlot>=0&&&e==&gE[gChaseSlot]){if(gChaseHide>0||gChasePhasePause>0)return;int phase=gChase.phase;gChase.hit(gChase.guard(dmg,P.powerOn));if(gChase.phase!=phase)gChasePhasePause=1.6f;e.hp=gChase.sack;e.flash=.12f;return;}
 
     if(e.beh==98)return;
     if (e.eterna) {
@@ -1794,6 +1795,7 @@ static void spawnWave(float dt) {
             if (s >= 0) {
                 gEternaSpawned = true; gEternaFightT = 0;
                 gE[s].r = 46; gE[s].eterna = true; gE[s].shiny = false; gE[s].ephase = 1; gE[s].ecast = 3.0f;
+                if(!playWeeklyActive())gSave.eternaSeen=ProgressRules::add(gSave.eternaSeen,1);
                 eternaBegin(s);
                 banner(T("¡Apareció Eternatus Eternamax!"), 4.0f); shake(1.0f);
                 musicPlay(MUS_BOSS); sfxPlay(SFX_BOSS);
@@ -2253,7 +2255,7 @@ static void megaStart() {
     size_t len = strlen(m.name);
     bool z = len > 2 && m.name[len - 2] == ' ' && m.name[len - 1] == 'Z';
     P.megaT = fromPower ? 40 : (z ? 15 : 20) + (P.power == 4 ? 10 : 0);
-    if (fromPower) P.powerOn = true;
+    if (fromPower) {P.powerOn = true;if(!playWeeklyActive()&&gCur==&gC[gLoc])gSave.powerUses=ProgressRules::add(gSave.powerUses,1);}
     if(MEGA_WEATHER[k]>0&&MEGA_WEATHER[k]<5){gWx=MEGA_WEATHER[k];gWxT=0;gWxDur=60;P.abilityWeatherT=180;}
     P.megaHp = 0;
     P.maxHp += P.megaHp;
@@ -2302,8 +2304,9 @@ static void powerStart() {
     if(P.mega>=0)return;
     if(P.power==5){
         if(P.powerForm<0||P.powerForm>=NFORMS||!FormPowerRules::eligible(FORMS[P.powerForm].species,FORMS[P.powerForm].key,DEX_NUM[P.di]))return;
-        P.powerPreviousForm=P.form;formWear(P.powerForm);P.powerOn=true;P.powerT=40;P.invuln=fmaxf(P.invuln,1.2f);sfxPlay(SFX_RARE);return;
+        if(!playWeeklyActive()&&gCur==&gC[gLoc])gSave.powerUses=ProgressRules::add(gSave.powerUses,1);P.powerPreviousForm=P.form;formWear(P.powerForm);P.powerOn=true;P.powerT=40;P.invuln=fmaxf(P.invuln,1.2f);sfxPlay(SFX_RARE);return;
     }
+    if(!playWeeklyActive()&&gCur==&gC[gLoc])gSave.powerUses=ProgressRules::add(gSave.powerUses,1);
     P.powerOn = true;
     P.powerT = P.power == 1 ? 12 : P.power == 2 ? 15 : 30;
     P.powerTick = 0;
@@ -2345,6 +2348,7 @@ static void itemOffer(int id) {
     if(playWeeklyActive()&&gWeekly.noItems){gCoins+=30;return;}
     if (id < 0 || id >= 26) return;
     if (id >= 11 && id<=12 && megaIndex(DEX_NUM[P.di], id - 11) < 0) id = rnd() % 11;
+    if(!playWeeklyActive()&&gCur==&gC[gLoc]&&ItemRules::index(id)>=0)gSave.foundHeldItems|=1u<<ItemRules::index(id);
     if(id<16)gSave.items[id]=1;
     char b[64];
     if(hasItem(id)){snprintf(b,sizeof b,"Ya llevas %s",itemName(id));banner(b,2);return;}
@@ -2840,6 +2844,7 @@ static void riftExit(bool won, bool dead) {
     musicPlay(MUS_BATTLE);
 }
 static void riftWin(Enemy& e) {
+    if(!playWeeklyActive()&&DEX[e.di].t1<18)gSave.arenaTypes|=1u<<DEX[e.di].t1;
     eggOnRift(DEX[e.di].gen);
     gSave.legends[e.di] = 1;
     for (int i = 0; i < MAXE; i++) gE[i].on = false;
@@ -2922,7 +2927,7 @@ static void judgeSpawnArceus() {
 }
 static void judgeUpdate(float dt) {
     DamageSourceScope damageSource(gDamageSource,gJPlate,1,dexIndexOf(493));
-    gJT += dt;
+    gJT += dt;if(!playWeeklyActive()&&gJT>gSave.bestJudgeSeconds)gSave.bestJudgeSeconds=(u32)gJT;
     if (gJ == 1) {
         gJLift = fmaxf(0, 700 * (1 - gJT / 3.2f));
         for (int i = 0; i < gNP; i++) gC[i].p.invuln = fmaxf(gC[i].p.invuln, 1);
@@ -3564,7 +3569,7 @@ void playApplyCard(const Card& c) {
         banner(T("¡Poder elegido! Pulsa SELECT para usarlo."), 3.5f);
     }
     else if (c.kind == 3) {
-        MoveInst& m = gMoves[c.arg]; m.evo = true; moveRecompute(m); gEvolves++;
+        MoveInst& m = gMoves[c.arg]; m.evo = true; if(!playWeeklyActive()&&gCur==&gC[gLoc]&&m.id>=0&&m.id<512)gSave.evolvedMoves[m.id/64]|=1ull<<(m.id%64); moveRecompute(m); gEvolves++;
         fxRing(P.x, P.y - 8, 8, 120, 0xffd23f, 0.8f, 6); fxBurst(P.x, P.y - 14, 0xffe14d, 40, 240); sfxPlay(SFX_RARE);
     }
     else if(c.kind==2&&c.arg==10){if(gCur->itemCapacity==3)gCur->itemCapacity=4;}
@@ -4066,7 +4071,7 @@ void playDraw(u64 ms, float eye) {
         if (di.kind >= 10) { drawProp(di.kind - 10, ptx[di.idx], pty[di.idx], cx, cy); continue; }
         if (di.kind == 1) {
             Enemy& e = gE[di.idx];
-            if (e.arceus) continue;
+            if (e.arceus||(gChaseActive&&gChaseSlot==di.idx&&gChaseHide>0)) continue;
             float x = e.x - cx, y = e.y - cy, sc = e.boss ? 2.0f : 1.0f;
             C2D_DrawEllipseSolid(x - e.r, y - e.r * 0.35f, 0.4f, e.r * 2, e.r * 0.7f, COL(0, 0, 0, 80));
             StereoLayer enemyBody(y, 14 * sc);
@@ -4111,7 +4116,7 @@ void playDraw(u64 ms, float eye) {
             if(di.idx==gLoc&&PP.moving&&gSave.cosmeticTrail[pc.startDi]&&cosmeticOwned(1,gSave.cosmeticTrail[pc.startDi]-1))cosmeticTrailDraw(gSave.cosmeticTrail[pc.startDi]-1,x,y,PP.vx,PP.vy,gTime);
             if(di.idx==gLoc&&!gSave.cosmeticTrail[pc.startDi]&&(gSave.chaseFlags&2)&&!(gSave.cosmeticOff&1)&&PP.moving)for(int tail=1;tail<=3;tail++){float tx=x-PP.vx*.12f*tail,ty=y-PP.vy*.12f*tail;circle(tx,ty,3,rgbA(0xe4f7ff,180-tail*35),.42f);circle(tx+7,ty-3,3,rgbA(0xe4f7ff,180-tail*35),.42f);}
             if(di.idx==gLoc&&(gSave.rocketFlags&1)&&PP.moving)for(int tail=1;tail<=3;tail++)text("R",x-PP.vx*.12f*tail,y-PP.vy*.12f*tail-10,.3f,rgbA(0xff3d55,190-tail*40),true);
-            if(gSave.mastery[pc.startDi]>=100000&&di.idx==gLoc)ringDraw(x,y-8,20+2*sinf(gTime*3),2,rgbA(0xffd23f,180),.45f);
+            if(gSave.mastery[pc.startDi]>=100000&&!(gSave.masteryAuraOff[pc.startDi/64]&(1ull<<(pc.startDi%64)))&&di.idx==gLoc)ringDraw(x,y-8,20+2*sinf(gTime*3),2,rgbA(0xffd23f,180),.45f);
             if (PP.invuln <= 0 || ((int)(gTime * 14) & 1)) {
                 C2D_ImageTint tint; bool t = false;
                 if(pc.rocketSkin&&PP.form<0&&PP.mega<0&&!PP.powerOn){C2D_PlainImageTint(&tint,COL(38,25,60,255),.75f);t=true;}

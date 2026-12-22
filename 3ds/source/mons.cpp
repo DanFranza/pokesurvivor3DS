@@ -110,11 +110,14 @@ struct Mul {
     }
 };
 }
+#include "tm_refresh.inc"
+
 int tmDaily(int* out) {
     char seed[40];
     int all[NTM];
     int available = 0; for (int i = 0; i < NTM; i++) if (TM_ACTIVE[i]) all[available++] = i;
-    snprintf(seed, sizeof seed, "kecleon:%d", shopDate());
+    if(shopTmRefreshes())snprintf(seed,sizeof seed,"kecleon:%d:%u:%d",shopDate(),gSave.seed,shopTmRefreshes());
+    else snprintf(seed, sizeof seed, "kecleon:%d", shopDate());
     Mul r(seed);
     for (int i = available - 1; i > 0; i--) { int j = (int)floor(r.next() * (i + 1)); int t = all[i]; all[i] = all[j]; all[j] = t; }
     const int N = 8;
@@ -128,7 +131,8 @@ int tmDaily(int* out) {
             for (int i = 0; i < NTM; i++) if (TM_ACTIVE[i] && monCanLearn(d, i)) l[n++] = i;
             if (!n) return N;
             char s2[48];
-            snprintf(s2, sizeof s2, "kecleon:%d:%d", shopDate(), (int)DEX_NUM[d]);
+            if(shopTmRefreshes())snprintf(s2, sizeof s2, "kecleon:%d:%d:%d", shopDate(), (int)DEX_NUM[d],shopTmRefreshes());
+            else snprintf(s2,sizeof s2,"kecleon:%d:%d",shopDate(),(int)DEX_NUM[d]);
             Mul r2(s2);
             out[N - 1] = l[(int)floor(r2.next() * n)];
         }
@@ -145,4 +149,5 @@ const char* const BAG_DESC[3] = {"Cambia la naturaleza de un Pokémon por la que
 
 #include "shop_transactions.inc"
 
+#include "progression_rewards.inc"
 #include "cosmetics.inc"

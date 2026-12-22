@@ -1,0 +1,631 @@
+[
+  {
+    "id": "own1",
+    "cat": "coleccion",
+    "tier": 1,
+    "name": "Primer compañero",
+    "desc": "Ten 1 Pokémon.",
+    "goal": 1,
+    "reward": {
+      "coins": 100
+    }
+  },
+  {
+    "id": "own10",
+    "cat": "coleccion",
+    "tier": 1,
+    "name": "Pequeño equipo",
+    "desc": "Ten 10 Pokémon.",
+    "goal": 10,
+    "reward": {
+      "t1": 2
+    }
+  },
+  {
+    "id": "own50",
+    "cat": "coleccion",
+    "tier": 2,
+    "name": "Coleccionista",
+    "desc": "Ten 50 Pokémon.",
+    "goal": 50,
+    "reward": {
+      "t1": 5
+    },
+    "title": "Coleccionista"
+  },
+  {
+    "id": "own100",
+    "cat": "coleccion",
+    "tier": 2,
+    "name": "Cien amigos",
+    "desc": "Ten 100 Pokémon.",
+    "goal": 100,
+    "reward": {
+      "t10": 1
+    }
+  },
+  {
+    "id": "own250",
+    "cat": "coleccion",
+    "tier": 3,
+    "name": "Maestro Pokémon",
+    "desc": "Ten 250 Pokémon.",
+    "goal": 250,
+    "reward": {
+      "t10": 2
+    },
+    "title": "Maestro Pokémon"
+  },
+  {
+    "id": "own500",
+    "cat": "coleccion",
+    "tier": 3,
+    "name": "Enciclopedia",
+    "desc": "Ten 500 Pokémon.",
+    "goal": 500,
+    "reward": {
+      "t10": 3
+    }
+  },
+  {
+    "id": "ownAll",
+    "cat": "coleccion",
+    "tier": 3,
+    "name": "Profesor Pokémon",
+    "desc": "Ten los 1082 Pokémon del juego.",
+    "goal": 1082,
+    "reward": {
+      "t10": 10
+    },
+    "title": "Profesor Pokémon"
+  },
+  {
+    "id": "shiny1",
+    "cat": "coleccion",
+    "tier": 1,
+    "name": "Algo brilla",
+    "desc": "Consigue 1 shiny.",
+    "goal": 1,
+    "reward": {
+      "t1": 3
+    },
+    "title": "Brillante"
+  },
+  {
+    "id": "shiny5",
+    "cat": "coleccion",
+    "tier": 2,
+    "name": "Ojo para el brillo",
+    "desc": "Consigue 5 shinies.",
+    "goal": 5,
+    "reward": {
+      "t10": 1
+    }
+  },
+  {
+    "id": "shiny20",
+    "cat": "coleccion",
+    "tier": 3,
+    "name": "Cazashinies",
+    "desc": "Consigue 20 shinies.",
+    "goal": 20,
+    "reward": {
+      "t10": 2
+    },
+    "title": "Cazashinies"
+  },
+  {
+    "id": "pulls100",
+    "cat": "coleccion",
+    "tier": 2,
+    "name": "Tragaperras",
+    "desc": "Haz 100 tiradas en el gacha.",
+    "goal": 100,
+    "reward": {
+      "t10": 1
+    },
+    "title": "Afortunado",
+    "stat": "pulls"
+  },
+  {
+    "id": "time5",
+    "cat": "supervivencia",
+    "tier": 1,
+    "name": "Calentando",
+    "desc": "Aguanta 5 minutos.",
+    "goal": 5,
+    "reward": {
+      "coins": 200
+    }
+  },
+  {
+    "id": "time10",
+    "cat": "supervivencia",
+    "tier": 2,
+    "name": "Duro de pelar",
+    "desc": "Aguanta 10 minutos.",
+    "goal": 10,
+    "reward": {
+      "t1": 4
+    }
+  },
+  {
+    "id": "time15",
+    "cat": "supervivencia",
+    "tier": 2,
+    "name": "Resistente",
+    "desc": "Aguanta 15 minutos.",
+    "goal": 15,
+    "reward": {
+      "t10": 1
+    }
+  },
+  {
+    "id": "time20",
+    "cat": "supervivencia",
+    "tier": 3,
+    "name": "Superviviente",
+    "desc": "Aguanta 20 minutos.",
+    "goal": 20,
+    "reward": {
+      "t10": 2
+    },
+    "title": "Superviviente"
+  },
+  {
+    "id": "lvl20",
+    "cat": "supervivencia",
+    "tier": 1,
+    "name": "Creciendo",
+    "desc": "Llega al nivel 15 en una run.",
+    "goal": 15,
+    "reward": {
+      "t1": 2
+    },
+    "stat": "bestLevel"
+  },
+  {
+    "id": "lvl40",
+    "cat": "supervivencia",
+    "tier": 3,
+    "name": "Imparable",
+    "desc": "Llega al nivel 30 en una run.",
+    "goal": 30,
+    "reward": {
+      "t10": 1
+    },
+    "title": "Imparable",
+    "stat": "bestLevel"
+  },
+  {
+    "id": "eterna0",
+    "cat": "supervivencia",
+    "tier": 2,
+    "name": "El cielo se tiñe de rojo",
+    "desc": "Llega a Eternatus Eternamax (minuto 20).",
+    "goal": 1,
+    "reward": {
+      "t1": 5
+    },
+    "stat": "eternaSeen"
+  },
+  {
+    "id": "eterna1",
+    "cat": "supervivencia",
+    "tier": 2,
+    "name": "Más allá del Eternamax",
+    "desc": "Vence a Eternatus Eternamax.",
+    "goal": 1,
+    "reward": {
+      "t10": 1
+    },
+    "title": "Héroe de Galar",
+    "stat": "eternaWins"
+  },
+  {
+    "id": "eterna10",
+    "cat": "supervivencia",
+    "tier": 3,
+    "name": "Campeón de Galar",
+    "desc": "Vence a Eternatus Eternamax 10 veces.",
+    "goal": 10,
+    "reward": {
+      "t10": 3
+    },
+    "title": "Campeón de Galar",
+    "stat": "eternaWins"
+  },
+  {
+    "id": "power25",
+    "cat": "combate",
+    "tier": 2,
+    "name": "Poder desatado",
+    "desc": "Usa 25 veces tu poder (Mega, Dinamax, Z o Teracristal).",
+    "goal": 25,
+    "reward": {
+      "t10": 1
+    },
+    "stat": "powers"
+  },
+  {
+    "id": "judge",
+    "cat": "supervivencia",
+    "tier": 2,
+    "name": "La Sentencia",
+    "desc": "Llega a la Sentencia de Arceus (minuto 30).",
+    "goal": 1,
+    "reward": {
+      "t10": 1
+    },
+    "title": "Juzgado",
+    "stat": "judged"
+  },
+  {
+    "id": "judge60",
+    "cat": "supervivencia",
+    "tier": 3,
+    "name": "Ante el Creador",
+    "desc": "Aguanta 1 minuto ante Arceus.",
+    "goal": 60,
+    "reward": {
+      "t10": 2
+    },
+    "title": "Elegido de Arceus",
+    "stat": "judgeTime"
+  },
+  {
+    "id": "judgeBoss",
+    "cat": "supervivencia",
+    "tier": 3,
+    "name": "Desafío divino",
+    "desc": "Aguanta 5 minutos ante Arceus.",
+    "goal": 300,
+    "reward": {
+      "t10": 2
+    },
+    "stat": "judgeTime"
+  },
+  {
+    "id": "runs50",
+    "cat": "supervivencia",
+    "tier": 2,
+    "name": "Explorador",
+    "desc": "Juega 50 runs.",
+    "goal": 50,
+    "reward": {
+      "t10": 1
+    },
+    "title": "Explorador",
+    "stat": "runs"
+  },
+  {
+    "id": "kills1k",
+    "cat": "combate",
+    "tier": 1,
+    "name": "Primeros combates",
+    "desc": "Derrota a 1.000 Pokémon.",
+    "goal": 1000,
+    "reward": {
+      "t1": 2
+    },
+    "stat": "totalKills"
+  },
+  {
+    "id": "kills10k",
+    "cat": "combate",
+    "tier": 2,
+    "name": "Veterano",
+    "desc": "Derrota a 10.000 Pokémon.",
+    "goal": 10000,
+    "reward": {
+      "t10": 1
+    },
+    "title": "Veterano",
+    "stat": "totalKills"
+  },
+  {
+    "id": "kills100k",
+    "cat": "combate",
+    "tier": 3,
+    "name": "Leyenda viva",
+    "desc": "Derrota a 100.000 Pokémon.",
+    "goal": 100000,
+    "reward": {
+      "t10": 3
+    },
+    "title": "Leyenda viva",
+    "stat": "totalKills"
+  },
+  {
+    "id": "boss1",
+    "cat": "combate",
+    "tier": 1,
+    "name": "Matagigantes",
+    "desc": "Derrota a un jefe.",
+    "goal": 1,
+    "reward": {
+      "t1": 2
+    },
+    "stat": "bossesTotal"
+  },
+  {
+    "id": "boss25",
+    "cat": "combate",
+    "tier": 2,
+    "name": "Cazajefes",
+    "desc": "Derrota a 25 jefes.",
+    "goal": 25,
+    "reward": {
+      "t10": 1
+    },
+    "title": "Cazajefes",
+    "stat": "bossesTotal"
+  },
+  {
+    "id": "boss100",
+    "cat": "combate",
+    "tier": 3,
+    "name": "Terror de los jefes",
+    "desc": "Derrota a 100 jefes.",
+    "goal": 100,
+    "reward": {
+      "t10": 2
+    },
+    "stat": "bossesTotal"
+  },
+  {
+    "id": "evo1",
+    "cat": "combate",
+    "tier": 1,
+    "name": "Evolución",
+    "desc": "Evoluciona un movimiento.",
+    "goal": 1,
+    "reward": {
+      "t1": 3
+    },
+    "stat": "evolutions"
+  },
+  {
+    "id": "evo25",
+    "cat": "combate",
+    "tier": 2,
+    "name": "Evolucionista",
+    "desc": "Evoluciona 25 movimientos.",
+    "goal": 25,
+    "reward": {
+      "t10": 1
+    },
+    "title": "Evolucionista",
+    "stat": "evolutions"
+  },
+  {
+    "id": "seen100",
+    "cat": "coleccion",
+    "tier": 1,
+    "name": "Observador",
+    "desc": "Ve 100 Pokémon distintos en tus partidas.",
+    "goal": 100,
+    "reward": {
+      "t1": 3
+    }
+  },
+  {
+    "id": "seen400",
+    "cat": "coleccion",
+    "tier": 2,
+    "name": "Rastreador",
+    "desc": "Ve 400 Pokémon distintos en tus partidas.",
+    "goal": 400,
+    "reward": {
+      "t10": 1
+    },
+    "title": "Rastreador"
+  },
+  {
+    "id": "beat100",
+    "cat": "coleccion",
+    "tier": 1,
+    "name": "Investigador de campo",
+    "desc": "Derrota a 100 Pokémon distintos.",
+    "goal": 100,
+    "reward": {
+      "t1": 5
+    }
+  },
+  {
+    "id": "beat300",
+    "cat": "coleccion",
+    "tier": 2,
+    "name": "Ayudante del profesor",
+    "desc": "Derrota a 300 Pokémon distintos.",
+    "goal": 300,
+    "reward": {
+      "t10": 1
+    }
+  },
+  {
+    "id": "beat600",
+    "cat": "coleccion",
+    "tier": 3,
+    "name": "Pokédex viviente",
+    "desc": "Derrota a 600 Pokémon distintos.",
+    "goal": 600,
+    "reward": {
+      "t10": 3
+    },
+    "title": "Pokédex viviente"
+  },
+  {
+    "id": "evoAll",
+    "cat": "combate",
+    "tier": 3,
+    "name": "Maestro de movimientos",
+    "desc": "Evoluciona los 349 movimientos distintos.",
+    "goal": 349,
+    "reward": {
+      "t10": 3
+    },
+    "title": "Maestro de movimientos",
+    "field": "evoMoves"
+  },
+  {
+    "id": "items5",
+    "cat": "combate",
+    "tier": 1,
+    "name": "Bolsa llena",
+    "desc": "Encuentra 5 objetos distintos.",
+    "goal": 5,
+    "reward": {
+      "t1": 3
+    },
+    "field": "itemsFound"
+  },
+  {
+    "id": "itemsAll",
+    "cat": "combate",
+    "tier": 2,
+    "name": "Coleccionista de objetos",
+    "desc": "Encuentra los 24 objetos.",
+    "goal": 24,
+    "reward": {
+      "t10": 1
+    },
+    "title": "Anticuario",
+    "field": "itemsFound"
+  },
+  {
+    "id": "rift1",
+    "cat": "grietas",
+    "tier": 1,
+    "name": "Al otro lado",
+    "desc": "Gana tu primera pelea en una grieta.",
+    "goal": 1,
+    "reward": {
+      "t1": 3
+    },
+    "title": "Valiente",
+    "stat": "riftWins"
+  },
+  {
+    "id": "rift10",
+    "cat": "grietas",
+    "tier": 2,
+    "name": "Saltagrietas",
+    "desc": "Gana 10 peleas en grietas.",
+    "goal": 10,
+    "reward": {
+      "t10": 1
+    },
+    "stat": "riftWins"
+  },
+  {
+    "id": "arenas",
+    "cat": "grietas",
+    "tier": 3,
+    "name": "Viajero de grietas",
+    "desc": "Gana en las 18 arenas (una por tipo).",
+    "goal": 18,
+    "reward": {
+      "t10": 2
+    },
+    "title": "Viajero de grietas",
+    "field": "arenas"
+  },
+  {
+    "id": "leg10",
+    "cat": "legendarios",
+    "tier": 2,
+    "name": "Cazalegendarios",
+    "desc": "Vence a 10 legendarios distintos.",
+    "goal": 10,
+    "reward": {
+      "t10": 1
+    },
+    "title": "Cazalegendarios"
+  },
+  {
+    "id": "leg30",
+    "cat": "legendarios",
+    "tier": 3,
+    "name": "Domador de mitos",
+    "desc": "Vence a 30 legendarios distintos.",
+    "goal": 30,
+    "reward": {
+      "t10": 2
+    }
+  },
+  {
+    "id": "legAll",
+    "cat": "legendarios",
+    "tier": 3,
+    "name": "Leyenda",
+    "desc": "Vence a los 0 legendarios.",
+    "goal": 0,
+    "reward": {
+      "t10": 5
+    },
+    "title": "Leyenda"
+  },
+  {
+    "id": "mis10",
+    "cat": "otros",
+    "tier": 1,
+    "name": "Cumplidor",
+    "desc": "Completa 10 misiones.",
+    "goal": 10,
+    "reward": {
+      "t1": 3
+    },
+    "stat": "missionsDone"
+  },
+  {
+    "id": "mis50",
+    "cat": "otros",
+    "tier": 2,
+    "name": "Constante",
+    "desc": "Completa 50 misiones.",
+    "goal": 50,
+    "reward": {
+      "t10": 1
+    },
+    "title": "Constante",
+    "stat": "missionsDone"
+  },
+  {
+    "id": "mis200",
+    "cat": "otros",
+    "tier": 3,
+    "name": "Incansable",
+    "desc": "Completa 200 misiones.",
+    "goal": 200,
+    "reward": {
+      "t10": 3
+    },
+    "stat": "missionsDone"
+  },
+  {
+    "id": "group1",
+    "cat": "otros",
+    "tier": 1,
+    "name": "En compañía",
+    "desc": "Juega una partida en grupo.",
+    "goal": 1,
+    "reward": {
+      "t1": 2
+    },
+    "stat": "groupRuns"
+  },
+  {
+    "id": "group10",
+    "cat": "otros",
+    "tier": 2,
+    "name": "Compañero fiel",
+    "desc": "Juega 10 partidas en grupo.",
+    "goal": 10,
+    "reward": {
+      "t10": 1
+    },
+    "title": "Compañero fiel",
+    "stat": "groupRuns"
+  }
+]

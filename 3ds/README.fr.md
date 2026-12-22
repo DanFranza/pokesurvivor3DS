@@ -4,7 +4,19 @@
 
 Portage natif pour Nintendo 3DS réalisé par **Dan Franza**, à partir du jeu original de JPTER78 et de ses contributeurs. Jouable en solo ou en coopération.
 
-**À venir :** un launcher-updater pour lancer le jeu et faciliter ses mises à jour.
+[Télécharger le launcher-updater](https://github.com/DanFranza/PokeSurvivor3DSUpdaterLauncher/releases/latest) pour lancer le jeu et installer ses mises à jour.
+
+## Mise à jour v0.5.0 — menu HOME et progression
+
+- Nouvelle [icône](assets/cia/icon.png) et [bannière](assets/cia/banner.png) bleu nuit et or pour l’installation CIA. Le titre et le crédit « Dan Franza » sont inclus dans les métadonnées HOME. L’identifiant de l’application reste inchangé pour permettre une mise à jour de l’installation existante.
+- Pokémon → Détails → Maîtrise → Voir : photo à 10 000 points, titre à 25 000, cadre doré aux couleurs du type à 50 000 et aura activable à 100 000. Les photos de maîtrise disponibles sont gratuites ; les formes régionales utilisent la photo de leur espèce. Le Vestidor propose un onglet Titres et les cadres de succès se débloquent avec les seuils correspondants, sans achat. Les anciennes récompenses monétaires des succès sont conservées. Les nouveaux compteurs détaillés commencent avec cette version quand les anciennes sauvegardes ne permettent pas de les reconstituer.
+- Kecleon → Renouveler CT : nouvelle sélection de huit CT pour 50 000 pièces, trois fois par jour au maximum. Confirmation avant paiement et restitution des pièces si l’écriture de la sauvegarde échoue.
+- Défi hebdomadaire : sélection, graine et conditions contrôlées contre 265 cas calculés par le code officiel ; la sélection utilise les raretés officielles du défi sans modifier les raretés propres au port. Pas de maîtrise ni de progression individuelle de prestige pour le Pokémon prêté. Le classement, la tentative et la récompense restent locaux à la 3DS.
+- Poursuite : cadences et nombres d’obstacles propres aux cinq premiers secteurs, murs avec passages, plaques de glace, avalanches, Voltorbe renvoyables, cachette dans les cristaux, inertie du lac, tapis roulants et rafales. Les dégâts sur le sac sont régulés avec la fenêtre de sept secondes du jeu web. Le boss garde ses trois phases avec interruptions et ondes de transition. Les dessins des obstacles et les attaques finales restent des adaptations du moteur 3DS ; cette version ne revendique pas une reproduction complète du mode web.
+
+La mémoire standard et la fréquence Old 3DS sont conservées ; les obstacles restent limités à 24 simultanément. Les sauvegardes sont étendues sans déplacement des anciens champs. La coopération officielle à quatre, les amis et les services de tournoi restent à intégrer ; la coopération native existante est conservée. Aucun essai sur console réelle de cette mise à jour n’est revendiqué.
+
+Le [launcher officiel du port](https://github.com/DanFranza/PokeSurvivor3DSUpdaterLauncher/releases/latest) télécharge les fichiers de `3ds/distribution` sur la branche `port-3ds-danfranza`. Les chemins CIA et 3DSX sont conservés.
 
 ## Mise à jour v0.4.0 — catalogue et services
 

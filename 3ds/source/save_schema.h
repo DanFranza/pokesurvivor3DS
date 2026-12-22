@@ -73,6 +73,7 @@ struct Save : SaveLayout<DEX_N, 256, uint16_t> {
     alignas(8) uint16_t boxes[5];uint32_t boxSeq;uint8_t winterSkins,winterSkinOn,boxFrames,cosmeticOff,profileFrame; // append-only local reward inventory
     int seasonalPity[2];uint8_t winterEggPacks,adventFirst;uint32_t adventClaimed;
     alignas(8) uint64_t cosmeticSkins[2],cosmeticTrails,cosmeticFrames[2];uint16_t cosmeticSkin[DEX_N];uint8_t cosmeticTrail[DEX_N];uint8_t cosmeticFrame,cosmeticMigration;uint16_t cosmeticPhoto;uint8_t cosmeticExpr,cosmeticPhotoShiny;uint64_t cosmeticPhotos[1025];
+    alignas(8) uint32_t tmRefreshDay;uint8_t tmRefreshCount;uint16_t masteryFrame,profileTitle;uint64_t masteryAuraOff[17];uint64_t seenSpecies[17],beatenSpecies[17],evolvedMoves[8];uint32_t groupRuns,powerUses,eternaSeen,arenaTypes,bestJudgeSeconds,foundHeldItems;
 };
 
 inline uint16_t& savedBan(Save& s,int di,int slot){return slot<3?s.pban[di][slot]:s.pbanExtra[di][slot-3];}

@@ -32,9 +32,10 @@ include $(DEVKITARM)/3ds_rules
 #     - <libctru folder>/default_icon.png
 #---------------------------------------------------------------------------------
 TARGET		:=	pokesurvivor3ds
-APP_TITLE	:=	PokeSurvivor 3DS
-APP_DESCRIPTION	:=	Survivor-like para Old/New 3DS
+APP_TITLE	:=	PokéSurvivor 3DS
+APP_DESCRIPTION	:=	Survie Pokémon sur Nintendo 3DS
 APP_AUTHOR	:=	Dan Franza
+ICON		:=	assets/cia/icon.png
 BUILD		:=	build
 SOURCES		:=	source
 DATA		:=	data

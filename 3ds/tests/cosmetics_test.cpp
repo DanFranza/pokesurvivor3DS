@@ -12,6 +12,7 @@ Save gSave{};int DEX_NUM[DEX_N],SKIN_BASE[3]={94,25,197};bool ro=false,writeOK=t
 bool saveReadOnly(){return ro;}bool saveLastWriteOK(){return writeOK;}void saveWrite(){writes++;}bool winterOn(){return winter;}
 int dexIndexOf(int d){return d>=1&&d<=DEX_N?d-1:-1;}bool sprHas(int d){return d>0&&d<5000;}
 int cosmeticSprite(int,int,int=-1);
+bool progressionDone(const char*){return false;}
 #include "../source/cosmetics.inc"
 int main(){for(int i=0;i<DEX_N;i++)DEX_NUM[i]=i+1;gSave.seed=42;gSave.lastChar=0;
  gSave.skin[0]=gSave.skinOn[0]=1;gSave.winterSkins=gSave.winterSkinOn=1;gSave.chaseFlags=3;gSave.boxFrames=1;cosmeticsSync();

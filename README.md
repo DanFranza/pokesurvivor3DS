@@ -2,7 +2,7 @@
 
 ## PokéSurvivor 3DS
 
-Portage Nintendo 3DS réalisé par **Dan Franza**, à partir du jeu original de JPTER78 et de ses contributeurs. Un launcher-updater arrive bientôt. [Documentation française du portage](3ds/README.fr.md) · [English documentation](3ds/README.en.md) · [Documentación en español](3ds/README.md).
+Portage Nintendo 3DS réalisé par **Dan Franza**, à partir du jeu original de JPTER78 et de ses contributeurs. [Launcher-updater disponible](https://github.com/DanFranza/PokeSurvivor3DSUpdaterLauncher/releases/latest). [Documentation française du portage](3ds/README.fr.md) · [English documentation](3ds/README.en.md) · [Documentación en español](3ds/README.md).
 
 **Téléchargement 3DS :** [jeu, licences et crédits (ZIP)](3ds/distribution/pokesurvivor3ds.zip). Décompressez l’archive et copiez le fichier `.3dsx` dans le dossier `3ds` de la carte SD.
 

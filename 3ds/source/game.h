@@ -352,3 +352,11 @@ bool profilePhotoLoad(int dex,int expression,bool shiny);void profilePhotoDraw(f
 int cosmeticPrice(int cat,int id,bool candy);
 
 bool profilePhotoCurrent(int dex,int expression,bool shiny);
+
+int shopTmRefreshes();bool shopRefreshTms();
+
+#include "progress_rewards.h"
+#include "progress_species.h"
+unsigned progressionValue(const char* key);unsigned progressionGoal(int id);bool progressionDone(const char* key);int masteryPhotoExpression(int species);bool masteryPhotoOwned(int di,int species,int expression,bool shiny);const char* progressionTitle();bool progressionEquipMastery(int di,int reward);void masteryFrameDraw(float x,float y,float size);
+
+bool progressionEquipTitle(int id);

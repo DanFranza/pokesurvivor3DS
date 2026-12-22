@@ -4,7 +4,7 @@ Español · [English](README.en.md) · [Français](README.fr.md)
 
 Port para Nintendo 3DS realizado por **Dan Franza**, basado en el juego original de JPTER78 y sus colaboradores. Disponible en solitario y en cooperativo.
 
-**Próximamente:** un launcher-updater para iniciar el juego y facilitar sus actualizaciones.
+[Descargar el launcher-updater](https://github.com/DanFranza/PokeSurvivor3DSUpdaterLauncher/releases/latest) para iniciar el juego e instalar actualizaciones.
 
 Requisitos: devkitPro (`3ds-dev`), Node y Python con Pillow.
 
@@ -35,6 +35,18 @@ makerom -f cia -o distribution/pokesurvivor3ds.cia -elf pokesurvivor3ds.elf -rsf
 
 `romfs/gfx/` se genera (no está en git). Prueba: Azahar o `3dslink pokesurvivor3ds.3dsx` a la consola.
 Para oír la música en consola real hace falta `sdmc:/3ds/dspfirm.cdc` (DSP1); sin él el juego va en silencio.
+
+## v0.5.0 — menú HOME y progresión
+
+- Nuevo [icono](assets/cia/icon.png) y [banner CIA](assets/cia/banner.png) azul y oro, con crédito a Dan Franza. Se conserva el identificador de la aplicación.
+- Recompensas de maestría: foto a 10.000 puntos, título a 25.000, marco a 50.000 y aura a 100.000. Nuevo apartado de títulos; marcos de logros desbloqueados por progreso. Las recompensas monetarias anteriores se conservan. Los contadores nuevos empiezan con esta versión cuando no existe historial recuperable.
+- Kecleon: renovar las ocho MT por 50.000 monedas, como máximo tres veces al día, con confirmación y reversión si falla el guardado.
+- Desafío: selección y condiciones verificadas con 265 casos del código oficial; sin maestría ni prestigio individual para el Pokémon prestado. Ranking, premios e intentos siguen siendo locales.
+- Persecución: cadencias por escenario, muros con huecos, hielo, aludes, Voltorb retornables, escondite, inercia, cintas y viento. Normalización de daño de siete segundos y transiciones del jefe en tres fases. Gráficos y ataques finales adaptados al motor nativo, sin equivalencia completa con la web.
+
+Se conserva la configuración Old 3DS, con un máximo de 24 obstáculos. Guardados ampliados sin mover los campos anteriores. Cooperativo oficial de cuatro, amigos y torneos pendientes; se conserva el cooperativo nativo existente. No se ha probado esta actualización en una consola física.
+
+El [launcher](https://github.com/DanFranza/PokeSurvivor3DSUpdaterLauncher/releases/latest) sigue usando las rutas CIA y 3DSX de `3ds/distribution` en `port-3ds-danfranza`.
 
 ## v0.4.0 — cosméticos y servicios online
 

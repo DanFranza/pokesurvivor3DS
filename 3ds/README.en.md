@@ -4,7 +4,19 @@
 
 A native Nintendo 3DS port by **Dan Franza**, based on the original game by JPTER78 and its contributors. Playable solo or in co-op.
 
-**Coming soon:** a launcher-updater to start the game and make updates easier.
+[Download the launcher-updater](https://github.com/DanFranza/PokeSurvivor3DSUpdaterLauncher/releases/latest) to start the game and install updates.
+
+## v0.5.0 — HOME Menu and progression
+
+- New navy-and-gold [HOME icon](assets/cia/icon.png) and [CIA banner](assets/cia/banner.png), with Dan Franza credited in the application metadata. The title ID is unchanged.
+- Pokémon → Details → Mastery → View: a photo at 10,000 points, title at 25,000, type-colored gold frame at 50,000 and switchable aura at 100,000. Available mastery photos are free; regional forms use their base species photo. The wardrobe has a Titles tab and achievement frames unlock at their progression thresholds. Existing achievement currency rewards are preserved. New detailed counters start from this update where older saves contain no recoverable history.
+- Kecleon offers eight replacement TMs for 50,000 coins, up to three times a day, with confirmation and rollback if saving fails.
+- Weekly selection, seed and conditions match 265 fixtures evaluated with the official code. Official challenge rarity eligibility does not change the port’s custom rarities. Borrowed weekly Pokémon earn no mastery or individual prestige progress. Ranking, attempts and rewards remain local to the 3DS.
+- The chase adds stage-specific obstacle schedules, walls with gaps, ice patches, avalanches, reflected Voltorb, crystal hiding, lake inertia, conveyor belts and gusts. Sack damage follows the web game’s seven-second normalization window. The final boss has three phases, pauses and transition waves. Obstacle graphics and final attacks remain native adaptations, rather than a complete reproduction of the web mode.
+
+Old 3DS standard memory and clock settings remain unchanged, with 24 simultaneous obstacles. Save fields are append-only. Official four-player co-op, friends and tournament services remain pending; existing native co-op is preserved. This update has not been tested on physical hardware.
+
+The [launcher](https://github.com/DanFranza/PokeSurvivor3DSUpdaterLauncher/releases/latest) reads CIA and 3DSX files from `3ds/distribution` on `port-3ds-danfranza`; these download paths remain unchanged.
 
 ## v0.4.0 — cosmetics and online services
 

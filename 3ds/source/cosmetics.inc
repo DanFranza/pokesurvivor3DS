@@ -22,6 +22,7 @@ bool cosmeticOwned(int cat,int id){
  if(id<0)return false;if(cat==0)return id<NSKIN&&cosBit(gSave.cosmeticSkins,id);
  if(cat==1)return id<NTRAIL&&(gSave.cosmeticTrails&(1ull<<id));
  if(cat!=2||id>=NFRAME)return false;const auto& f=COS_FRAMES[id];
+ if(!strcmp(f.how,"logro")&&progressionDone(f.achievement))return true;
  if(!strcmp(f.how,"prestigio")){for(int d=0;d<DEX_N;d++)if(gSave.prestige[d]>=f.prestige)return true;}
  return cosBit(gSave.cosmeticFrames,id);
 }
@@ -53,14 +54,14 @@ bool cosmeticBuy(int cat,int id,bool candy){
 }
 bool cosmeticEquip(int cat,int id){
  if(saveReadOnly()||!cosmeticOwned(cat,id))return false;
- u16 skins[DEX_N];memcpy(skins,gSave.cosmeticSkin,sizeof skins);u8 oldHalloween[3];memcpy(oldHalloween,gSave.skinOn,3);u8 oldWinter=gSave.winterSkinOn;u8 oldFrame=gSave.cosmeticFrame;int di=gSave.lastChar;if(di<0||di>=DEX_N)di=0;u8 trail=gSave.cosmeticTrail[di];bool fitted=false;
+ u16 skins[DEX_N];memcpy(skins,gSave.cosmeticSkin,sizeof skins);u8 oldHalloween[3];memcpy(oldHalloween,gSave.skinOn,3);u8 oldWinter=gSave.winterSkinOn;u16 masteryFrame=gSave.masteryFrame;u8 oldFrame=gSave.cosmeticFrame;int di=gSave.lastChar;if(di<0||di>=DEX_N)di=0;u8 trail=gSave.cosmeticTrail[di];bool fitted=false;
  if(cat==0){for(auto v:COS_VARIANTS)if(v.skin==id){int d=dexIndexOf(v.match);if(d>=0){gSave.cosmeticSkin[d]=gSave.cosmeticSkin[d]==id+1?0:id+1;fitted=true;}}if(!fitted)return false;
   for(int k=0;k<3;k++)if(id==COS_OLD_HALLOWEEN[k]){int d=dexIndexOf(SKIN_BASE[k]);if(d>=0)gSave.skinOn[k]=gSave.cosmeticSkin[d]==id+1;}
   for(int k=0;k<7;k++)if(id==COS_OLD_WINTER[k]){int d=dexIndexOf(RewardBoxes::species[k]);if(d>=0){if(gSave.cosmeticSkin[d]==id+1)gSave.winterSkinOn|=1u<<k;else gSave.winterSkinOn&=~(1u<<k);}}
  }
  else if(cat==1)gSave.cosmeticTrail[di]=trail==id+1?0:id+1;
- else gSave.cosmeticFrame=oldFrame==id+1?0:id+1;
- saveWrite();if(!saveLastWriteOK()){memcpy(gSave.cosmeticSkin,skins,sizeof skins);gSave.cosmeticFrame=oldFrame;gSave.cosmeticTrail[di]=trail;memcpy(gSave.skinOn,oldHalloween,3);gSave.winterSkinOn=oldWinter;return false;}return true;
+ else {gSave.cosmeticFrame=oldFrame==id+1?0:id+1;gSave.masteryFrame=0;}
+ saveWrite();if(!saveLastWriteOK()){memcpy(gSave.cosmeticSkin,skins,sizeof skins);gSave.cosmeticFrame=oldFrame;gSave.masteryFrame=masteryFrame;gSave.cosmeticTrail[di]=trail;memcpy(gSave.skinOn,oldHalloween,3);gSave.winterSkinOn=oldWinter;return false;}return true;
 }
 int cosmeticSprite(int di,int base,int startDi){
  if(di<0||di>=DEX_N)return base;int id=(startDi>=0&&startDi<DEX_N?gSave.cosmeticSkin[startDi]:0);if(!id)id=gSave.cosmeticSkin[di];if(!id||!cosmeticOwned(0,id-1))return base;
