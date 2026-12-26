@@ -88,17 +88,16 @@ static void def(int i, int* tier, int* src, long* goal, int* di) {
         if (BASE[i].src == A_OWN && BASE[i].tier == 3) *goal = DEX_N < 300 ? DEX_N : 300;
     } else { *tier = 2; *src = A_LEGONE; *goal = 1; *di = gLegIdx[i - NBASE]; }
 }
-void achInfo(int i, char* name, char* desc, int n, int* tier, long* val, long* goal, bool* done) {
+void achInfo(int i, char* name, char* desc, int n, int descSize, int* tier, long* val, long* goal, bool* done) {
     init();
     int t, s, di; long g;
     def(i, &t, &s, &g, &di);
     if (i < NBASE) {
         snprintf(name, n, "%s", T(BASE[i].name));
-        char f[64]; snprintf(f, sizeof f, "%s", BASE[i].desc);
-        snprintf(desc, n, f, (int)g);
+        snprintf(desc, descSize, T(BASE[i].desc), (int)g);
     } else {
-        snprintf(name, n, "Vence a %s", pname(di));
-        snprintf(desc, n, "Derrota a %s en una grieta.", pname(di));
+        snprintf(name, n, T("Vence a %s"), pname(di));
+        snprintf(desc, descSize, T("Derrota a %s en una grieta."), pname(di));
     }
     long v = srcVal(s, di);
     *tier = t; *goal = g; *val = v > g ? g : v; *done = gSave.ach[i] != 0;

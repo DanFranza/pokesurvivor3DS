@@ -6,6 +6,10 @@ A native Nintendo 3DS port by **Dan Franza**, based on the original game by JPTE
 
 [Download the launcher-updater](https://github.com/DanFranza/PokeSurvivor3DSUpdaterLauncher/releases/latest) to start the game and install updates.
 
+## v0.5.1 — Boss et traductions
+
+Chase final boss: targeted Body Slam, volleys, gifts, bouncing ice balls, Yawn, Delibird raids, three Rollout charges and interruptible Rest. Achievement, mission and announcement templates are translated before formatting. Missing UI translations completed. Native graphics and Old 3DS limits preserved; no physical-hardware test claimed.
+
 ## v0.5.0 — HOME Menu and progression
 
 - New navy-and-gold [HOME icon](assets/cia/icon.png) and [CIA banner](assets/cia/banner.png), with Dan Franza credited in the application metadata. The title ID is unchanged.

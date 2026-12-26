@@ -35,8 +35,8 @@ void missionText(const MSlot& m, bool weekly, char* out, int n) {
     const MDef& d = defOf(m, weekly);
     int g = missionGoal(m, weekly);
     if (g == 1 && d.one) snprintf(out, n, "%s", T(d.one));
-    else if (d.typed) snprintf(out, n, d.many, g, typeName(m.param));
-    else snprintf(out, n, d.many, g);
+    else if (d.typed) snprintf(out, n, T(d.many), g, typeName(m.param));
+    else snprintf(out, n, T(d.many), g);
 }
 
 static u32 gSeed;

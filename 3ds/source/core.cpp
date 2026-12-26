@@ -42,7 +42,7 @@ const char* pname(int di) {
     return *r ? r : DEX[di].name;
 }
 const char* T(const char* es) {
-    if (!es || gSave.lang == LANG_ES || !*es) return es;
+    if (!es || gSave.lang == LANG_ES || gSave.lang >= LANG_N || !*es) return es;
     int lo = 0, hi = LANG_N_STR - 1;
     while (lo <= hi) {
         int mid = (lo + hi) >> 1;
@@ -328,7 +328,7 @@ bool hwCountdown(char* out, int n) {
     if (left < 0) return false;
     char d[32];
     if (left >= 86400) snprintf(d, sizeof d, "%ld d %ld h", left / 86400, left % 86400 / 3600);
-    else snprintf(d, sizeof d, "%ld h %ld min", left / 3600, left % 3600 / 60);
+    else snprintf(d, sizeof d, T("%ld h %ld min"), left / 3600, left % 3600 / 60);
     snprintf(out, n, on ? "%s %s" : "%s %s", T(on ? "¡Halloween! Termina en" : "Halloween empieza en"), d);
     return true;
 }

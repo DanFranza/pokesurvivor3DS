@@ -28,6 +28,8 @@ static WeeklyRules::Config gWeekly;
 void playWeeklyConfigure(const WeeklyRules::Config& c){gWeekly=c;}
 bool playWeeklyActive(){return gWeekly.week!=0;}uint32_t playWeeklyKey(){return gWeekly.week;}
 #include "seasonal_chase_rules.h"
+#include "chase_boss_rules.h"
+static ChaseBoss::State gChaseBoss;static float gChaseJump;
 static bool gChaseWanted=false,gChaseActive=false;static SeasonalChase::State gChase;static int gChaseSlot=-1;static float gChaseMob,gChaseReset,gChaseHide,gChasePhasePause;
 void playChaseConfigure(bool enabled){gChaseWanted=enabled;}bool playChaseActive(){return gChaseActive;}
 struct Enemy {
@@ -689,7 +691,7 @@ static int spawnEnemy(const Def& d, float x, float y, bool boss, bool elite, flo
     e.t = frange(0, 2); e.t2 = frange(0, 1);
     if (!gArena && d.beh != B_THIEF && rnd() % ((gC[0].item==24||gC[0].extraItems[0]==24||gC[0].extraItems[1]==24||gC[0].extraItems[2]==24)?2048:4096)==0 && sprHasShiny(DEX_NUM[d.di])) {
         e.shiny = true; e.maxHp = e.hp = e.hp * 2; e.xp *= 5;
-        char b[64]; snprintf(b, sizeof b, "¡Un %s shiny anda cerca!", pname(d.di)); banner(b, 3.4f);
+        char b[64]; snprintf(b, sizeof b, T("¡Un %s shiny anda cerca!"), pname(d.di)); banner(b, 3.4f);
         sfxPlay(SFX_RARE);
     }
     return slot;
@@ -702,10 +704,10 @@ static void shinyCaught(Enemy& e) {
     char b[64];
     if (!gSave.shiny[e.di]) {
         gSave.shiny[e.di] = 1; gSave.owned[e.di] = 1;
-        snprintf(b, sizeof b, "¡Has conseguido a %s shiny!", pname(e.di)); saveWrite();
+        snprintf(b, sizeof b, T("¡Has conseguido a %s shiny!"), pname(e.di)); saveWrite();
     } else {
         gCoins += 300;
-        snprintf(b, sizeof b, "¡Otro %s shiny! (+300 monedas)", pname(e.di));
+        snprintf(b, sizeof b, T("¡Otro %s shiny! (+300 monedas)"), pname(e.di));
     }
     banner(b, 3.6f); sfxPlay(SFX_RARE);
     fxRing(e.x, e.y - 8, 6, 110, 0x70f0ff, 0.7f, 5); fxBurst(e.x, e.y - 8, 0x70f0ff, 24, 150);
@@ -766,7 +768,7 @@ static void killEnemy(Enemy& e) {
 }
 
 static void damageEnemyRaw(Enemy& e, float dmg) {
-    if(gChaseActive&&gChaseSlot>=0&&&e==&gE[gChaseSlot]){if(gChaseHide>0||gChasePhasePause>0)return;int phase=gChase.phase;gChase.hit(gChase.guard(dmg,P.powerOn));if(gChase.phase!=phase)gChasePhasePause=1.6f;e.hp=gChase.sack;e.flash=.12f;return;}
+    if(gChaseActive&&gChaseSlot>=0&&&e==&gE[gChaseSlot]){if(gChaseHide>0||gChasePhasePause>0)return;int phase=gChase.phase;float before=gChase.sack;gChase.hit(gChase.guard(dmg*gChaseBoss.damageMultiplier(),P.powerOn));if(gChaseBoss.damaged(before-gChase.sack,gChase.maxSack))banner(T("¡Se ha despertado de golpe!"),2);if(gChase.phase!=phase)gChasePhasePause=1.6f;e.hp=gChase.sack;e.flash=.12f;return;}
 
     if(e.beh==98)return;
     if (e.eterna) {
@@ -1569,7 +1571,7 @@ static void bossAI(Enemy& e, float dt, float dx, float dy, float dist, float ux,
     if (!e.binit) { e.binit = true; e.bmodeT = frange(3, 6); e.bcd = 1.0f; e.bside = rnd() & 1; }
     if (!e.fury && e.hp < e.maxHp * 0.5f) {
         e.fury = true;
-        char b[64]; snprintf(b, sizeof b, "¡%s se ha enfurecido!", pname(e.di)); banner(b, 3.0f);
+        char b[64]; snprintf(b, sizeof b, T("¡%s se ha enfurecido!"), pname(e.di)); banner(b, 3.0f);
         fxRing(e.x, e.y - 8, 8, 150, 0xff4030, 0.7f, 6); gShake = fmaxf(gShake, 0.5f); sfxPlay(SFX_BOSS);
     }
     float fm = e.fury ? 0.8f : 1.0f;
@@ -1671,7 +1673,7 @@ static void enemyAI(Enemy& e, float dt) {
         if (e.t > 15) {
             e.on = false;
             fxBurst(e.x, e.y - 8, 0xffd23f, 10, 110);
-            char b[48]; snprintf(b, sizeof b, "¡%s se ha escapado!", pname(e.di)); banner(b);
+            char b[48]; snprintf(b, sizeof b, T("¡%s se ha escapado!"), pname(e.di)); banner(b);
         }
         return;
     }
@@ -1780,7 +1782,7 @@ static void spawnWave(float dt) {
     if (gNextBoss < 5 && gTime >= BOSS_SLOTS[gNextBoss].at) {
         float a = frand() * 6.283f;
         int s = spawnEnemy(gBossDef[gNextBoss], P.x + cosf(a) * 230, P.y + sinf(a) * 200, true, false, gTime);
-        if (s >= 0) { char b[48]; snprintf(b, sizeof b, "¡%s salvaje apareció!", pname(gBossDef[gNextBoss].di)); banner(b, 3.4f); shake(0.8f); sfxPlay(SFX_BOSS); }
+        if (s >= 0) { char b[48]; snprintf(b, sizeof b, T("¡%s salvaje apareció!"), pname(gBossDef[gNextBoss].di)); banner(b, 3.4f); shake(0.8f); sfxPlay(SFX_BOSS); }
         gNextBoss++;
         musicPlay(MUS_BOSS);
     }
@@ -2140,7 +2142,7 @@ static void updateEnemies(float dt) {
         if (fabsf(e.x - P.x) < 300 && fabsf(e.y - P.y) < 260) pushOut(e.x, e.y, e.r * 0.5f);   // fuera de pantalla no hace falta
         // contacto con el jugador
         e.hitCd -= dt;
-        if (e.hitCd <= 0 && distf(e.x, e.y, P.x, P.y) < e.r + 9 && e.beh != B_BOMBER && e.beh != B_THIEF&&e.beh!=98) {
+        if (!(gChaseActive&&gChaseSlot==i)&&e.hitCd <= 0 && distf(e.x, e.y, P.x, P.y) < e.r + 9 && e.beh != B_BOMBER && e.beh != B_THIEF&&e.beh!=98) {
             e.hitCd = 0.8f;
             float beforeHp=P.hp;hurtPlayer(e.dmg * wxMult(DEX[e.di].t1), enemyCat(e), e.di,false,DEX[e.di].t1);
             if(P.hp<beforeHp&&e.on){int ext=abilityExt();
@@ -2351,8 +2353,8 @@ static void itemOffer(int id) {
     if(!playWeeklyActive()&&gCur==&gC[gLoc]&&ItemRules::index(id)>=0)gSave.foundHeldItems|=1u<<ItemRules::index(id);
     if(id<16)gSave.items[id]=1;
     char b[64];
-    if(hasItem(id)){snprintf(b,sizeof b,"Ya llevas %s",itemName(id));banner(b,2);return;}
-    for(int slot=0;slot<gCur->itemCapacity;slot++)if(heldSlot(slot)<0){heldSlot(slot)=id;itemApply(id,true);snprintf(b,sizeof b,"¡Llevas %s!",itemName(id));banner(b,2.6f);return;}
+    if(hasItem(id)){snprintf(b,sizeof b,T("Ya llevas %s"),itemName(id));banner(b,2);return;}
+    for(int slot=0;slot<gCur->itemCapacity;slot++)if(heldSlot(slot)<0){heldSlot(slot)=id;itemApply(id,true);snprintf(b,sizeof b,T("¡Llevas %s!"),itemName(id));banner(b,2.6f);return;}
     gItemNew = id; if (gNP == 1) gPS = PS_ITEM;
 }
 int itemCount() { return 26; }
@@ -2553,7 +2555,7 @@ void playBondApply(const int* btns, int n) {
     fxRing(P.x, P.y - 8, 8, 130, 0xff8ad8, 0.8f, 6);
     fxBurst(P.x, P.y - 10, 0xffb3e6, 30, 220);
     sfxPlay(SFX_RARE);
-    char b[48]; snprintf(b, sizeof b, "¡Vínculo! %d movimientos a la vez", grpSize(tg)); banner(b, 2.6f);
+    char b[48]; snprintf(b, sizeof b, T("¡Vínculo! %d movimientos a la vez"), grpSize(tg)); banner(b, 2.6f);
     if (gNP == 1) gPS = PS_RUN;
 }
 void playBondSkip() { gBondAskN = nMoves(); if (gNP == 1) gPS = PS_RUN; }
@@ -2723,7 +2725,7 @@ static void lostSpawn() {
     }
     if (!ok) return;
     gLost = {true, false, false, pool[rnd() % n], 0, 0, x, y, tx, ty, 100, 0, 0, 0, 12};
-    char b[56]; snprintf(b, sizeof b, "¡%s se ha perdido! Llévalo a la marca verde", pname(gLost.di)); banner(b, 3.6f);
+    char b[56]; snprintf(b, sizeof b, T("¡%s se ha perdido! Llévalo a la marca verde"), pname(gLost.di)); banner(b, 3.6f);
     sfxPlay(SFX_RARE);
 }
 static void lostEnd(const char* msg) {
@@ -2739,7 +2741,7 @@ static void lostUpdate(float dt) {
             Player& q = gC[i].p;
             if (!gC[i].dead && distf(q.x, q.y, gLost.x, gLost.y) < 12 + gLost.r + 18) {
                 gLost.follow = true; gLost.who = i;
-                char b[56]; snprintf(b, sizeof b, "¡%s te sigue! Llévalo a la marca verde", pname(gLost.di)); banner(b, 3.0f);
+                char b[56]; snprintf(b, sizeof b, T("¡%s te sigue! Llévalo a la marca verde"), pname(gLost.di)); banner(b, 3.0f);
                 sfxPlay(SFX_UI); break;
             }
         }
@@ -2762,8 +2764,8 @@ static void lostUpdate(float dt) {
             fxBurst(gLost.tx, gLost.ty - 10, 0x7dffb0, 24, 180);
             sfxPlay(SFX_LEVEL);
             int di = gLost.di; char b[56];
-            if (frand() < 0.2f && !gSave.owned[di]) { gSave.owned[di] = 1; snprintf(b, sizeof b, "¡%s se une a tu colección!", pname(di)); }
-            else snprintf(b, sizeof b, "¡Has llevado a %s a casa! Te lo agradece", pname(di));
+            if (frand() < 0.2f && !gSave.owned[di]) { gSave.owned[di] = 1; snprintf(b, sizeof b, T("¡%s se une a tu colección!"), pname(di)); }
+            else snprintf(b, sizeof b, T("¡Has llevado a %s a casa! Te lo agradece"), pname(di));
             banner(b, 3.4f);
             gLost.on = false; gLostT = frange(240, 300);
             return;
@@ -2818,7 +2820,7 @@ static void riftEnter() {
         e.legend = true; e.hp = e.maxHp = DIFFICULTY[gDifficulty].boss*(5000 + 6 * gTime) * (gNP > 1 ? 1.8f : 1.0f);
         e.spd = 58; e.dmg = (45 + gTime * 0.05f)*DIFFICULTY[gDifficulty].damage; e.shotDmg = e.dmg * 0.55f; e.xp = 0; e.shotCd = 1.1f; e.range = 260;
     }
-    char b[48]; snprintf(b, sizeof b, "¡%s te desafía!", pname(di)); banner(b, 3.4f);
+    char b[48]; snprintf(b, sizeof b, T("¡%s te desafía!"), pname(di)); banner(b, 3.4f);
     musicPlay(MUS_BOSS); sfxPlay(SFX_BOSS); gShake = fmaxf(gShake, 0.6f);
 }
 static void riftExit(bool won, bool dead) {
@@ -2922,7 +2924,7 @@ static void judgeSpawnArceus() {
     d.di = gJArDi; d.hp = 1; d.spd = 0; d.dmg = 0; d.beh = B_CHARGER;
     int sl = spawnEnemy(d, gJX, gJY, false, false, 0);
     if (sl >= 0) { Enemy& a = gE[sl]; a.arceus = true; a.maxHp = a.hp = 20000; a.r = 14; a.xp = 0; a.dmg = 0; a.shotDmg = 0; }
-    char b[96]; if (gHwRun) snprintf(b, sizeof b, "%s", T("¡El gran Gengar te ha arrastrado a su Noche Espectral!")); else snprintf(b, sizeof b, "¡Arceus lleva una Placa de tipo %s!", typeName(gJPlate));
+    char b[96]; if (gHwRun) snprintf(b, sizeof b, "%s", T("¡El gran Gengar te ha arrastrado a su Noche Espectral!")); else snprintf(b, sizeof b, T("¡Arceus lleva una Placa de tipo %s!"), typeName(gJPlate));
     banner(b, 3.4f);
 }
 static void judgeUpdate(float dt) {
@@ -3517,10 +3519,10 @@ void playBuildCards(CardSet& cs) {
         cd.kind = c[idx].kind; cd.arg = c[idx].arg;
         if (cd.kind == 0) {
             const MoveDef& d = MOVES[cd.arg];
-            snprintf(cd.title, sizeof cd.title, "Nuevo: %s", T(d.name)); snprintf(cd.desc, sizeof cd.desc, "%s", T(d.desc)); cd.col = TYPE_RGB[d.type];
+            snprintf(cd.title, sizeof cd.title, T("Nuevo: %s"), T(d.name)); snprintf(cd.desc, sizeof cd.desc, "%s", T(d.desc)); cd.col = TYPE_RGB[d.type];
         } else if (cd.kind == 1) {
             const MoveInst& m = gMoves[cd.arg]; const MoveDef& d = MOVES[m.id];
-            snprintf(cd.title, sizeof cd.title, "%s  Nv %d → %d", T(d.name), m.lvl, m.lvl + 1); snprintf(cd.desc, sizeof cd.desc, "%s", T(d.ups[m.lvl - 1].text)); cd.col = TYPE_RGB[d.type];
+            snprintf(cd.title, sizeof cd.title, T("%s  Nv %d → %d"), T(d.name), m.lvl, m.lvl + 1); snprintf(cd.desc, sizeof cd.desc, "%s", T(d.ups[m.lvl - 1].text)); cd.col = TYPE_RGB[d.type];
         } else {
             snprintf(cd.title, sizeof cd.title, "%s", T(cd.arg==10?"Cuarto objeto":STAT_NAME[cd.arg])); snprintf(cd.desc, sizeof cd.desc, "%s", T(cd.arg==10?"Puedes llevar cuatro objetos":STAT_DESC[cd.arg])); cd.col = 0x8fa3c4;
             if (cd.arg<10&&waitStat[cd.arg]) { snprintf(cd.desc, sizeof cd.desc, T("Evoluciona %s"), T(MOVES[gMoves[waitStat[cd.arg] - 1].id].name)); cd.col = 0xffd23f; }
@@ -4011,9 +4013,9 @@ static void drawEvents(float cx, float cy) {
         } else {
             StereoLayer screen;
             edgeArrow(gJX, gJY, cx, cy, COL(255, 220, 90, 255));
-            char jb[40]; snprintf(jb, sizeof jb, "Sentencia: %d legendarios", gJDowns);
+            char jb[40]; snprintf(jb, sizeof jb, T("Sentencia: %d legendarios"), gJDowns);
             text(jb, gVW - 150, 12, 0.5f, COL(255, 230, 140, 255));
-            snprintf(jb, sizeof jb, "Placa: %s", typeName(gJPlate));
+            snprintf(jb, sizeof jb, T("Placa: %s"), typeName(gJPlate));
             text(jb, gVW - 150, 26, 0.42f, rgbA(TYPE_RGB[gJPlate], 255));
         }
         return;
@@ -4094,7 +4096,7 @@ void playDraw(u64 ms, float eye) {
                 circle(x, y - 12, e.r + 4, COL(80, 15, 30, 255), 0.5f);
                 circle(x, y - 12, e.r, COL(255, 80, 115, 255), 0.51f);
                 ringDraw(x, y - 12, e.r + 6, 2, COL(255, 150, 180, 220), 0.52f);
-            } else sprDraw(gChaseActive&&gChaseSlot==di.idx&&sprHas(4634)?4634:e.eterna && sprHas(3800) ? 3800 : DEX_NUM[e.di], e.dir, gMs, e.moving, x, y, tinted ? &tint : nullptr, e.eterna ? 0.85f : sc, e.shiny);
+            } else sprDraw(gChaseActive&&gChaseSlot==di.idx&&sprHas(4634)?4634:e.eterna && sprHas(3800) ? 3800 : DEX_NUM[e.di], e.dir, gMs, e.moving, x, y-(gChaseActive&&gChaseSlot==di.idx?gChaseJump:0), tinted ? &tint : nullptr, e.eterna ? 0.85f : sc, e.shiny);
             if (e.shield > 0) ringDraw(x, y - 12 * sc, e.r + 6, 2, COL(120, 180, 255, 220), 0.7f);
             if (e.beh >= B_HEALER && e.beh <= B_SUMMONER && !e.boss) {}
             if (e.boss) {
@@ -4183,7 +4185,7 @@ void playDraw(u64 ms, float eye) {
     float bx = TOP_W / 2;
     char b[48];
     C2D_DrawRectSolid(0, 0, 0.8f, TOP_W, 14, COL(0, 0, 0, 120));
-    snprintf(b, sizeof b, "Nv %d", P.level); text(b, 4, -2, 0.45f, COL(255, 255, 255, 255));
+    snprintf(b, sizeof b, T("Nv %d"), P.level); text(b, 4, -2, 0.45f, COL(255, 255, 255, 255));
     for (int i = 0; i < gNP; i++) {
         const Player& q = gC[i].p; float by = 2 + i * 13, w = 86, fr = clampf(q.hp / q.maxHp, 0, 1);
         if (i) C2D_DrawRectSolid(46, by - 2, 0.8f, w + 4, 12, COL(0, 0, 0, 120));
@@ -4192,7 +4194,7 @@ void playDraw(u64 ms, float eye) {
         char hb[24]; snprintf(hb, sizeof hb, "%d / %d", (int)ceilf(fmaxf(q.hp, 0)), (int)q.maxHp); text(hb, 48 + w / 2, by - 3, 0.4f, COL(255, 255, 255, 255), true);
     }
     int sec = (int)gTime; snprintf(b, sizeof b, "%02d:%02d", sec / 60, sec % 60); text(b, bx, -2, 0.45f, COL(255, 255, 255, 255), true);
-    snprintf(b, sizeof b, "KO %d", gKills); text(b, TOP_W - 52, -2, 0.45f, COL(255, 230, 120, 255));
+    snprintf(b, sizeof b, T("KO %d"), gKills); text(b, TOP_W - 52, -2, 0.45f, COL(255, 230, 120, 255));
     const Player& localPower = gC[gLoc].p;
     if (localPower.power >= 0) {
         static const char* const names[6] = {"Megaevolución", "Dinamax", "Pulsera Z", "Teracristal", "Megaevolución +","Forma de poder"};

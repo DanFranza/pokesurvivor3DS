@@ -1,0 +1,12 @@
+const fs=require('fs'),path=require('path'),{tokens}=require('./cpp_ui.cjs');
+const root=path.resolve(__dirname,'..');
+const identity=new Set(['Route 101','Surf Theme','New Bark Town','Pokémon League Night','Pallet Town','Littleroot Town','Nintendo 3DS','Old 3DS','New 3DS','Dan Franza','CIA','3DSX','DPS','KO','PS','PV','ATK','DEF','Wi-Fi','Pokédex','Pokémon','Zzz']);
+function human(s){return s.length>1&&!/^[./\\]|^,|^AIza|^[A-Za-z0-9_-]{30,}$|^[a-z][^\s]*[:/.]/.test(s)&&/[A-Za-zÀ-ÿ]{2}/.test(s.replace(/%[-+#0]*\d*(?:\.\d+)?(?:hh|ll|[hljztL])?[diuoxXfFeEgGaAcspn%]/g,''))&&!/[{};]|\bstatic\b|\breturn\b|#include|\r|\n/.test(s)&&!/^fmt $|^https?:|^(?:romfs|sdmc):|^Authorization|^Content-|^HTTP|^GET |^POST |^PLAY |^HELLO |^PokeSurvivor3DS account/.test(s)&&!/[a-zA-Z]\.h$|\.t3x$|\.bin$|\.png$|\.wav$|\.bcstm$|\.json$|\.sav$/.test(s)&&!s.includes('std::')&&!s.includes('==')&&!s.includes('&&')&&!s.includes('||')&&(!/^[a-z][A-Za-z\d_.:/|%+-]*$/.test(s))&&(!/^[A-Z_\d :.%x]+$/.test(s)||identity.has(s));}
+function catalogue(){let all=new Map();const add=(s,file)=>{if(!human(s))return;let row=all.get(s)||{key:s,files:[]};if(!row.files.includes(file))row.files.push(file);all.set(s,row);};
+ for(const f of fs.readdirSync(path.join(root,'source')).filter(f=>/\.(cpp|inc|h)$/.test(f))){if(/^(?:account_(?:json|tls|http|storage)|save_io|coop_command)/.test(f))continue;for(const t of tokens(fs.readFileSync(path.join(root,'source',f),'utf8')))if(t.kind==='string')add(t.value,'source/'+f);}
+ let gd=fs.readFileSync(path.join(root,'include/gamedata.h'),'utf8');gd=gd.replace(/static const (?:DexE DEX|NatureE NATURES|AbilE ABIL|MegaDef MEGAS)\[[\s\S]*?\n\};/g,'').replace(/static const char\* (?:TYPE_NAMES|MOVE_IDS)[^\n]*\n/g,'');for(const t of tokens(gd))if(t.kind==='string')add(t.value,'include/gamedata.h');
+ for(const f of ['cosmetics.h','powers.h','rift_moves.h','tiles.h','progress_rewards.h'])for(const t of tokens(fs.readFileSync(path.join(root,'include',f),'utf8')))if(t.kind==='string')add(t.value,'include/'+f);
+ for(const line of fs.readFileSync(path.join(root,'include/forms.h'),'utf8').split('\n')){let names=tokens(line).filter(t=>t.kind==='string');if(names.length===2)add(names[0].value,'include/forms.h');}
+ return [...all.values()].sort((a,b)=>Buffer.compare(Buffer.from(a.key),Buffer.from(b.key)));}
+module.exports={catalogue,identity,human};
+if(require.main===module)console.log(JSON.stringify(catalogue(),null,2));

@@ -6,6 +6,10 @@ Portage natif pour Nintendo 3DS réalisé par **Dan Franza**, à partir du jeu o
 
 [Télécharger le launcher-updater](https://github.com/DanFranza/PokeSurvivor3DSUpdaterLauncher/releases/latest) pour lancer le jeu et installer ses mises à jour.
 
+## v0.5.1 — Boss et traductions
+
+Boss final de la poursuite rapproché du jeu web : Plaquage ciblé, salves, cadeaux, boules rebondissantes, Bâillement, passages de Cadoizo, trois charges de Roulade et Repos interrompable. Corrections des trophées, missions et annonces : traduction avant la mise en forme. Textes manquants complétés et formats numériques contrôlés. Les graphismes restent adaptés au moteur natif. Réglages Old 3DS conservés ; aucun essai sur console réelle revendiqué.
+
 ## Mise à jour v0.5.0 — menu HOME et progression
 
 - Nouvelle [icône](assets/cia/icon.png) et [bannière](assets/cia/banner.png) bleu nuit et or pour l’installation CIA. Le titre et le crédit « Dan Franza » sont inclus dans les métadonnées HOME. L’identifiant de l’application reste inchangé pour permettre une mise à jour de l’installation existante.

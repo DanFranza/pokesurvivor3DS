@@ -148,7 +148,7 @@ int achCount();                                   // total de logros
 int achCats();
 const char* achCatName(int c);
 int achInCat(int c, int* out, int max);           // índices de los logros de la categoría
-void achInfo(int i, char* name, char* desc, int n, int* tier, long* val, long* goal, bool* done);
+void achInfo(int i, char* name, char* desc, int n, int descSize, int* tier, long* val, long* goal, bool* done);
 void achReward(int i, int* t1, int* t10, int* coins);
 int achCheck();                                   // concede los que toquen; devuelve cuántos nuevos (el último en achLast)
 extern int achLast;

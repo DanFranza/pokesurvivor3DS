@@ -68,7 +68,7 @@ static bool download() {
     }
     if (!cloud.parse(std::move(response)) || !AccountImport::valid(cloud)) return error("Format cloud incompatible ou incomplet.");
     summary = AccountImport::preview(cloud); havePreview = true;
-    snprintf(message, sizeof message, "Sauvegarde reçue. Choisis Importer pour l'appliquer.");
+    snprintf(message, sizeof message, T("Sauvegarde reçue. Choisis Importer pour l'appliquer."));
     return true;
 }
 static void worker(void*) {
@@ -116,7 +116,7 @@ bool accountApply() {
     if (!copy) return error("Mémoire insuffisante pour l'import.");
     if (!AccountImport::apply(cloud, *copy) || !saveImport(*copy)) return error("Import annulé : écriture SD ou sauvegarde de secours impossible.");
     havePreview = false;
-    snprintf(message, sizeof message, "Progression importée. Copie de secours sur la SD.");
+    snprintf(message, sizeof message, T("Progression importée. Copie de secours sur la SD."));
     return true;
 }
 void accountLogout() {
@@ -137,8 +137,8 @@ static bool runService(){
  if(code!=200){if(code==401)return error("Session expirée. Reconnecte-toi.");if(code==429)return error("Trop de tentatives. Réessaie plus tard.");return error("Demande refusée ou récompense indisponible.");}
  if(servicePath!="/buzon/ver"&&!serviceDoc.boolean(serviceDoc.get(0,"ok")))return error("Code ou cadeau indisponible.");
  if(servicePath=="/buzon/ver"&&serviceDoc.kind(serviceDoc.get(0,"items"))!='[')return error("Réponse de la boîte de réception invalide.");
- if(servicePath!="/buzon/ver"){if(!download())return false;snprintf(message,sizeof message,"Compte web actualisé. Importe la progression pour récupérer les gains sur 3DS.");}
- else snprintf(message,sizeof message,"Boîte de réception actualisée.");return true;
+ if(servicePath!="/buzon/ver"){if(!download())return false;snprintf(message,sizeof message,T("Compte web actualisé. Importe la progression pour récupérer les gains sur 3DS."));}
+ else snprintf(message,sizeof message,T("Boîte de réception actualisée."));return true;
 }
 static bool startService(const char* path,std::string body){
  if(!accountLoggedIn()||accountState()==ACCOUNT_BUSY)return false;accountPoll();if(!onlineNetInit())return false;

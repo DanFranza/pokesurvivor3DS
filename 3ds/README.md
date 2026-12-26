@@ -36,6 +36,10 @@ makerom -f cia -o distribution/pokesurvivor3ds.cia -elf pokesurvivor3ds.elf -rsf
 `romfs/gfx/` se genera (no está en git). Prueba: Azahar o `3dslink pokesurvivor3ds.3dsx` a la consola.
 Para oír la música en consola real hace falta `sdmc:/3ds/dspfirm.cdc` (DSP1); sin él el juego va en silencio.
 
+## v0.5.1 — Boss et traductions
+
+Jefe final: Golpe Cuerpo, ráfagas, regalos, bolas de hielo, Bostezo, incursiones, tres cargas y Descanso interrumpible. Corregida la traducción de logros y misiones antes del formato. Se mantienen los límites Old 3DS. Sin pruebas en consola física.
+
 ## v0.5.0 — menú HOME y progresión
 
 - Nuevo [icono](assets/cia/icon.png) y [banner CIA](assets/cia/banner.png) azul y oro, con crédito a Dan Franza. Se conserva el identificador de la aplicación.

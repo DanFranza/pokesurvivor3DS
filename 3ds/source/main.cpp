@@ -727,11 +727,11 @@ static void drawAccountTop() {
     text("Compte PokéSurvivor", 200, 8, 0.7f, GOLD, true);
     if (accountHasPreview()) {
         AccountPreview p = accountPreview();
-        snprintf(gTmp, sizeof gTmp, "%d Pokémon · %d chromatiques", p.owned, p.shiny);
+        snprintf(gTmp, sizeof gTmp, T("%d Pokémon · %d chromatiques"), p.owned, p.shiny);
         text(gTmp, 200, 62, 0.5f, WHITE, true);
-        snprintf(gTmp, sizeof gTmp, "%d pièces", p.coins); text(gTmp, 200, 91, 0.5f, GOLD, true);
-        snprintf(gTmp, sizeof gTmp, "Tickets : %d ×1 · %d ×10", p.t1, p.t10); text(gTmp, 200, 120, 0.45f, WHITE, true);
-        if (p.unsupported) { snprintf(gTmp, sizeof gTmp, "%d formes absentes du port : ignorées", p.unsupported); text(gTmp, 200, 155, 0.37f, WHITE, true); }
+        snprintf(gTmp, sizeof gTmp, T("%d pièces"), p.coins); text(gTmp, 200, 91, 0.5f, GOLD, true);
+        snprintf(gTmp, sizeof gTmp, T("Tickets : %d ×1 · %d ×10"), p.t1, p.t10); text(gTmp, 200, 120, 0.45f, WHITE, true);
+        if (p.unsupported) { snprintf(gTmp, sizeof gTmp, T("%d formes absentes du port : ignorées"), p.unsupported); text(gTmp, 200, 155, 0.37f, WHITE, true); }
     } else textWrap(accountMessage()[0] ? accountMessage() : "Retrouve ta progression du jeu web sur ta 3DS.", 25, 75, 350, 0.48f, WHITE);
     text("Import web vers 3DS · Sauvegarde locale", 200, 207, 0.38f, COL(170, 200, 255, 255), true);
 }
@@ -1130,7 +1130,7 @@ static void drawMonBottom(int di) {
         if(arrowBtn(6,204,50,30,false,gMonPage>0))gMonPage--;if(arrowBtn(60,204,50,30,true,gMonPage+1<pages))gMonPage++;if(button(116,204,88,30,"Atrás",EDGE,.42f)){gMonMode=4;gMonPage=0;}
     } else if(gMonMode==7) {
         int stage=gSave.prestige[di],target=prestigeTarget(di);
-        snprintf(gTmp,sizeof gTmp,"Prestigio %d / 100",stage);text(gTmp,160,45,.55f,GOLD,true);
+        snprintf(gTmp,sizeof gTmp,T("Prestigio %d / 100"),stage);text(gTmp,160,45,.55f,GOLD,true);
         if(stage>=100)text("Máximo alcanzado",160,100,.65f,WHITE,true);
         else {
             int per=gSave.bigUI?2:3,pages=(3+per-1)/per;gMonPage=gMonPage<pages?gMonPage:0;
@@ -1343,7 +1343,7 @@ static void drawLoadoutTop(u64 ms) {
         text(gTmp, 184, y + 20, 0.36f, COL(170, 200, 255, 255));
     }
     if (gAfterPause) {
-        snprintf(gTmp, sizeof gTmp, "%s · Nv %d · %02d:%02d", pname(gSel), playLevel(), (int)playTime() / 60, (int)playTime() % 60);
+        snprintf(gTmp, sizeof gTmp, T("%s · Nv %d · %02d:%02d"), pname(gSel), playLevel(), (int)playTime() / 60, (int)playTime() % 60);
         text(gTmp, 75, 200, 0.4f, WHITE, true);
     }
 }
@@ -1437,13 +1437,13 @@ static void drawRunStats() {
     static int list[NMOVES]; int n = playDamageList(list), rows = gSave.bigUI ? 2 : 3;
     float total = 0, arc = 0;
     for (int i = 0; i < n; i++) { total += playDamage(list[i], false); arc += playDamage(list[i], true); }
-    snprintf(gTmp, sizeof gTmp, "Daño %.0f · Arceus %.0f", total, arc); text(gTmp, 160, 29, 0.4f, WHITE, true);
+    snprintf(gTmp, sizeof gTmp, T("Daño %.0f · Arceus %.0f"), total, arc); text(gTmp, 160, 29, 0.4f, WHITE, true);
     gStatsPage = (int)clampf(gStatsPage, 0, n > 0 ? (n - 1) / rows : 0);
     for (int i = 0; i < rows && gStatsPage * rows + i < n; i++) {
         int mid = list[gStatsPage * rows + i]; float y = 55 + i * (132.0f / rows);
         panel(8, y, 304, 125.0f / rows, EDGE);
         text(T(MOVES[mid].name), 16, y + 3, 0.48f, WHITE);
-        snprintf(gTmp, sizeof gTmp, "Daño %.0f · DPS %.1f · Arceus %.0f", playDamage(mid, false), playDamage(mid, false) / fmaxf(1, playTime()), playDamage(mid, true));
+        snprintf(gTmp, sizeof gTmp, T("Daño %.0f · DPS %.1f · Arceus %.0f"), playDamage(mid, false), playDamage(mid, false) / fmaxf(1, playTime()), playDamage(mid, true));
         text(gTmp, 16, y + 23, 0.36f, COL(180, 210, 255, 255));
     }
     if (arrowBtn(8, 205, 45, 28, false, gStatsPage > 0)) gStatsPage--;
@@ -1990,10 +1990,10 @@ static void drawBag() {
             snprintf(value, sizeof value, "×%u", (unsigned)gSave.tms[t]);
         } else if(gBagTab==3) {
             EggSave& e=gSave.eggs[idx];bool ready=idx<3&&e.done>=e.need;
-            snprintf(title,sizeof title,"Huevo %d",idx+1);name=title;
+            snprintf(title,sizeof title,T("Huevo %d"),idx+1);name=title;
             snprintf(value,sizeof value,"%u/%u",e.done,e.need);
             desc=T(idx>=3?"En espera":ready?"Toca para eclosionar":"Incubando: derrota Pokémon");
-            if(ready&&tapIn(6,y,308,rh)){int born=eggHatch(idx);if(born>=0){snprintf(gTmp,sizeof gTmp,"¡Ha nacido %s!",pname(born));msg(gTmp);sfxPlay(SFX_RARE);}return;}
+            if(ready&&tapIn(6,y,308,rh)){int born=eggHatch(idx);if(born>=0){snprintf(gTmp,sizeof gTmp,T("¡Ha nacido %s!"),pname(born));msg(gTmp);sfxPlay(SFX_RARE);}return;}
         } else if(gBagTab==4&&idx==5){
             name=T("Calendario de adviento");desc=T("Cajas locales · Diciembre de 2026");value[0]=0;
             if(tapIn(6,y,308,rh)){gAdventPage=0;sprFreeAll();gState=ST_ADVENT;return;}
@@ -2054,8 +2054,8 @@ static void drawAch() {
         int idx = gAchPage * per + k;
         if (idx >= n) break;
         int i = list[idx], tier; long val, goal; bool done;
-        char nm[48], ds[96];
-        achInfo(i, nm, ds, sizeof nm, &tier, &val, &goal, &done);
+        char nm[96], ds[192];
+        achInfo(i, nm, ds, sizeof nm, sizeof ds, &tier, &val, &goal, &done);
         float y = 26 + k * step;
         panel(6, y, 308, rh, done ? COL(90, 200, 120, 255) : EDGE);
         icon(tier == 1 ? IC_MEDAL1 : tier == 2 ? IC_MEDAL2 : IC_MEDAL3, 4, y + 6, 0.9f * f, done ? 0xFFFFFFFF : COL(150, 160, 190, 255));

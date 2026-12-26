@@ -63,6 +63,7 @@ static void drawCosmeticDetail(){
  bgFill();textWrap(T(cosLabel(gWardCat,gCosID)),10,5,300,.65f,GOLD);
  bool owned=cosmeticOwned(gWardCat,gCosID),available=cosmeticAvailable(gWardCat,gCosID);
  const char* how=gWardCat==0?COS_SKINS[gCosID].how:gWardCat==1?(COS_TRAILS[gCosID].flags&1?"Evento o recompensa":"Rotación semanal de Kecleon"):COS_FRAMES[gCosID].how;
+ if(!strcmp(how,"tienda"))how="Tienda Kecleon";else if(!strcmp(how,"evento"))how="Evento o recompensa";else if(!strcmp(how,"logro"))how="Logros";else if(!strcmp(how,"prestigio"))how="Prestigio";
  textWrap(T(how),12,54,296,.46f,WHITE);
  if(gWardCat==2&&COS_FRAMES[gCosID].achievement&&*COS_FRAMES[gCosID].achievement)for(int i=0;i<NPROGREWARD;i++)if(!strcmp(PROGRESS_REWARDS[i].id,COS_FRAMES[gCosID].achievement)){snprintf(gTmp,sizeof gTmp,"%u / %u",progressionValue(PROGRESS_REWARDS[i].stat),progressionGoal(i));text(gTmp,160,87,.4f,GOLD,true);break;}
  int price=cosmeticPrice(gWardCat,gCosID,false);

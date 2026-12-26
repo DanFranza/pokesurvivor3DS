@@ -17,3 +17,5 @@ u64 osGetTime();
 #include "save_layout.h"
 extern Save gSave;
 bool saveImport(const Save&);
+
+inline const char* T(const char* s){return s;}

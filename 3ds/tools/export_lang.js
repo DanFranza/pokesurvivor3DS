@@ -9,6 +9,7 @@ const todo = rd('lang_todo.json'), enx = rd('lang_en.json'), fr = rd('lang_fr.js
 const web = f => { const w = { PS_LANG_Q: [] }; new Function('window', fs.readFileSync(path.join(dir, '../../js/lang', f), 'utf8'))(w); return Object.assign({}, ...w.PS_LANG_Q.map(x => x[0])); };
 const wf = web('fr.js'), wi = web('it.js'), wp = web('pt-BR.js'), wzs = web('zh-Hans.js'), wzt = web('zh-Hant.js');
 const xit = rd('lang_it.json'), xpt = rd('lang_pt.json');
+for(const row of require('./ui_catalogue.cjs').catalogue())todo[row.key]??=null;
 const keys = Object.keys(todo).sort((a, b) => Buffer.compare(Buffer.from(a), Buffer.from(b)));
 const q = s => JSON.stringify(s);
 const miss = { en: [], fr: [] };
